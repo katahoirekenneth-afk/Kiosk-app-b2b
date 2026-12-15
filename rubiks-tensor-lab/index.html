@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubik's Tensor Lab</title>
-<meta name="claude:search" content="A research and planning workbench for Rubik's cube algorithms. Type or build a move sequence, step through it on an isometric 3x3 cube, and read its permutation tensor, order, piece cycles and per-step displacement trace. Model the economics of needs and wants for a location as a six-node hexagamma network, with official figures fetched by web search, macro and micro finance analysis and cube strategies acting on the network. Save findings to a private notebook, plan research on a four-stage board, and publish algorithms to a shared community library. Similar to a cube algorithm database, sequencer and group-theory calculator.">
+<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, macro projections and a squeeze and stretch analysis of community-owned banks, schools, hospitals, retail and insurers. Includes a notebook, planner and shared library.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,14 @@ footer{background:var(--deep);color:#dbe5ff}
 @media(max-width:520px){.board,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}.play{grid-template-columns:auto auto auto minmax(0,1fr)}.now{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .panel .scroll{overflow-x:auto}
+.inst-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 18px}
+.inst-cards div{background:var(--zone);border-radius:12px;padding:12px 14px;font-size:14px}
+.inst-cards b{display:block;font:700 16px "Space Grotesk";margin-bottom:4px}
+.inst-cards span{display:block;color:var(--soft)}
+.inst-cards em{display:block;font-style:normal;font-weight:600;font-size:13px;margin-top:6px;color:var(--blue)}
+.stack{display:flex;height:16px;border-radius:0 4px 4px 0;overflow:hidden;gap:1px}
+.stack i{display:block;min-width:0}
+
 .eco-loc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:8px}
 .srcs{margin:6px 0 0;padding-left:20px;font-size:14px}
 .srcs a{color:var(--blue)}
@@ -268,6 +276,26 @@ footer{background:var(--deep);color:#dbe5ff}
         <p class="small">Each row is a node's face; each cell is the share of that face's 9 stickers the algorithm sends to another face. The bundle applies this 6 × 6 transfer to every category's six-node fibre and sums them, so total value is conserved.</p>
         <div id="eBundle"></div>
       </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px" id="institutions">
+      <h3 id="instTitle">Five essential institutions: locus squeeze and stretch</h3>
+      <p class="small" style="max-width:80ch">The five community-owned institutions Dr. Umar names as the base of commerce and communal development, mapped onto the five pillars. Each is read at two loci: the individual (one household a year) and the group (the whole community a year). <b>Squeeze</b> is the household spending that leaves the community because no local institution serves it. <b>Stretch</b> is how much more of that spending local ownership would capture if it grew to the target you set.</p>
+      <div class="inst-cards" id="instCards"></div>
+      <div class="eco-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
+        <div>
+          <h3 style="font-size:17px">Target local ownership</h3>
+          <div class="fields" id="eInst"></div>
+          <h3 style="font-size:17px;margin-top:14px">Bank and insurer capital</h3>
+          <div class="fields" id="eInstR"></div>
+        </div>
+        <div>
+          <div id="instBars"></div>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Captured by local institutions now</span><span><i style="background:var(--acc)"></i>Stretch to target</span><span><i style="background:var(--red)"></i>Squeeze still leaving</span></div>
+        </div>
+      </div>
+      <div class="scroll" style="margin-top:16px"><table class="etab" id="instTab"></table></div>
+      <div class="kpis" id="instKpis"></div>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -649,7 +677,15 @@ const DEF={country:'Uganda',area:'Kampala',cur:'UGX',
    ['Recreation and entertainment','Want','Retail',3,0.3,20,30,10],
    ['Social events and celebration','Want','Insurance',2,0.3,30,40,10]
   ].map(([name,type,pillar,share,nec,cap,capture,margin])=>({name,type,pillar,share,nec,cap,capture,margin})),
+  inst:{Finance:60,Education:70,Health:60,Retail:70,Insurance:60},
+  instRates:{save:10,ltd:70,invest:60},
   src:{},alg:"R U R' U'"};
+const INST=[
+ ['Finance','Banks and credit unions','Hold deposits and lend to local businesses and homes, so capital is not denied from outside.'],
+ ['Education','Schools','Community-controlled schools that educate children on terms the community sets.'],
+ ['Health','Hospitals and clinics','Community-owned medical centres that control care and keep medical spending local.'],
+ ['Retail','Supermarkets, pharmacies and essential retail','Everyday household spending circulates locally instead of flowing straight out.'],
+ ['Insurance','Insurance companies','Life, health and property insurers whose premiums pool into investment capital, as in Greenwood, Tulsa.']];
 const KEY='tensorlab.econ.v1',SKEY='tensorlab.econ.scen';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let E=clone(DEF);
@@ -671,10 +707,10 @@ function IRR(cap,cfs){const f=r=>-cap+NPV(r,cfs);let lo=-0.99,hi=10;if(f(lo)<0)r
 function payback(cap,cfs){let c=0;for(let t=0;t<cfs.length;t++){if(c+cfs[t]>=cap)return t+(cap-c)/cfs[t];c+=cfs[t]}return Infinity}
 
 /* ---------- the model ---------- */
-function calc(shock=0){
+function calc(shock=0,cats=E.cats){
   const m=E.macro,sp=E.split,S=m.hh*m.spend*12;
   const sI=sp.ind/100,sE=sp.ent/100,sP=sp.entp/100,sC=sp.com/100;
-  const rows=E.cats.map(c=>{const need=c.type==='Need',el=need?MHO:OM,factor=need?OM:MHO;
+  const rows=cats.map(c=>{const need=c.type==='Need',el=need?MHO:OM,factor=need?OM:MHO;
     const annual=c.share/100*S*Math.max(0,1+el*shock),captured=annual*c.capture/100,M=captured*c.margin/100,open=M*(1-c.cap/100);
     const r={...c,need,el,factor,reflex:c.share/100*c.nec,annual,captured,M,open,entE:open*sE,entP:open*sP,ind:M*sI,com:M*sC,w:open*factor};
     r.fibre=[r.ind,r.entE,need?open:0,r.com,r.entP,need?0:open];return r});
@@ -701,10 +737,12 @@ const apply=(v,T)=>[0,1,2,3,4,5].map(j=>v.reduce((s,x,i)=>s+x*T[i][j],0));
 const MF=[['hh','Households',1],['spend','Monthly spend per household',1000],['mpc','Propensity to consume (0 to 1)',0.05],['pop','Population growth, % a year',0.1],
   ['real','Real income growth, % a year',0.1],['inf','Inflation, % a year',0.1],['rate','Lending rate, % a year',0.5],['horizon','Horizon, years',1]];
 const SF=[['ind','Individuals %',1],['ent','Entrepreneurs %',1],['entp','Enterprise %',1],['com','Community fund %',1]];
+const IF=INST.map(([k,n])=>[k,n.split(' and ')[0].split(',')[0]+' target %',1]);
+const RF=[['save','Household savings, % of spend',1],['ltd','Loans as % of deposits',1],['invest','Insurer premiums invested, %',1]];
 const EF=[['nE','New entrepreneurs a year',1],['nP','New enterprises a year',1],['capE','Capital per entrepreneur',100000],['capP','Capital per enterprise',1000000]];
 const fieldHTML=(grp,defs)=>defs.map(([k,l,st])=>`<div><label for="f_${grp}_${k}">${esc(l)}<span class="src" id="s_${grp}_${k}"></span></label><input id="f_${grp}_${k}" type="number" step="${st}" data-g="${grp}" data-k="${k}"></div>`).join('');
-$('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);
-function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
+$('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);$('eInst').innerHTML=fieldHTML('inst',IF);$('eInstR').innerHTML=fieldHTML('instRates',RF);
+function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF],['inst',IF],['instRates',RF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
   $('eCountry').value=E.country;$('eArea').value=E.area;$('eCur').value=E.cur;$('eAlg').value=E.alg}
 document.querySelector('#economics').addEventListener('input',e=>{const el=e.target;
   if(el.dataset.g){const v=parseFloat(el.value);if(isFinite(v)){E[el.dataset.g][el.dataset.k]=v;delete E.src[el.dataset.g+'.'+el.dataset.k];$(`s_${el.dataset.g}_${el.dataset.k}`).textContent=''}}
@@ -760,7 +798,31 @@ function update(){
   $('catTitle').textContent=`Where entry pays most: ${srt[0]?.name||'none'} leads on Ω-weighted open margin`;
   $('eBars').innerHTML=srt.map(r=>`<div class="hb"><span>${esc(r.name)}</span><div class="bar ${r.need?'need':'want'}" style="width:${(r.w/mw*100).toFixed(1)}%"></div><span class="v">${esc(money(r.w))}</span></div>`).join('')+
     `<div class="legend"><span><i style="background:var(--blue)"></i>Need, × Ω 1.618</span><span><i style="background:#ff5800"></i>Want, × ℧ 0.618</span></div>`;
-  tensorPanel(R);shockPanel()}
+  tensorPanel(R);shockPanel();instPanel(R)}
+
+function instPanel(R){
+  const hh=Math.max(1,E.macro.hh),ir=E.instRates;
+  const stretched=E.cats.map(c=>{const t=E.inst[c.pillar];return isFinite(t)?{...c,capture:Math.max(c.capture,Math.min(100,t))}:c});
+  const A=calc(0,stretched);
+  const per=INST.map(([p,name,what])=>{const now=R.rows.filter(r=>r.pillar===p),aft=A.rows.filter(r=>r.pillar===p);
+    const sum=(rs,k)=>rs.reduce((s,r)=>s+r[k],0);const D=sum(now,'annual'),C=sum(now,'captured'),C2=sum(aft,'captured');
+    return {p,name,what,D,C,C2,cap:D?C/D:0,tgt:(E.inst[p]||0)/100,leak:D-C,leak2:D-C2,stretch:C2-C,pool:sum(now,'M'),pool2:sum(aft,'M'),cats:now.length}});
+  const fin=per.find(x=>x.p==='Finance'),ins=per.find(x=>x.p==='Insurance');
+  const deposits=R.S*ir.save/100,loanNow=deposits*(fin.cap)*ir.ltd/100,loanAft=deposits*(fin.D?fin.C2/fin.D:0)*ir.ltd/100;
+  const need=E.entry.nE*E.entry.capE+E.entry.nP*E.entry.capP;
+  const floatNow=ins.C*ir.invest/100,floatAft=ins.C2*ir.invest/100;
+  const worst=per.filter(x=>x.D>0).sort((a,b)=>b.leak-a.leak)[0];
+  $('instTitle').textContent=worst?`${worst.name} face the hardest squeeze: ${money(worst.leak)} a year leaves the community`:'Five essential institutions';
+  $('instCards').innerHTML=per.map((x,i)=>`<div><b>${i+1}. ${esc(x.name)}</b><span>${esc(x.what)}</span><em>${esc(x.p)} pillar · ${x.cats} categor${x.cats===1?'y':'ies'}</em></div>`).join('');
+  const mx=Math.max(1,...per.map(x=>x.D));
+  $('instBars').innerHTML=per.map(x=>`<div class="hb"><span>${esc(x.name.split(' and ')[0].split(',')[0])}</span><div class="stack" style="width:${(x.D/mx*100).toFixed(1)}%" title="${esc(x.name)}"><i style="flex:${x.C};background:var(--blue)"></i><i style="flex:${x.stretch};background:var(--acc)"></i><i style="flex:${x.leak2};background:var(--red)"></i></div><span class="v">${pct(x.cap,0)} → ${pct(x.D?x.C2/x.D:0,0)}</span></div>`).join('');
+  $('instTab').innerHTML=`<thead><tr><th>Institution</th><th class="n">Individual locus: spend per household</th><th class="n">Individual squeeze per household</th><th class="n">Group locus: community spend</th><th class="n">Group squeeze leaving</th><th class="n">Stretch captured at target</th><th class="n">Margin pool now → at target</th></tr></thead><tbody>`+
+    per.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${esc(money(x.D/hh))}</td><td class="n" style="color:var(--red)">${esc(money(x.leak/hh))}</td><td class="n">${esc(money(x.D))}</td><td class="n" style="color:var(--red)">${esc(money(x.leak))}</td><td class="n" style="font-weight:700">${esc(money(x.stretch))}</td><td class="n">${esc(money(x.pool))} → ${esc(money(x.pool2))}</td></tr>`).join('')+
+    `<tr><td><b>All five</b></td><td class="n">${esc(money(per.reduce((s,x)=>s+x.D,0)/hh))}</td><td class="n" style="color:var(--red)">${esc(money(per.reduce((s,x)=>s+x.leak,0)/hh))}</td><td class="n">${esc(money(per.reduce((s,x)=>s+x.D,0)))}</td><td class="n" style="color:var(--red)">${esc(money(per.reduce((s,x)=>s+x.leak,0)))}</td><td class="n" style="font-weight:700">${esc(money(per.reduce((s,x)=>s+x.stretch,0)))}</td><td class="n">${esc(money(R.pool))} → ${esc(money(A.pool))}</td></tr></tbody>`;
+  const k=[['Squeeze leaving now',money(R.S*0+per.reduce((s,x)=>s+x.leak,0))],['Squeeze after stretch',money(per.reduce((s,x)=>s+x.leak2,0))],
+    ['Local income generated',`${money(R.captured*R.k)} → ${money(A.captured*A.k)}`],['Local multiplier',`${R.k.toFixed(2)}× → ${A.k.toFixed(2)}×`],['Γ(√6) symbiosis index',`${R.idx.toFixed(3)} → ${A.idx.toFixed(3)}`],
+    ['Bank loans to local entrants vs their capital need',`${pct(need?loanNow/need:0,0)} → ${pct(need?loanAft/need:0,0)}`],['Insurer capital pool to invest',`${money(floatNow)} → ${money(floatAft)}`]];
+  $('instKpis').innerHTML=k.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
 function tensorPanel(R){let tr;try{tr=transfer(E.alg);$('eAlgErr').textContent=''}catch(e){$('eAlgErr').textContent=e.message;return}
   const {T,ord}=tr;
   $('eMat').innerHTML=`<tr><th></th>${FACES.split('').map(f=>`<th>${f}</th>`).join('')}</tr>`+T.map((row,i)=>`<tr><th style="text-align:right">${FACES[i]} ${esc(NODES[i].split(' (')[0])}</th>${row.map(v=>`<td style="background:color-mix(in srgb,var(--blue) ${Math.round(v*90)}%,transparent);color:${v>0.5?'#fff':'inherit'}">${v?Math.round(v*9)+'/9':''}</td>`).join('')}</tr>`).join('');
