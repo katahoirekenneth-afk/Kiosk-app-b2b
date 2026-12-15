@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubik's Tensor Lab</title>
+<meta name="claude:search" content="A research and planning workbench for Rubik's cube algorithms. Type or build a move sequence, step through it on an isometric 3x3 cube, and read its permutation tensor, order, piece cycles and per-step displacement trace. Save findings to a private notebook, plan research on a four-stage board, and publish algorithms to a shared community library. Similar to a cube algorithm database, sequencer and group-theory calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08142e);--ink:light-dark(#0b1530,#eef2ff);--soft:light-dark(#4a5578,#a9b4d6);
+--blue:#0046ad;--deep:light-dark(#0046ad,#0c2b6b);--zone:light-dark(#eef3ff,#0e1d40);--line:light-dark(#d5ddf0,#22345f);
+--acc:#ffd500;--red:#c41e3a;--card:light-dark(#ffffff,#0b1a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;display:flex;gap:18px;align-items:center;padding:0 max(5vw,16px);min-height:56px}
+nav b{flex:none;font-family:"Space Grotesk";font-size:18px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav .scroll a{flex:none;text-decoration:none;padding:16px 10px;font-size:15px;opacity:.85}
+nav .scroll a:hover,nav .scroll a:focus-visible{opacity:1;box-shadow:inset 0 -3px var(--acc)}
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#dbe5ff}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+textarea,input,select{font:16px/1.4 "Space Grotesk",Inter,monospace;width:100%;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px}
+.hero textarea{border-color:transparent;min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button.p{background:var(--acc);color:#111;border-color:var(--acc)}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;font-size:14px;padding:0 12px;border-width:1px;border-color:rgba(255,255,255,.45)}
+.err{color:var(--acc);font-weight:600;min-height:1.5em;margin:6px 0 0}
+.stage{position:relative}
+#cube{width:100%;height:auto;display:block;max-height:440px}
+.play{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.play button{border-color:rgba(255,255,255,.5);min-width:44px;padding:0 10px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);height:44px}
+.now{font:600 15px "Space Grotesk";white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:22px;background:rgba(255,255,255,.2);border-radius:12px;overflow:hidden}
+.stats div{background:var(--deep);padding:12px 14px}
+.stats b{display:block;font:700 clamp(24px,3vw,34px) "Space Grotesk";color:var(--acc)}
+.stats span{font-size:13px;color:#dbe5ff}
+.zone{background:var(--zone)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.steps{position:relative;display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.steps button{flex:none;min-width:52px;border:2px solid var(--line);background:var(--card);font:700 16px "Space Grotesk";scroll-snap-align:start}
+.steps button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.steps button.done{border-color:var(--blue)}
+.trace{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:2px solid var(--ink);margin-top:10px}
+.trace div{flex:1 1 0;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;position:relative;cursor:pointer}
+.trace div.on{background:var(--red)}
+.trace div.zero{background:var(--acc)}
+.small{font-size:13px;color:var(--soft)}
+#tensor{width:100%;aspect-ratio:1;display:block;background:var(--card);border-radius:12px;border:1px solid var(--line)}
+.cyc{font:600 16px/1.7 "Space Grotesk";margin:0;padding:0;list-style:none}
+.cyc li{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:12px;flex-wrap:wrap}
+.cyc em{font-style:normal;color:var(--soft);min-width:6.5em;font-family:Inter;font-weight:600;font-size:14px}
+.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:420px;margin-top:16px}
+.net .f{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;aspect-ratio:1}
+.net .f i{border-radius:3px;border:1px solid rgba(0,0,0,.25)}
+.lab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.list{display:grid;gap:10px;margin-top:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start}
+.item code{font:600 16px "Space Grotesk";color:var(--blue);display:block;margin:2px 0}
+:root[data-theme=dark] .item code{color:#8fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .item code{color:#8fb0ff}}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.item .acts button{min-height:40px;font-size:14px;padding:0 12px;border-width:1px}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:22px;color:var(--soft)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.col{background:var(--zone);border-radius:12px;padding:12px;min-height:160px}
+.col h3{display:flex;justify-content:space-between;font-size:17px}
+.col h3 span{color:var(--soft);font-family:Inter;font-size:14px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.task p{margin:0 0 6px;font-size:15px}
+.task .row{margin:0;gap:4px}
+.task button{min-height:36px;padding:0 10px;font-size:13px;border-width:1px}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--zone);color:var(--soft)}
+.status{font-size:14px;color:var(--soft);margin-top:8px}
+.method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.method b{font:700 40px "Space Grotesk";color:var(--blue);display:block}
+footer{background:var(--deep);color:#dbe5ff}
+@media(max-width:860px){.hero .wrap,.grid2,.method{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.board,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}.play{grid-template-columns:auto auto auto minmax(0,1fr)}.now{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+  <b><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1" fill="#fff"/><rect x="8" y="1" width="6" height="6" rx="1" fill="#ffd500"/><rect x="15" y="1" width="6" height="6" rx="1" fill="#c41e3a"/><rect x="1" y="8" width="6" height="6" rx="1" fill="#009b48"/><rect x="8" y="8" width="6" height="6" rx="1" fill="#fff"/><rect x="15" y="8" width="6" height="6" rx="1" fill="#ff5800"/><rect x="1" y="15" width="6" height="6" rx="1" fill="#ffd500"/><rect x="8" y="15" width="6" height="6" rx="1" fill="#ff5800"/><rect x="15" y="15" width="6" height="6" rx="1" fill="#fff"/></svg>Tensor Lab</b>
+  <div class="scroll">
+    <a href="#lab">Lab</a><a href="#sequence">Sequencer</a><a href="#tensor-view">Tensor</a><a href="#builder">Builder</a><a href="#notebook">Notebook</a><a href="#planner">Planner</a><a href="#community">Community</a><a href="#method">Method</a>
+  </div>
+</nav>
+
+<header class="hero band" id="lab">
+  <div class="wrap">
+    <div>
+      <h1>Rubik's Tensor Lab</h1>
+      <p>Research cube algorithms as sequences of tensor operations. Type a sequence, watch it act on the cube, and measure what it really does before you save it or share it.</p>
+      <label for="alg">Algorithm (Singmaster notation, with ( )n repeats, [A,B] commutators and [A:B] conjugates)</label>
+      <textarea id="alg" spellcheck="false">R U R' U' R' F R2 U' R' U' R U R' F'</textarea>
+      <p class="err" id="err" role="status"></p>
+      <div class="row">
+        <button class="p" id="run">Run sequence</button>
+        <button id="inv">Invert</button>
+        <button id="mir">Mirror L/R</button>
+        <button id="simp">Simplify</button>
+        <button id="save">Save to notebook</button>
+      </div>
+      <div class="chips" id="presets" aria-label="Preset algorithms"></div>
+    </div>
+    <div class="stage">
+      <svg id="cube" viewBox="-190 -175 380 360" role="img" aria-label="Isometric cube showing the up, front and right faces"></svg>
+      <div class="play">
+        <button id="first" aria-label="Back to start">|‹</button>
+        <button id="prev" aria-label="Previous move">‹</button>
+        <button id="next" aria-label="Next move">›</button>
+        <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Step through sequence">
+        <span class="now" id="now">0 / 0</span>
+      </div>
+      <div class="stats">
+        <div><b id="sHtm">0</b><span>moves, half-turn</span></div>
+        <div><b id="sQtm">0</b><span>quarter turns</span></div>
+        <div><b id="sOrd">1</b><span>order: repeats to solved</span></div>
+        <div><b id="sPcs">0</b><span>pieces moved</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="sequence">
+  <div class="wrap">
+    <h2>Every step of the sequence, and how far the cube drifts</h2>
+    <p>Each tile is one move after expansion. The trace counts stickers away from home after each step: a good algorithm climbs, then folds back down to only the pieces it is meant to touch.</p>
+    <div class="steps" id="steps"></div>
+    <div class="trace" id="trace" aria-label="Displaced stickers after each step"></div>
+    <div class="row small" style="justify-content:space-between"><span>Start</span><span id="tracePeak"></span><span>End</span></div>
+  </div>
+</section>
+
+<section class="band zone" id="tensor-view">
+  <div class="wrap grid2">
+    <div>
+      <h2>The permutation tensor</h2>
+      <p class="small">A 54 × 54 matrix: row = sticker before, column = where it lands. Faint diagonal = untouched; coloured dots = stickers the sequence carries away, in that sticker's colour.</p>
+      <canvas id="tensor" aria-label="Sticker permutation matrix"></canvas>
+    </div>
+    <div>
+      <h2>Piece cycles</h2>
+      <ul class="cyc" id="cycles"></ul>
+      <p class="small" style="margin-top:10px">+ marks a corner twisted, ~ an edge flipped, when the piece comes home.</p>
+      <h3 style="margin-top:20px">Full state, unfolded</h3>
+      <div class="net" id="net"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="builder">
+  <div class="wrap">
+    <h2>Build with commutators and conjugates</h2>
+    <p>Most finger-trick algorithms are disguised [A,B] = A B A' B' or [A:B] = A B A'. Compose them here and send the result to the lab.</p>
+    <div class="lab">
+      <div><label for="ba">A (setup or first move set)</label><input id="ba" value="R U R'"></div>
+      <div><label for="bb">B (interchange)</label><input id="bb" value="D"></div>
+      <div class="row" style="margin:0">
+        <button id="bComm">Commutator [A,B]</button>
+        <button id="bConj">Conjugate [A:B]</button>
+      </div>
+    </div>
+    <p class="status" id="bOut"></p>
+  </div>
+</section>
+
+<section class="band zone" id="notebook">
+  <div class="wrap">
+    <h2>Your research notebook</h2>
+    <p>Saved sequences with your notes and measured properties. <span id="nbWhere" class="badge">Saved in this browser</span></p>
+    <div class="list" id="nbList"></div>
+  </div>
+</section>
+
+<section class="band" id="planner">
+  <div class="wrap">
+    <h2>Research planner</h2>
+    <p>Move each question from idea to something the community can use.</p>
+    <form class="row" id="taskForm">
+      <input id="taskText" placeholder="New research question or task" style="flex:1 1 260px" aria-label="New task">
+      <button class="p" type="submit">Add task</button>
+    </form>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<section class="band zone" id="community">
+  <div class="wrap">
+    <h2>Community library</h2>
+    <p>Algorithms researchers on this page have published. Load any into the lab to verify it yourself.</p>
+    <div class="row">
+      <input id="cSearch" placeholder="Search by name or moves" aria-label="Search community" style="flex:1 1 260px">
+      <select id="cSort" aria-label="Sort community" style="flex:0 1 200px"><option value="new">Newest first</option><option value="short">Shortest first</option><option value="order">Lowest order first</option></select>
+    </div>
+    <p class="status" id="cStatus">Connecting to the shared library…</p>
+    <div class="list" id="cList"></div>
+  </div>
+</section>
+
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>How the lab models a cube</h2>
+    <div class="method">
+      <div><b>54</b><p>Stickers, each a position and an outward normal in 3D. A move rotates the stickers of one layer 90° about its axis; the result is a permutation of 54 indices.</p></div>
+      <div><b>P·Q</b><p>A sequence composes its move permutations in order. The product is the algorithm's tensor; its cycle lengths give the order, the least common multiple of all cycles.</p></div>
+      <div><b>3D</b><p>Mirrors are derived, not hard-coded: the lab reflects every sticker through the left–right plane and finds which move matches, so slices and rotations mirror correctly too.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap small" style="color:#dbe5ff">Rubik's Tensor Lab. Notation: U R F D L B faces, u r f d l b or Rw wide, M E S slices, x y z rotations; ' inverse, 2 half turn. Western colour scheme, white up, green front.</div>
+</footer>
+
+<script>
+{
+/* ---------- engine ---------- */
+const FACES='URFDLB';
+const COL={U:'#ffffff',R:'#c41e3a',F:'#009b48',D:'#ffd500',L:'#ff5800',B:'#0046ad'};
+const NRM={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
+const POS={U:(r,c)=>[c-1,1,r-1],D:(r,c)=>[c-1,-1,1-r],F:(r,c)=>[c-1,1-r,1],B:(r,c)=>[1-c,1-r,-1],R:(r,c)=>[1,1-r,1-c],L:(r,c)=>[-1,1-r,c-1]};
+const ST=[];
+for(const f of FACES)for(let r=0;r<3;r++)for(let c=0;c<3;c++)ST.push({f,p:POS[f](r,c),n:NRM[f]});
+const z0=v=>v.map(x=>x+0);
+const key=(p,n)=>z0(p).join()+'|'+z0(n).join();
+const IDX=new Map(ST.map((s,i)=>[key(s.p,s.n),i]));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const rot=(v,a)=>{const c=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]],d=dot(a,v);return [0,1,2].map(i=>-c[i]+a[i]*d)};
+const DEF={};
+for(const f of FACES){DEF[f]=[NRM[f],d=>d===1];DEF[f.toLowerCase()]=[NRM[f],d=>d>=0]}
+Object.assign(DEF,{M:[[-1,0,0],d=>d===0],E:[[0,-1,0],d=>d===0],S:[[0,0,1],d=>d===0],x:[[1,0,0],()=>true],y:[[0,1,0],()=>true],z:[[0,0,1],()=>true]});
+const ID=ST.map((_,i)=>i);
+const QT={};
+for(const b in DEF){const [a,t]=DEF[b];QT[b]=ST.map((s,i)=>t(dot(s.p,a))?IDX.get(key(rot(s.p,a),rot(s.n,a))):i)}
+const comp=(t,m)=>t.map(x=>m[x]);
+const PERM={};
+for(const b in QT){let t=ID;PERM[b]={};for(let k=1;k<4;k++){t=comp(t,QT[b]);PERM[b][k]=t}}
+const mv=(b,k)=>({b,k:((k%4)+4)%4});
+const txt=m=>m.b+(m.k===2?'2':m.k===3?"'":'');
+const inv=s=>s.slice().reverse().map(m=>mv(m.b,4-m.k));
+/* mirror table derived from geometry */
+const REF=ST.map(s=>IDX.get(key([-s.p[0],s.p[1],s.p[2]],[-s.n[0],s.n[1],s.n[2]])));
+const MIR={};
+for(const b in PERM)for(let k=1;k<4;k++){const want=ID.map(i=>REF[PERM[b][k][REF[i]]]);
+  outer:for(const b2 in PERM)for(let k2=1;k2<4;k2++){if(PERM[b2][k2].every((v,i)=>v===want[i])){MIR[b+k]=mv(b2,k2);break outer}}}
+const mirror=s=>s.map(m=>MIR[m.b+m.k]);
+/* parser */
+function tokenize(str){
+  const re=/([URFDLBMESxyzurfdlb])(w?)(\d*)(['’]?)(\d*)|[()\[\],:]|\d+|\s+/g;const out=[];let m,last=0;
+  while((m=re.exec(str))){if(m.index!==last)throw new Error('Unknown symbol "'+str.slice(last,m.index)+'"');last=re.lastIndex;
+    if(/^\s+$/.test(m[0]))continue;
+    if(m[1]){let b=m[1];if(m[2]){if(!'URFDLB'.includes(b))throw new Error('"'+m[0]+'": only faces take w');b=b.toLowerCase()}
+      let n=parseInt(m[3]||m[5]||'1',10);if(m[3]&&m[5])throw new Error('Bad move "'+m[0]+'"');
+      out.push({t:'m',m:mv(b,m[4]?-n:n)})}
+    else if(/^\d+$/.test(m[0]))out.push({t:'n',v:+m[0]});else out.push({t:m[0]})}
+  if(last!==str.length)throw new Error('Unknown symbol "'+str.slice(last)+'"');
+  return out}
+function parse(str){const tk=tokenize(str);let i=0;
+  const seq=stops=>{const out=[];
+    while(i<tk.length&&!stops.includes(tk[i].t)){const k=tk[i++];
+      if(k.t==='m'){if(k.m.k)out.push(k.m)}
+      else if(k.t==='('){const s=seq([')']);if(tk[i++]?.t!==')')throw new Error('Missing )');let n=1;if(tk[i]?.t==='n')n=tk[i++].v;if(n>99)throw new Error('Repeat count too large');for(let j=0;j<n;j++)out.push(...s)}
+      else if(k.t==='['){const a=seq([',',':']);const sep=tk[i++]?.t;if(sep!==','&&sep!==':')throw new Error('Use [A,B] or [A:B]');const b=seq([']']);if(tk[i++]?.t!==']')throw new Error('Missing ]');
+        out.push(...a,...b,...inv(a));if(sep===',')out.push(...inv(b))}
+      else throw new Error('Unexpected "'+(k.t==='n'?k.v:k.t)+'"')}
+    return out};
+  const r=seq([]);if(r.length>2000)throw new Error('Sequence longer than 2000 moves');return r}
+function simplify(s){let a=s.slice(),ch=true;while(ch){ch=false;const o=[];for(const m of a){const l=o[o.length-1];if(l&&l.b===m.b){const k=(l.k+m.k)%4;o.pop();if(k)o.push(mv(m.b,k));ch=true}else o.push(m)}a=o}return a}
+const show=s=>s.map(txt).join(' ');
+const tensor=s=>s.reduce((t,m)=>comp(t,PERM[m.b][m.k]),ID);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function cycles(t){const seen=new Set(),out=[];for(let i=0;i<t.length;i++){if(seen.has(i))continue;const c=[];let j=i;while(!seen.has(j)){seen.add(j);c.push(j);j=t[j]}out.push(c)}return out}
+const order=t=>cycles(t).reduce((l,c)=>l*c.length/gcd(l,c.length),1);
+/* cubies */
+const CUB=new Map();
+ST.forEach((s,i)=>{const k=z0(s.p).join();if(!CUB.has(k))CUB.set(k,[]);CUB.get(k).push(i)});
+const NAMEORD='UDFBRL';
+const cubName=k=>CUB.get(k).map(i=>ST[i].f).sort((a,b)=>NAMEORD.indexOf(a)-NAMEORD.indexOf(b)).join('');
+function analyse(t){
+  const keys=[...CUB.keys()],pk=i=>z0(ST[i].p).join(),res={corner:[],edge:[],center:[],moved:0};
+  const pmap=new Map(keys.map(k=>[k,pk(t[CUB.get(k)[0]])]));const seen=new Set();
+  for(const k of keys){if(seen.has(k)||CUB.get(k).length===0)continue;const c=[];let j=k;while(!seen.has(j)){seen.add(j);c.push(j);j=pmap.get(j)}
+    const L=c.length,sz=CUB.get(k).length;if(sz===0)continue;
+    let tt=ID;for(let r=0;r<L;r++)tt=comp(tt,t);
+    const twist=CUB.get(k).some(i=>tt[i]!==i);
+    if(L===1&&!twist)continue;
+    const type=sz===3?'corner':sz===2?'edge':'center';
+    res[type].push({c:c.map(cubName),twist});res.moved+=L}
+  return res}
+const H={parse,show,tensor,order,analyse,simplify,inv,mirror,txt,cycles,ST,ID,comp,PERM,COL};
+window.__tensorLab=H;
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRESETS=[
+  ['T-perm',"R U R' U' R' F R2 U' R' U' R U R' F'"],
+  ['Sune',"R U R' U R U2 R'"],
+  ['Anti-Sune',"R U2 R' U' R U' R'"],
+  ['Ua-perm',"R U' R U R U R U' R' U' R2"],
+  ['H-perm',"M2 U M2 U2 M2 U M2"],
+  ['Sexy move',"R U R' U'"],
+  ['Sledgehammer',"R' F R F'"],
+  ['Checkerboard',"M2 E2 S2"],
+  ['Corner 3-cycle',"[R U R', D]"],
+  ['Edge flip pair',"(M' U)4 (M U)4"]
+];
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${esc(p[0])}</button>`).join('');
+let seq=[],step=0,curName='';
+const states=[];
+
+function run(){const err=$('err');
+  try{seq=parse($('alg').value);err.textContent=''}catch(e){err.textContent=e.message;return}
+  states.length=0;let t=ID;states.push(t);for(const m of seq){t=comp(t,PERM[m.b][m.k]);states.push(t)}
+  step=seq.length;renderAll()}
+function stateAt(k){return states[k]||ID}
+function colours(t){const c=new Array(54);t.forEach((j,i)=>{c[j]=COL[ST[i].f]});return c}
+
+/* isometric cube */
+const PR=(v)=>[(v[0]-v[2])*0.866*44,((v[0]+v[2])*0.5-v[1])*44];
+const VIS=ST.map((s,i)=>i).filter(i=>'URF'.includes(ST[i].f));
+function drawCube(){
+  const t=stateAt(step),c=colours(t);
+  const poly=(pts)=>pts.map(PR).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const shade={U:0,F:.12,R:.24};
+  let s=`<defs><radialGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<ellipse cx="0" cy="150" rx="150" ry="26" fill="url(#sh)"/>`;
+  const B=1.5,body=[[B,B,-B],[B,B,B],[-B,B,B],[-B,B,-B]];
+  s+=`<polygon points="${poly([[ -B,B,-B],[B,B,-B],[B,-B,-B],[B,-B,B],[-B,-B,B],[-B,B,B]])}" fill="#0d0f14"/>`;
+  for(const i of VIS){const st=ST[i],n=st.n,ax=[0,1,2].filter(a=>!n[a]);const ctr=st.p.map((x,a)=>x+n[a]*0.5);
+    const u=[0,0,0],v=[0,0,0];u[ax[0]]=.44;v[ax[1]]=.44;
+    const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>ctr.map((x,k)=>x+a*u[k]+b*v[k]));
+    s+=`<polygon points="${poly(pts)}" fill="${c[i]}" stroke="#0d0f14" stroke-width="1.2" stroke-linejoin="round"/>`;
+    if(shade[st.f])s+=`<polygon points="${poly(pts)}" fill="#000" opacity="${shade[st.f]}"/>`}
+  s+=`<polyline points="${poly([[-B,B,B],[B,B,B],[B,B,-B]])}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
+  s+=`<polyline points="${poly([[B,B,B],[B,-B,B]])}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>`;
+  const lab=(x,y,txt)=>`<text x="${x}" y="${y}" fill="#dbe5ff" font-family="Inter" font-size="14" font-weight="600" text-anchor="middle">${txt}</text>`;
+  s+=lab(-80,130,'Front')+lab(80,130,'Right')+lab(0,-148,'Up');
+  $('cube').innerHTML=s}
+
+function renderAll(){
+  $('scrub').max=seq.length;renderStep();
+  const t=stateAt(seq.length),a=analyse(t);
+  $('sHtm').textContent=seq.filter(m=>!'xyz'.includes(m.b)).length;
+  $('sQtm').textContent=seq.filter(m=>!'xyz'.includes(m.b)).reduce((n,m)=>n+(m.k===2?2:1)*('MES'.includes(m.b)?2:1),0);
+  $('sOrd').textContent=order(t);
+  $('sPcs').textContent=a.moved;
+  const row=(lbl,arr,mark)=>arr.length?`<li><em>${lbl}</em><span>${arr.map(x=>(x.c.length>1?'('+x.c.join(' ')+')':x.c[0])+(x.twist?mark:'')).join(' ')}</span></li>`:'';
+  $('cycles').innerHTML=(row('Corners',a.corner,'+')+row('Edges',a.edge,'~')+row('Centres',a.center,'*'))||'<li><em>Result</em><span>Identity: every piece returns home</span></li>';
+  drawTrace();drawTensor();drawNet()}
+function renderStep(){
+  $('scrub').value=step;$('now').textContent=step+' / '+seq.length;
+  $('first').disabled=$('prev').disabled=step===0;$('next').disabled=step>=seq.length;
+  drawCube();
+  $('steps').innerHTML=seq.length?seq.map((m,i)=>`<button data-k="${i+1}" class="${i+1===step?'on':i+1<step?'done':''}" aria-label="Go to move ${i+1}">${esc(txt(m))}</button>`).join(''):'<span class="small">Run a sequence to see its steps.</span>';
+  const sb=$('steps'),on=sb.querySelector('.on');if(on)sb.scrollLeft=Math.max(0,on.offsetLeft-sb.offsetLeft-sb.clientWidth/2);
+  [...$('trace').children].forEach((d,i)=>d.classList.toggle('on',i===step))}
+function drawTrace(){
+  const vals=states.map(t=>t.filter((j,i)=>j!==i).length),mx=Math.max(1,...vals);
+  $('trace').innerHTML=vals.map((v,i)=>`<div data-k="${i}" class="${v===0?'zero':''}${i===step?' on':''}" style="height:${Math.max(1,v/mx*100)}%" title="Step ${i}: ${v} stickers displaced"></div>`).join('');
+  $('tracePeak').textContent='Peak '+mx+' stickers displaced, ending at '+vals[vals.length-1]}
+function drawTensor(){
+  const cv=$('tensor'),w=cv.clientWidth;if(!w)return;const dpr=window.devicePixelRatio||1;cv.width=w*dpr;cv.height=w*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);const ink=getComputedStyle(document.body).color;
+  const pad=26,cs=(w-pad-6)/54,t=stateAt(seq.length);g.clearRect(0,0,w,w);
+  g.font='600 12px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(let f=0;f<6;f++){g.fillStyle=COL[FACES[f]];g.fillRect(pad+f*9*cs,6,9*cs-2,6);g.fillRect(6,pad+f*9*cs,6,9*cs-2);
+    g.fillStyle=ink;g.fillText(FACES[f],pad+f*9*cs+4.5*cs,19);g.fillText(FACES[f],19,pad+f*9*cs+4.5*cs)}
+  g.globalAlpha=.12;g.strokeStyle=ink;for(let f=1;f<6;f++){g.beginPath();g.moveTo(pad+f*9*cs,pad);g.lineTo(pad+f*9*cs,pad+54*cs);g.moveTo(pad,pad+f*9*cs);g.lineTo(pad+54*cs,pad+f*9*cs);g.stroke()}
+  g.globalAlpha=1;
+  t.forEach((j,i)=>{const x=pad+j*cs,y=pad+i*cs;if(j===i){g.globalAlpha=.25;g.fillStyle=ink;g.fillRect(x+cs*.3,y+cs*.3,cs*.4,cs*.4);g.globalAlpha=1}
+    else{g.fillStyle=COL[ST[i].f];g.beginPath();g.arc(x+cs/2,y+cs/2,Math.max(2.5,cs*.62),0,7);g.fill();g.lineWidth=1;g.strokeStyle='#111';g.stroke()}})}
+function drawNet(){
+  const c=colours(stateAt(seq.length)),face=f=>{const o=FACES.indexOf(f)*9;return `<div class="f" aria-label="${f} face">${c.slice(o,o+9).map(x=>`<i style="background:${x}"></i>`).join('')}</div>`},blank='<div></div>';
+  $('net').innerHTML=[blank,face('U'),blank,blank,face('L'),face('F'),face('R'),face('B'),blank,face('D'),blank,blank].join('')}
+
+const ro=new ResizeObserver(()=>drawTensor());ro.observe($('tensor'));
+const go=k=>{step=Math.max(0,Math.min(seq.length,k));renderStep()};
+$('run').onclick=run;
+$('alg').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}});
+$('first').onclick=()=>go(0);$('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);
+$('scrub').oninput=e=>go(+e.target.value);
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)};
+$('trace').onclick=e=>{const d=e.target.closest('[data-k]');if(d)go(+d.dataset.k)};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
+const setAlg=(s,name)=>{$('alg').value=s;curName=name||'';run()};
+const transform=f=>{try{setAlg(show(f(parse($('alg').value))))}catch(e){$('err').textContent=e.message}};
+$('inv').onclick=()=>transform(inv);$('mir').onclick=()=>transform(mirror);$('simp').onclick=()=>transform(simplify);
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b){const p=PRESETS[+b.dataset.i];setAlg(p[1],p[0])}};
+$('bComm').onclick=()=>{const s=`[${$('ba').value}, ${$('bb').value}]`;setAlg(s,'Commutator');$('bOut').textContent='Sent '+s+' to the lab.';location.hash='lab'};
+$('bConj').onclick=()=>{const s=`[${$('ba').value}: ${$('bb').value}]`;setAlg(s,'Conjugate');$('bOut').textContent='Sent '+s+' to the lab.';location.hash='lab'};
+
+/* ---------- storage: private notebook + planner ---------- */
+const LS='tensorlab.v1';
+let local={items:{}};try{local=JSON.parse(localStorage.getItem(LS))||local}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
+let db=null,uid=null,items=local.items,usingDb=false;
+const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function put(item){items[item.id]=item;render();
+  if(usingDb){try{await db.collection('data/users/'+uid).doc(item.id).set(item)}catch(e){$('nbWhere').textContent='Could not save to your account: '+(e.code||'error')}}
+  else{local.items=items;saveLocal()}}
+async function del(id){delete items[id];render();
+  if(usingDb){try{await db.collection('data/users/'+uid).doc(id).delete()}catch(e){}}else{local.items=items;saveLocal()}}
+function measure(s){const q=parse(s),t=tensor(q);return {len:q.filter(m=>!'xyz'.includes(m.b)).length,ord:order(t),pcs:analyse(t).moved}}
+
+$('save').onclick=()=>{let m;try{m=measure($('alg').value)}catch(e){$('err').textContent=e.message;return}
+  const id='a'+uidGen();put({id,kind:'algo',name:curName||'Untitled sequence',alg:$('alg').value.trim(),note:'',...m,at:Date.now()});
+  $('err').textContent='Saved to your notebook.'};
+
+const STAGES=['Question','Experiment','Verified','Shared'];
+function render(){
+  const algos=Object.values(items).filter(x=>x.kind==='algo').sort((a,b)=>b.at-a.at);
+  $('nbList').innerHTML=algos.length?algos.map(a=>`<div class="item" data-id="${esc(a.id)}">
+    <div><input class="nm" value="${esc(a.name)}" aria-label="Name" style="font-weight:700;padding:6px 10px"><code>${esc(a.alg)}</code>
+    <span class="small">${+a.len} moves · order ${+a.ord} · ${+a.pcs} pieces</span>
+    <textarea class="nt" rows="2" placeholder="Notes: what it does, where it came from, what to test next" aria-label="Notes" style="margin-top:8px">${esc(a.note||'')}</textarea></div>
+    <div class="acts"><button data-a="load">Load</button><button data-a="share">Share to community</button><button data-a="del">Delete</button></div></div>`).join('')
+    :'<div class="empty">Nothing saved yet. Run a sequence in the lab and press Save to notebook.</div>';
+  const tasks=Object.values(items).filter(x=>x.kind==='task').sort((a,b)=>a.at-b.at);
+  $('board').innerHTML=STAGES.map((st,si)=>{const ts=tasks.filter(t=>t.stage===si);
+    return `<div class="col"><h3>${st}<span>${ts.length}</span></h3>${ts.map(t=>`<div class="task" data-id="${esc(t.id)}"><p>${esc(t.text)}</p><div class="row">
+      <button data-a="left" ${si===0?'disabled':''} aria-label="Move back">‹ Back</button><button data-a="right" ${si===3?'disabled':''} aria-label="Move forward">Next ›</button><button data-a="tdel" aria-label="Delete task">Remove</button></div></div>`).join('')}</div>`}).join('')}
+const timers={};
+$('nbList').addEventListener('input',e=>{const el=e.target.closest('.item');if(!el)return;const id=el.dataset.id,it={...items[id]};
+  if(e.target.classList.contains('nm'))it.name=e.target.value;if(e.target.classList.contains('nt'))it.note=e.target.value;
+  items[id]=it;clearTimeout(timers[id]);timers[id]=setTimeout(()=>{if(usingDb)db.collection('data/users/'+uid).doc(id).set(items[id]).catch(()=>{});else{local.items=items;saveLocal()}},700)});
+$('nbList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.item').dataset.id,a=items[id];
+  if(b.dataset.a==='load'){setAlg(a.alg,a.name);location.hash='lab'}
+  if(b.dataset.a==='del')del(id);
+  if(b.dataset.a==='share')shareAlgo(a,b)});
+$('taskForm').onsubmit=e=>{e.preventDefault();const v=$('taskText').value.trim();if(!v)return;put({id:'t'+uidGen(),kind:'task',text:v.slice(0,300),stage:0,at:Date.now()});$('taskText').value=''};
+$('board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.task').dataset.id,t={...items[id]};
+  if(b.dataset.a==='tdel')return del(id);t.stage=Math.max(0,Math.min(3,t.stage+(b.dataset.a==='right'?1:-1)));put(t)});
+render();
+
+/* ---------- community ---------- */
+let comm=[],me=null,user=null,mine=null;
+function renderComm(){
+  const q=$('cSearch').value.toLowerCase(),srt=$('cSort').value;
+  let rows=comm.filter(r=>(r.name+' '+r.alg).toLowerCase().includes(q));
+  rows.sort(srt==='short'?(a,b)=>a.len-b.len:srt==='order'?(a,b)=>a.ord-b.ord:(a,b)=>b.at-a.at);
+  const box=$('cList');box.textContent='';
+  if(!rows.length){box.innerHTML=`<div class="empty">${comm.length?'No published algorithm matches that search.':'No one has published yet. Save a sequence to your notebook and press Share to community to be first.'}</div>`;return}
+  for(const r of rows){const d=document.createElement('div');d.className='item';
+    d.innerHTML=`<div><h3></h3><code></code><span class="small"></span><p class="small" style="margin:6px 0 0"></p></div><div class="acts"><button>Load in lab</button></div>`;
+    d.querySelector('h3').textContent=r.name;d.querySelector('code').textContent=r.alg;
+    d.querySelector('span').textContent=`${r.len} moves · order ${r.ord} · ${r.pcs} pieces · by ${r.who}`;
+    d.querySelector('p').textContent=r.note||'';
+    d.querySelector('button').onclick=()=>{setAlg(r.alg,r.name);location.hash='lab'};
+    if(r.mine){const x=document.createElement('button');x.textContent='Unpublish';x.onclick=()=>unshare(r.key);d.querySelector('.acts').append(x)}
+    box.append(d)}}
+$('cSearch').oninput=renderComm;$('cSort').onchange=renderComm;
+async function shareAlgo(a,btn){
+  if(!db||!me){$('cStatus').textContent='Sharing needs the page opened on claude.ai while signed in.';location.hash='community';return}
+  let m;try{m=measure(a.alg)}catch(e){return}
+  const list=(mine?.algos||[]).filter(x=>x.key!==a.id);
+  list.push({key:a.id,name:String(a.name).slice(0,80),alg:String(a.alg).slice(0,600),note:String(a.note||'').slice(0,500),...m,at:Date.now()});
+  btn.disabled=true;
+  try{await db.doc('community/'+me).set({algos:list});mine={algos:list};btn.textContent='Shared'}
+  catch(e){btn.disabled=false;$('cStatus').textContent=e.code==='invalid_argument'?'Your access level on this page lets you read the library but not publish to it.':'Could not publish right now.'}}
+async function unshare(k){const list=(mine?.algos||[]).filter(x=>x.key!==k);try{await db.doc('community/'+me).set({algos:list});mine={algos:list}}catch(e){}}
+
+(async()=>{
+  if(!window.claude?.use){$('cStatus').textContent='The shared library is available when this page is opened on claude.ai. Your notebook and planner are kept in this browser.';return}
+  [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!db){$('cStatus').textContent='The shared library is not available in this view. Your notebook and planner are kept in this browser.';return}
+  try{me=user?await user.id():null}catch(e){me=null}
+  /* community feed */
+  const tm=setTimeout(()=>{$('cStatus').textContent='The shared library cannot be reached yet; what is shown may be out of date.'},10000);
+  db.collection('community').onSnapshot(async snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(tm);
+    const ids=snap.docs.map(d=>d.id);let ps={};try{ps=user?await user.profiles(ids):{}}catch(e){}
+    comm=[];for(const d of snap.docs){const body=d.data()||{};if(d.id===me)mine=body;
+      for(const r of (Array.isArray(body.algos)?body.algos:[])){if(!r||typeof r.alg!=='string')continue;
+        comm.push({key:String(r.key),name:String(r.name||'Untitled'),alg:r.alg,note:String(r.note||''),len:+r.len||0,ord:+r.ord||0,pcs:+r.pcs||0,at:+r.at||0,who:d.id===me?'you':(ps[d.id]?.name||'a researcher'),mine:d.id===me})}}
+    const n=new Set(snap.docs.filter(d=>(d.data()?.algos||[]).length).map(d=>d.id)).size;
+    $('cStatus').textContent=`${comm.length} algorithm${comm.length===1?'':'s'} from ${n} researcher${n===1?'':'s'}.`;
+    renderComm()},e=>{clearTimeout(tm);$('cStatus').textContent='The shared library is unavailable right now.'});
+  /* private notebook */
+  if(!me){$('nbWhere').textContent='Saved in this browser';return}
+  db.collection('data/users/'+me).onSnapshot(snap=>{
+    if(snap.metadata.fromCache&&snap.empty)return;
+    usingDb=true;$('nbWhere').textContent='Saved privately to your account';
+    const next={};for(const d of snap.docs){const v=d.data();if(v&&(v.kind==='algo'||v.kind==='task'))next[d.id]={...v,id:d.id}}
+    const f=document.activeElement;if(f&&f.closest('#nbList')&&f.matches('input,textarea'))return; /* don't rebuild while typing */
+    items=next;render()},()=>{});
+})();
+
+run();
+}
+</script>
+</body>
+</html>
