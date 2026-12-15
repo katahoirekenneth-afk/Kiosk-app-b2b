@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubik's Tensor Lab</title>
-<meta name="claude:search" content="A research and planning workbench for Rubik's cube algorithms. Type or build a move sequence, step through it on an isometric 3x3 cube, and read its permutation tensor, order, piece cycles and per-step displacement trace. Save findings to a private notebook, plan research on a four-stage board, and publish algorithms to a shared community library. Similar to a cube algorithm database, sequencer and group-theory calculator.">
+<meta name="claude:search" content="A research and planning workbench for Rubik's cube algorithms. Type or build a move sequence, step through it on an isometric 3x3 cube, and read its permutation tensor, order, piece cycles and per-step displacement trace. Model the economics of needs and wants for a location as a six-node hexagamma network, with official figures fetched by web search, macro and micro finance analysis and cube strategies acting on the network. Save findings to a private notebook, plan research on a four-stage board, and publish algorithms to a shared community library. Similar to a cube algorithm database, sequencer and group-theory calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -95,13 +95,49 @@ footer{background:var(--deep);color:#dbe5ff}
 @media(max-width:860px){.hero .wrap,.grid2,.method{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.board,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}.play{grid-template-columns:auto auto auto minmax(0,1fr)}.now{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.panel .scroll{overflow-x:auto}
+.eco-loc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:8px}
+.srcs{margin:6px 0 0;padding-left:20px;font-size:14px}
+.srcs a{color:var(--blue)}
+.eco-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px;margin-top:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.fields label{margin:6px 0 2px;font-size:13px;font-weight:600}
+.fields input{padding:8px 10px}
+.fields .src{font-size:12px;color:var(--blue);font-weight:600;margin-left:4px}
+.etab{border-collapse:collapse;width:100%;font-size:14px}
+.etab th{text-align:left;font-weight:600;color:var(--soft);padding:6px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+.etab td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.etab td.n,.etab th.n{text-align:right;white-space:nowrap}
+.etab input,.etab select{padding:6px 8px;font-size:16px;min-width:68px}
+.etab td:first-child input{min-width:210px}
+.etab select{min-width:92px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:2px;margin-top:20px;background:var(--line);border-radius:14px;overflow:hidden}
+.kpis div{background:var(--card);padding:14px 16px}
+.kpis b{display:block;font:700 clamp(22px,2.6vw,30px) "Space Grotesk";color:var(--blue)}
+:root[data-theme=dark] .kpis b{color:#8fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kpis b{color:#8fb0ff}}
+.kpis span{font-size:13px;color:var(--soft)}
+.chart{width:100%;display:block}
+.tmat{border-collapse:separate;border-spacing:3px;font:600 13px Inter,sans-serif;margin-top:8px}
+.tmat th{font-weight:600;color:var(--soft);padding:2px 4px;white-space:nowrap}
+.tmat td{width:46px;height:34px;text-align:center;border-radius:6px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px;margin-top:6px}
+.hb .bar{height:14px;border-radius:0 4px 4px 0;background:var(--blue)}
+.hb .bar.alt{background:var(--acc)}
+.hb .bar.need{background:var(--blue)}.hb .bar.want{background:#ff5800}
+.hb .v{font:600 14px "Space Grotesk";white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:860px){.eco-grid,.eco-loc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <nav aria-label="Sections">
   <b><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1" fill="#fff"/><rect x="8" y="1" width="6" height="6" rx="1" fill="#ffd500"/><rect x="15" y="1" width="6" height="6" rx="1" fill="#c41e3a"/><rect x="1" y="8" width="6" height="6" rx="1" fill="#009b48"/><rect x="8" y="8" width="6" height="6" rx="1" fill="#fff"/><rect x="15" y="8" width="6" height="6" rx="1" fill="#ff5800"/><rect x="1" y="15" width="6" height="6" rx="1" fill="#ffd500"/><rect x="8" y="15" width="6" height="6" rx="1" fill="#ff5800"/><rect x="15" y="15" width="6" height="6" rx="1" fill="#fff"/></svg>Tensor Lab</b>
   <div class="scroll">
-    <a href="#lab">Lab</a><a href="#sequence">Sequencer</a><a href="#tensor-view">Tensor</a><a href="#builder">Builder</a><a href="#notebook">Notebook</a><a href="#planner">Planner</a><a href="#community">Community</a><a href="#method">Method</a>
+    <a href="#lab">Lab</a><a href="#sequence">Sequencer</a><a href="#tensor-view">Tensor</a><a href="#builder">Builder</a><a href="#economics">Economics</a><a href="#notebook">Notebook</a><a href="#planner">Planner</a><a href="#community">Community</a><a href="#method">Method</a>
   </div>
 </nav>
 
@@ -184,7 +220,85 @@ footer{background:var(--deep);color:#dbe5ff}
   </div>
 </section>
 
-<section class="band zone" id="notebook">
+<section class="band zone" id="economics">
+  <div class="wrap">
+    <h2>Reflex hexagamma economics</h2>
+    <p>Model a place's needs and wants as a six-node hexagamma network. Needs carry Ω(√5) = φ ≈ 1.618, wants carry ℧(√5) = 1/φ ≈ 0.618, and the network is scored with Γ(√6). The cube's six faces are the six nodes, so any algorithm becomes a strategy that moves value between them.</p>
+
+    <div class="eco-loc">
+      <div><label for="eCountry">Country</label><input id="eCountry" value="Uganda"></div>
+      <div><label for="eArea">District, city or parish</label><input id="eArea" value="Kampala"></div>
+      <div><label for="eCur">Currency</label><input id="eCur" value="UGX"></div>
+      <div class="row" style="margin:0"><button class="p" id="eFetch">Fetch official figures</button><button id="eSaveScen">Save scenario</button></div>
+    </div>
+    <p class="status" id="eStatus">Figures below are placeholders from the five-pillar model. Fetch official figures to fill them for your location from the national statistics bureau (UBOS for Uganda), the central bank and the World Bank.</p>
+    <ul class="srcs" id="eSources"></ul>
+    <div class="chips" id="eScens" aria-label="Saved scenarios"></div>
+
+    <div class="eco-grid">
+      <div class="panel">
+        <h3>Macro inputs</h3>
+        <div class="fields" id="eMacro"></div>
+        <h3 style="margin-top:18px">Margin split</h3>
+        <div class="fields" id="eSplit"></div>
+        <h3 style="margin-top:18px">Entry</h3>
+        <div class="fields" id="eEntry"></div>
+      </div>
+      <div class="panel">
+        <h3>Needs and wants by category</h3>
+        <div class="scroll"><table class="etab" id="eCats"></table></div>
+        <p class="small" id="eShareSum"></p>
+      </div>
+    </div>
+
+    <div class="kpis" id="eKpis"></div>
+
+    <div class="eco-grid">
+      <div class="panel">
+        <h3 id="hexTitle">Hexagamma network</h3>
+        <svg id="hexSvg" class="chart" style="aspect-ratio:1.15" role="img" aria-label="Hexagamma network of six nodes"></svg>
+        <p class="small">Opposite nodes are reflection partners, the same as opposite cube faces: Individuals (U) and Community groups (D), Entrepreneurs (R) and Enterprise (L), Needs (F) and Wants (B).</p>
+      </div>
+      <div class="panel">
+        <h3>Tensor array and bundle: a cube strategy acting on the network</h3>
+        <label for="eAlg">Strategy algorithm (from the lab)</label>
+        <div class="row" style="margin-top:0"><input id="eAlg" value="R U R' U'" style="flex:1 1 200px"><button id="eUseLab">Use lab sequence</button></div>
+        <p class="err" id="eAlgErr" style="color:var(--red)"></p>
+        <div class="scroll"><table class="tmat" id="eMat"></table></div>
+        <p class="small">Each row is a node's face; each cell is the share of that face's 9 stickers the algorithm sends to another face. The bundle applies this 6 × 6 transfer to every category's six-node fibre and sums them, so total value is conserved.</p>
+        <div id="eBundle"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <h3>Micro: what a new entrant earns</h3>
+      <div class="scroll"><table class="etab" id="eMicro"></table></div>
+      <p class="small">Standard finance functions: PMT is the yearly cost of start-up capital at the lending rate over the horizon; NPV discounts each year's margin at that rate; IRR is the rate where NPV is zero; break-even entrants is how many entrants the margin pool can carry before each earns less than PMT.</p>
+    </div>
+
+    <div class="eco-grid" style="margin-top:20px">
+      <div class="panel">
+        <h3>Macro projection over the horizon</h3>
+        <svg id="projSvg" class="chart" style="aspect-ratio:1.6" role="img" aria-label="Margin pool projection"></svg>
+        <div class="legend" id="projLegend"></div>
+        <p class="small">Each category grows with population, plus real income growth times its income elasticity (needs ℧ ≈ 0.618, below 1 like a necessity; wants Ω ≈ 1.618, above 1 like a luxury), plus inflation. Real values are deflated by inflation.</p>
+      </div>
+      <div class="panel">
+        <h3>Income shock: how needs and wants respond</h3>
+        <label for="eShock">Change in household income: <b id="eShockV">0%</b></label>
+        <input type="range" id="eShock" min="-30" max="30" value="0" step="1">
+        <div id="eShockOut"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <h3 id="catTitle">Where entry pays most: Ω-weighted open margin by category</h3>
+      <div id="eBars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="notebook">
   <div class="wrap">
     <h2>Your research notebook</h2>
     <p>Saved sequences with your notes and measured properties. <span id="nbWhere" class="badge">Saved in this browser</span></p>
@@ -192,7 +306,7 @@ footer{background:var(--deep);color:#dbe5ff}
   </div>
 </section>
 
-<section class="band" id="planner">
+<section class="band zone" id="planner">
   <div class="wrap">
     <h2>Research planner</h2>
     <p>Move each question from idea to something the community can use.</p>
@@ -204,7 +318,7 @@ footer{background:var(--deep);color:#dbe5ff}
   </div>
 </section>
 
-<section class="band zone" id="community">
+<section class="band" id="community">
   <div class="wrap">
     <h2>Community library</h2>
     <p>Algorithms researchers on this page have published. Load any into the lab to verify it yourself.</p>
@@ -217,7 +331,7 @@ footer{background:var(--deep);color:#dbe5ff}
   </div>
 </section>
 
-<section class="band" id="method">
+<section class="band zone" id="method">
   <div class="wrap">
     <h2>How the lab models a cube</h2>
     <div class="method">
@@ -507,6 +621,211 @@ async function unshare(k){const list=(mine?.algos||[]).filter(x=>x.key!==k);try{
 })();
 
 run();
+}
+</script>
+<script>
+{
+const H=window.__tensorLab;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OM=(1+Math.sqrt(5))/2, MHO=(Math.sqrt(5)-1)/2, G6=Math.sqrt(6);
+const FACES='URFDLB';
+const NODES=['Individuals','Entrepreneurs','Needs (Ω reflex)','Community groups','Enterprise','Wants (℧ reflect)'];
+const SHORT=['Individuals','Entrepreneurs','Needs Ω','Community','Enterprise','Wants ℧'];
+const DEF={country:'Uganda',area:'Kampala',cur:'UGX',
+  macro:{hh:10000,spend:600000,mpc:0.8,pop:3,real:3,inf:3.5,rate:18,horizon:5},
+  split:{ind:25,ent:35,entp:25,com:15},
+  entry:{nE:40,nP:4,capE:15000000,capP:250000000},
+  cats:[
+   ['Food and household goods','Need','Retail',40,1,30,50,1.5],
+   ['Health care','Need','Health',6,1,20,40,6.3],
+   ['Education','Need','Education',10,0.9,30,50,8],
+   ['Credit, savings and housing finance','Need','Finance',8,0.9,20,30,27.5],
+   ['Risk protection (life, health, property cover)','Need','Insurance',3,0.8,10,30,12.4],
+   ['Transport and mobility','Want','Finance',8,0.6,30,30,5],
+   ['Phone, data and communication','Want','Retail',5,0.6,20,30,8],
+   ['Clothing and personal care','Want','Retail',5,0.5,30,40,6],
+   ['Home comfort and appliances','Want','Insurance',3,0.4,20,30,6],
+   ['Recreation and entertainment','Want','Retail',3,0.3,20,30,10],
+   ['Social events and celebration','Want','Insurance',2,0.3,30,40,10]
+  ].map(([name,type,pillar,share,nec,cap,capture,margin])=>({name,type,pillar,share,nec,cap,capture,margin})),
+  src:{},alg:"R U R' U'"};
+const KEY='tensorlab.econ.v1',SKEY='tensorlab.econ.scen';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let E=clone(DEF);
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.macro&&Array.isArray(s.cats))E=Object.assign(clone(DEF),s)}catch(e){}
+let scens=[];try{scens=JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){}
+let tSave;const persist=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}},400)};
+
+/* ---------- number formats ---------- */
+const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const cf=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3});
+const money=v=>(isFinite(v)?`${E.cur} ${cf.format(v)}`:'n/a');
+const pct=(v,d=1)=>isFinite(v)?(v*100).toFixed(d)+'%':'n/a';
+
+/* ---------- finance functions ---------- */
+const PMT=(r,n,pv)=>r===0?pv/n:pv*r/(1-(1+r)**-n);
+const NPV=(r,cfs)=>cfs.reduce((s,c,t)=>s+c/(1+r)**(t+1),0);
+function IRR(cap,cfs){const f=r=>-cap+NPV(r,cfs);let lo=-0.99,hi=10;if(f(lo)<0)return NaN;if(f(hi)>0)return Infinity;
+  for(let i=0;i<100;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}return (lo+hi)/2}
+function payback(cap,cfs){let c=0;for(let t=0;t<cfs.length;t++){if(c+cfs[t]>=cap)return t+(cap-c)/cfs[t];c+=cfs[t]}return Infinity}
+
+/* ---------- the model ---------- */
+function calc(shock=0){
+  const m=E.macro,sp=E.split,S=m.hh*m.spend*12;
+  const sI=sp.ind/100,sE=sp.ent/100,sP=sp.entp/100,sC=sp.com/100;
+  const rows=E.cats.map(c=>{const need=c.type==='Need',el=need?MHO:OM,factor=need?OM:MHO;
+    const annual=c.share/100*S*Math.max(0,1+el*shock),captured=annual*c.capture/100,M=captured*c.margin/100,open=M*(1-c.cap/100);
+    const r={...c,need,el,factor,reflex:c.share/100*c.nec,annual,captured,M,open,entE:open*sE,entP:open*sP,ind:M*sI,com:M*sC,w:open*factor};
+    r.fibre=[r.ind,r.entE,need?open:0,r.com,r.entP,need?0:open];return r});
+  const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+  const nodes=[0,1,2,3,4,5].map(j=>rows.reduce((s,r)=>s+r.fibre[j],0));
+  const captured=sum('captured'),l=S?captured/S:0,k=1/Math.max(1e-9,1-m.mpc*l);
+  return {S,rows,nodes,idx:hexIndex(nodes),captured,l,k,pool:sum('M'),open:sum('open'),entE:sum('entE'),entP:sum('entP'),people:sum('ind')+sum('com'),annual:sum('annual'),
+    needSpend:rows.filter(r=>r.need).reduce((s,r)=>s+r.annual,0),wantSpend:rows.filter(r=>!r.need).reduce((s,r)=>s+r.annual,0)}}
+function hexIndex(v){const s=v.reduce((a,b)=>a+b,0),q=Math.sqrt(v.reduce((a,b)=>a+b*b,0));return q?s/(G6*q):0}
+function project(R){const m=E.macro,n=Math.max(1,Math.min(30,Math.round(m.horizon)));
+  const g=r=>m.pop/100+r.el*m.real/100+m.inf/100;
+  const yrs=[...Array(n+1).keys()];
+  const at=(t,key)=>R.rows.reduce((s,r)=>s+r[key]*(1+g(r))**t,0);
+  return {yrs,nom:yrs.map(t=>at(t,'M')),real:yrs.map(t=>at(t,'M')/(1+m.inf/100)**t),entE:yrs.map(t=>at(t,'entE')),entP:yrs.map(t=>at(t,'entP'))}}
+function micro(P){const m=E.macro,r=m.rate/100,n=P.yrs.length-1;
+  return [['Entrepreneur',E.entry.nE,E.entry.capE,P.entE],['Enterprise',E.entry.nP,E.entry.capP,P.entP]].map(([who,cnt,cap,pool])=>{
+    const cfs=pool.slice(1).map(v=>cnt>0?v/cnt:0),pmt=PMT(r,n,cap);
+    return {who,cnt,cap,y1:cfs[0]||0,pmt,npv:-cap+NPV(r,cfs),irr:IRR(cap,cfs),pb:payback(cap,cfs),be:pmt>0?pool[1]/pmt:Infinity}})}
+function transfer(alg){const t=H.tensor(H.parse(alg));const T=FACES.split('').map(()=>[0,0,0,0,0,0]);
+  t.forEach((j,i)=>{T[FACES.indexOf(H.ST[i].f)][FACES.indexOf(H.ST[j].f)]+=1/9});return {T,ord:H.order(t)}}
+const apply=(v,T)=>[0,1,2,3,4,5].map(j=>v.reduce((s,x,i)=>s+x*T[i][j],0));
+
+/* ---------- input panels ---------- */
+const MF=[['hh','Households',1],['spend','Monthly spend per household',1000],['mpc','Propensity to consume (0 to 1)',0.05],['pop','Population growth, % a year',0.1],
+  ['real','Real income growth, % a year',0.1],['inf','Inflation, % a year',0.1],['rate','Lending rate, % a year',0.5],['horizon','Horizon, years',1]];
+const SF=[['ind','Individuals %',1],['ent','Entrepreneurs %',1],['entp','Enterprise %',1],['com','Community fund %',1]];
+const EF=[['nE','New entrepreneurs a year',1],['nP','New enterprises a year',1],['capE','Capital per entrepreneur',100000],['capP','Capital per enterprise',1000000]];
+const fieldHTML=(grp,defs)=>defs.map(([k,l,st])=>`<div><label for="f_${grp}_${k}">${esc(l)}<span class="src" id="s_${grp}_${k}"></span></label><input id="f_${grp}_${k}" type="number" step="${st}" data-g="${grp}" data-k="${k}"></div>`).join('');
+$('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);
+function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
+  $('eCountry').value=E.country;$('eArea').value=E.area;$('eCur').value=E.cur;$('eAlg').value=E.alg}
+document.querySelector('#economics').addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.g){const v=parseFloat(el.value);if(isFinite(v)){E[el.dataset.g][el.dataset.k]=v;delete E.src[el.dataset.g+'.'+el.dataset.k];$(`s_${el.dataset.g}_${el.dataset.k}`).textContent=''}}
+  else if(el.dataset.ci!==undefined){const c=E.cats[+el.dataset.ci],k=el.dataset.ck;c[k]=k==='name'||k==='type'||k==='pillar'?el.value:(isFinite(parseFloat(el.value))?parseFloat(el.value):c[k]);
+    if(k==='share')delete E.src['share.'+el.dataset.ci]}
+  else if(el.id==='eCountry')E.country=el.value;else if(el.id==='eArea')E.area=el.value;else if(el.id==='eCur')E.cur=el.value.slice(0,6)||'UGX';
+  else if(el.id==='eAlg')E.alg=el.value;else return;
+  persist();update()});
+const CC=[['name','Category'],['type','Type'],['share','Spend %'],['nec','Necessity'],['cap','Capacity %'],['capture','Local capture %'],['margin','Net margin %']];
+function buildCats(){
+  $('eCats').innerHTML=`<thead><tr>${CC.map(([k,l])=>`<th${k==='name'||k==='type'?'':' class="n"'}>${l}</th>`).join('')}</tr></thead><tbody>`+
+   E.cats.map((c,i)=>`<tr>${CC.map(([k])=>k==='type'?`<td><select data-ci="${i}" data-ck="type" aria-label="Type of ${esc(c.name)}"><option${c.type==='Need'?' selected':''}>Need</option><option${c.type==='Want'?' selected':''}>Want</option></select></td>`
+     :`<td${k==='name'?'':' class="n"'}><input data-ci="${i}" data-ck="${k}" ${k==='name'?'':'type="number" step="0.1"'} value="${esc(c[k])}" aria-label="${esc(k)} for ${esc(c.name)}"></td>`).join('')}</tr>`).join('')+'</tbody>'}
+
+/* ---------- drawing ---------- */
+const ink=()=>getComputedStyle(document.body).color;
+function drawHex(R){const svg=$('hexSvg'),W=svg.clientWidth||480,Hh=W/1.15;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const cx=W/2,cy=Hh/2+6,rad=Math.max(50,Math.min(W/2-Math.min(118,W*0.3),Hh/2-58)),most=Math.max(1,...R.nodes);
+  const P=R.nodes.map((v,k)=>{const a=-Math.PI/2+k*Math.PI/3;return {x:cx+rad*Math.cos(a),y:cy+rad*Math.sin(a),a,v,r:7+Math.min(26,W/18)*Math.sqrt(Math.max(0,v)/most)}});
+  let s='';
+  P.forEach((p,k)=>{const q=P[(k+1)%6];s+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="var(--line)" stroke-width="3"/>`});
+  P.forEach((p,k)=>{s+=`<line x1="${p.x}" y1="${p.y}" x2="${cx+40*Math.cos(p.a)}" y2="${cy+40*Math.sin(p.a)}" stroke="${H.COL[FACES[k]]==='#ffffff'?'#8a93ad':H.COL[FACES[k]]}" stroke-opacity=".6" stroke-width="1.5"/>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="38" fill="var(--zone)" stroke="var(--line)"/><text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="12" fill="var(--soft)">Γ(√6) index</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="17" font-weight="700" font-family="Space Grotesk" fill="currentColor">${R.idx.toFixed(3)}</text>`;
+  P.forEach((p,k)=>{const c=Math.cos(p.a),sn=Math.sin(p.a),side=c>0.3?'start':c<-0.3?'end':'middle';
+    const lx=side==='start'?p.x+p.r+8:side==='end'?p.x-p.r-8:p.x,ly=side==='middle'?(sn<0?p.y-p.r-22:p.y+p.r+16):p.y-3;
+    s+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${H.COL[FACES[k]]}" stroke="#0d0f14" stroke-width="1.5"><title>${esc(NODES[k])}: ${esc(money(p.v))}</title></circle>`;
+    s+=`<text x="${lx}" y="${ly}" text-anchor="${side}" font-size="13" font-weight="600" fill="currentColor">${FACES[k]} · ${esc(SHORT[k])}</text><text x="${lx}" y="${ly+15}" text-anchor="${side}" font-size="12" fill="var(--soft)">${esc(money(p.v))}</text>`});
+  svg.innerHTML=s;svg.style.color=ink()}
+function drawProj(P){const svg=$('projSvg'),W=svg.clientWidth||480,Hh=W/1.6;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const ser=[['Margin pool, nominal',P.nom,'var(--blue)'],['Margin pool, real',P.real,'#ff5800'],['Entrepreneur entry margin',P.entE,'#009b48']];
+  const mx=Math.max(1,...ser.flatMap(s=>s[1])),p10=10**Math.floor(Math.log10(mx/4)),step=p10*[1,2,2.5,5,10].find(m=>m*p10*4>=mx),ticks=[0,1,2,3,4].map(i=>i*step).filter(t=>t<=step*Math.ceil(mx/step));
+  const top=ticks[ticks.length-1]||1,L=58,Rr=W-16,T=14,B=Hh-30,n=P.yrs.length-1||1,x=t=>L+(Rr-L)*t/n,y=v=>B-(B-T)*v/top;
+  let s=ticks.map(t=>`<line x1="${L}" x2="${Rr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${cf.format(t)}</text>`).join('');
+  const every=Math.ceil(n/Math.max(1,Math.floor((Rr-L)/48)));
+  s+=P.yrs.map(t=>t%every===0?`<text x="${x(t)}" y="${Hh-10}" text-anchor="middle" font-size="12" fill="var(--soft)">${t===0?'Now':'Yr '+t}</text>`:'').join('');
+  for(const [nm,v,c] of ser){s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${v.map((q,t)=>x(t)+','+y(q)).join(' ')}"/><circle cx="${x(n)}" cy="${y(v[n])}" r="4" fill="${c}"/>`}
+  svg.innerHTML=s;
+  $('projLegend').innerHTML=ser.map(([nm,v,c])=>`<span><i style="background:${c}"></i>${esc(nm)}: ${esc(money(v[n]))} in year ${n}</span>`).join('')}
+
+/* ---------- update ---------- */
+let lastR=null,lastP=null;
+function update(){
+  const R=calc(0),P=project(R),Mi=micro(P),ssum=E.cats.reduce((s,c)=>s+(+c.share||0),0);lastR=R;lastP=P;
+  $('eShareSum').textContent=`Spend shares add up to ${ssum.toFixed(1)}% of household spending${ssum>100.05?': over 100%, so lower some shares.':'.'}`;
+  const ki=[['Annual community spend',money(R.S)],['Local capture rate',pct(R.l)],['Local multiplier k = 1 ÷ (1 − c·l)',R.k.toFixed(2)+'×'],['Local income generated',money(R.captured*R.k)],
+    ['Margin pool a year',money(R.pool)],['Γ(√6) symbiosis index',R.idx.toFixed(3)],['People per 1 to entrants',(R.people/Math.max(1e-9,R.entE+R.entP)).toFixed(2)]];
+  $('eKpis').innerHTML=ki.map(([l,v])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const big=R.nodes.indexOf(Math.max(...R.nodes));$('hexTitle').textContent=`${NODES[big]} hold the most value in ${E.area||E.country}`;
+  drawHex(R);drawProj(P);
+  $('eMicro').innerHTML=`<thead><tr><th>Entrant</th><th class="n">Entrants</th><th class="n">Capital</th><th class="n">Margin, year 1</th><th class="n">PMT of capital</th><th class="n">NPV at ${E.macro.rate}%</th><th class="n">IRR</th><th class="n">Payback</th><th class="n">Break-even entrants</th></tr></thead><tbody>`+
+    Mi.map(m=>`<tr><td>${m.who}</td><td class="n">${nf.format(m.cnt)}</td><td class="n">${esc(money(m.cap))}</td><td class="n">${esc(money(m.y1))}</td><td class="n">${esc(money(m.pmt))}</td><td class="n" style="color:${m.npv>=0?'var(--blue)':'var(--red)'};font-weight:700">${esc(money(m.npv))}</td><td class="n">${m.irr===Infinity?'over 1000%':isFinite(m.irr)?pct(m.irr):'none'}</td><td class="n">${isFinite(m.pb)?m.pb.toFixed(1)+' yrs':'beyond horizon'}</td><td class="n">${isFinite(m.be)?nf.format(Math.floor(m.be)):'n/a'}</td></tr>`).join('')+'</tbody>';
+  const mw=Math.max(1,...R.rows.map(r=>r.w));const srt=R.rows.slice().sort((a,b)=>b.w-a.w);
+  $('catTitle').textContent=`Where entry pays most: ${srt[0]?.name||'none'} leads on Ω-weighted open margin`;
+  $('eBars').innerHTML=srt.map(r=>`<div class="hb"><span>${esc(r.name)}</span><div class="bar ${r.need?'need':'want'}" style="width:${(r.w/mw*100).toFixed(1)}%"></div><span class="v">${esc(money(r.w))}</span></div>`).join('')+
+    `<div class="legend"><span><i style="background:var(--blue)"></i>Need, × Ω 1.618</span><span><i style="background:#ff5800"></i>Want, × ℧ 0.618</span></div>`;
+  tensorPanel(R);shockPanel()}
+function tensorPanel(R){let tr;try{tr=transfer(E.alg);$('eAlgErr').textContent=''}catch(e){$('eAlgErr').textContent=e.message;return}
+  const {T,ord}=tr;
+  $('eMat').innerHTML=`<tr><th></th>${FACES.split('').map(f=>`<th>${f}</th>`).join('')}</tr>`+T.map((row,i)=>`<tr><th style="text-align:right">${FACES[i]} ${esc(NODES[i].split(' (')[0])}</th>${row.map(v=>`<td style="background:color-mix(in srgb,var(--blue) ${Math.round(v*90)}%,transparent);color:${v>0.5?'#fff':'inherit'}">${v?Math.round(v*9)+'/9':''}</td>`).join('')}</tr>`).join('');
+  const after=R.rows.map(r=>apply(r.fibre,T)).reduce((a,f)=>a.map((x,j)=>x+f[j]),[0,0,0,0,0,0]);
+  const ia=hexIndex(after),mx=Math.max(1,...R.nodes,...after);
+  $('eBundle').innerHTML=`<p style="margin:10px 0 4px"><b>Bundle result:</b> Γ index ${R.idx.toFixed(3)} → <b>${ia.toFixed(3)}</b> (${Math.abs(ia-R.idx)<0.0005?'unchanged':ia>R.idx?'more balanced':'less balanced'}). On the cube this strategy has order ${ord}: repeated ${ord} times, every sticker is home again.</p>`+
+    NODES.map((n,j)=>`<div class="hb"><span>${FACES[j]} · ${esc(n.split(' (')[0])}</span><div><div class="bar" style="width:${(R.nodes[j]/mx*100).toFixed(1)}%"></div><div class="bar alt" style="width:${(after[j]/mx*100).toFixed(1)}%;margin-top:3px"></div></div><span class="v">${esc(money(after[j]))}</span></div>`).join('')+
+    `<div class="legend"><span><i style="background:var(--blue)"></i>Before</span><span><i style="background:var(--acc)"></i>After the strategy</span></div>`}
+function shockPanel(){const g=+$('eShock').value/100;$('eShockV').textContent=(g>0?'+':'')+Math.round(g*100)+'%';
+  const B=lastR,A=calc(g),ch=(a,b)=>b?(a/b-1):0;
+  const rowsS=[['Needs spending',ch(A.needSpend,B.needSpend),'need'],['Wants spending',ch(A.wantSpend,B.wantSpend),'want'],['Margin pool',ch(A.pool,B.pool),''],['Entrepreneur entry margin',ch(A.entE,B.entE),'']];
+  const mx=Math.max(0.01,...rowsS.map(r=>Math.abs(r[1])));
+  $('eShockOut').innerHTML=rowsS.map(([l,v,c])=>`<div class="hb"><span>${l}</span><div style="display:flex;justify-content:${v<0?'flex-end':'flex-start'};width:50%;margin-left:${v<0?0:50}%"><div class="bar ${c}" style="width:${(Math.abs(v)/mx*100).toFixed(1)}%;${v<0?'border-radius:4px 0 0 4px;background:var(--red)':''}"></div></div><span class="v">${(v>=0?'+':'')+pct(v)}</span></div>`).join('')+
+   `<p class="small" style="margin-top:10px">Needs move by ℧ × the income change and wants by Ω × it, so a ${Math.round(Math.abs(g)*100)}% ${g<0?'fall':'rise'} in income changes needs by ${pct(MHO*g)} and wants by ${pct(OM*g)}. Γ index after the shock: ${A.idx.toFixed(3)}.</p>`}
+$('eShock').oninput=shockPanel;
+$('eUseLab').onclick=()=>{E.alg=$('alg').value.trim();$('eAlg').value=E.alg;persist();update()};
+const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP)}});ro2.observe($('hexSvg'));ro2.observe($('projSvg'));
+
+/* ---------- scenarios ---------- */
+function renderScens(){$('eScens').innerHTML=scens.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button><button data-x="${i}" aria-label="Delete ${esc(s.name)}">×</button>`).join('')}
+$('eScens').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.x!==undefined){scens.splice(+b.dataset.x,1)}else{E=Object.assign(clone(DEF),clone(scens[+b.dataset.i].E));buildCats();fillFields();update();persist()}
+  try{localStorage.setItem(SKEY,JSON.stringify(scens))}catch(e){};renderScens()};
+$('eSaveScen').onclick=()=>{const name=[E.area,E.country].filter(Boolean).join(', ')||'Scenario';scens=scens.filter(s=>s.name!==name);scens.unshift({name,E:clone(E)});scens=scens.slice(0,12);
+  try{localStorage.setItem(SKEY,JSON.stringify(scens))}catch(e){};renderScens();$('eStatus').textContent=`Saved “${name}” in this browser.`};
+
+/* ---------- official figures by web search ---------- */
+const num=(v,lo,hi)=>{const n=typeof v==='object'&&v?v.value:v;const x=typeof n==='string'?parseFloat(n.replace(/,/g,'')):n;return typeof x==='number'&&isFinite(x)&&x>=lo&&x<=hi?x:null};
+$('eFetch').onclick=async()=>{
+  const st=$('eStatus'),btn=$('eFetch'),src=$('eSources');
+  const sample=window.claude?.use?await window.claude.use('sample'):null;
+  if(!sample){st.textContent='Fetching official figures works when this page is opened on claude.ai. You can still type figures in.';return}
+  let lim=null;try{lim=await sample.limits()}catch(e){}
+  if(!lim?.webSearch){st.textContent='Web search is not available in this view, so figures cannot be fetched with sources. Type them in from your statistics bureau.';return}
+  const place=[E.area,E.country].filter(Boolean).join(', ');
+  const prompt=`You are filling an economic model of household needs and wants for ${place}. Search official sources first: the national statistics bureau (for Uganda this is the Uganda Bureau of Statistics, UBOS, ubos.org, including the Uganda National Household Survey), then the central bank and the World Bank. Use the most recent figures and the smallest area they are published for; if only national or regional figures exist, use those and say so.
+Return JSON only, no prose, in this shape (use null for anything you cannot find; numbers are plain numbers, no commas):
+{"currency":"ISO code","households":{"value":n,"year":"","source":""},"monthlySpendPerHousehold":{"value":n,"year":"","source":"","note":"nominal, local currency"},
+"inflationPct":{"value":n,"year":"","source":""},"lendingRatePct":{"value":n,"year":"","source":""},"populationGrowthPct":{"value":n,"year":"","source":""},"realIncomeGrowthPct":{"value":n,"year":"","source":""},
+"spendSharesPct":{${E.cats.map(c=>JSON.stringify(c.name)+':n').join(',')}},"sharesSource":"","notes":"one or two sentences on what level of geography the figures are for and anything estimated",
+"sources":[{"title":"","url":"https://..."}]}
+Spend shares are percent of household consumption spending; map the bureau's categories onto these names and use null where no figure maps.`;
+  btn.disabled=true;st.textContent=`Searching official sources for ${place}. This can take a minute…`;src.textContent='';
+  try{
+    const v=await sample.json(prompt,{webSearch:true,modelTier:'default'});
+    if(!v||typeof v!=='object')throw new Error('no data');
+    const got=[];const set=(g,k,x,lbl)=>{if(x!==null){E[g][k]=x;E.src[g+'.'+k]=1;got.push(lbl)}};
+    set('macro','hh',num(v.households,1,1e9),'households');
+    set('macro','spend',num(v.monthlySpendPerHousehold,1,1e12),'monthly spend');
+    set('macro','inf',num(v.inflationPct,-50,500),'inflation');
+    set('macro','rate',num(v.lendingRatePct,0,500),'lending rate');
+    set('macro','pop',num(v.populationGrowthPct,-10,20),'population growth');
+    set('macro','real',num(v.realIncomeGrowthPct,-50,50),'real income growth');
+    if(typeof v.currency==='string'&&/^[A-Za-z]{3}$/.test(v.currency))E.cur=v.currency.toUpperCase();
+    let ns=0;if(v.spendSharesPct&&typeof v.spendSharesPct==='object')E.cats.forEach((c,i)=>{const x=num(v.spendSharesPct[c.name],0,100);if(x!==null){c.share=x;E.src['share.'+i]=1;ns++}});
+    if(ns)got.push(ns+' spend shares');
+    buildCats();fillFields();update();persist();
+    const notes=typeof v.notes==='string'?' '+v.notes.slice(0,400):'';
+    st.textContent=got.length?`Filled ${got.join(', ')} for ${place}. Check each against its source before relying on it.${notes}`:`No usable figures came back for ${place}; the inputs are unchanged.${notes}`;
+    const list=(Array.isArray(v.sources)?v.sources:[]).filter(s=>s&&typeof s.url==='string'&&/^https:\/\//.test(s.url)).slice(0,10);
+    for(const s of list){const li=document.createElement('li'),a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=String(s.title||s.url).slice(0,160);li.append(a);src.append(li)}
+  }catch(e){st.textContent=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Web lookups are not allowed in this view.':'The lookup did not finish. Try again, or type the figures in.'}
+  finally{btn.disabled=false}};
+
+buildCats();fillFields();renderScens();update();
 }
 </script>
 </body>
