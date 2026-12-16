@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubik's Tensor Lab</title>
-<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, macro projections and a squeeze and stretch analysis of community-owned banks, schools, hospitals, retail and insurers. Includes a notebook, planner and shared library.">
+<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, macro projections and a squeeze and stretch analysis of community-owned banks, schools, hospitals, retail and insurers, drawn as a Schlegel diagram of needs with plus margins and opportunity costs. Includes a notebook, planner and shared library.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,9 @@ footer{background:var(--deep);color:#dbe5ff}
 @media(max-width:520px){.board,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}.play{grid-template-columns:auto auto auto minmax(0,1fr)}.now{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .panel .scroll{overflow-x:auto}
+.sch-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:10px}
+@media(max-width:860px){.sch-grid{grid-template-columns:minmax(0,1fr)}}
+.hb .bar.opp{background:var(--red)}
 .inst-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 18px}
 .inst-cards div{background:var(--zone);border-radius:12px;padding:12px 14px;font-size:14px}
 .inst-cards b{display:block;font:700 16px "Space Grotesk";margin-bottom:4px}
@@ -296,6 +299,14 @@ footer{background:var(--deep);color:#dbe5ff}
       </div>
       <div class="scroll" style="margin-top:16px"><table class="etab" id="instTab"></table></div>
       <div class="kpis" id="instKpis"></div>
+      <h3 id="schTitle" style="margin-top:26px">Schlegel diagram: Individuals' needs through the five institutions</h3>
+      <p class="small" style="max-width:80ch">A pentagonal pyramid seen through its base, so the five institutions form the outer face (the community) and the apex at the centre is Individuals, carrying needs at Ω(√5). Each spoke is one need category, thicker where more Ω-weighted spending flows. Beside every institution: the <b style="color:var(--blue)">plus margin</b> local ownership would add a year at its target, and the <b style="color:var(--red)">community opportunity cost</b>, the local income given up each year by leaving that need spending to outside institutions (stretch × local multiplier).</p>
+      <div class="sch-grid">
+        <svg id="schSvg" class="chart" role="img" aria-label="Schlegel diagram of individuals' needs and the five institutions"></svg>
+        <div><div id="schBars"></div>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Plus margin a year</span><span><i style="background:var(--red)"></i>Community opportunity cost a year</span></div>
+          <p class="small" id="schNote" style="margin-top:12px"></p></div>
+      </div>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -822,7 +833,34 @@ function instPanel(R){
   const k=[['Squeeze leaving now',money(R.S*0+per.reduce((s,x)=>s+x.leak,0))],['Squeeze after stretch',money(per.reduce((s,x)=>s+x.leak2,0))],
     ['Local income generated',`${money(R.captured*R.k)} → ${money(A.captured*A.k)}`],['Local multiplier',`${R.k.toFixed(2)}× → ${A.k.toFixed(2)}×`],['Γ(√6) symbiosis index',`${R.idx.toFixed(3)} → ${A.idx.toFixed(3)}`],
     ['Bank loans to local entrants vs their capital need',`${pct(need?loanNow/need:0,0)} → ${pct(need?loanAft/need:0,0)}`],['Insurer capital pool to invest',`${money(floatNow)} → ${money(floatAft)}`]];
+  const SH=['Banks','Schools','Hospitals','Retail','Insurers'];
+  const sch=INST.map(([p,name],i)=>{const rn=R.rows.filter(r=>r.pillar===p&&r.need),ra=A.rows.filter(r=>r.pillar===p&&r.need),sm=(rs,k)=>rs.reduce((s,r)=>s+r[k],0);
+    const D=sm(rn,'annual'),C=sm(rn,'captured'),C2=sm(ra,'captured');return {short:SH[i],name,D,hhW:D*OM/hh,plus:sm(ra,'M')-sm(rn,'M'),opp:(C2-C)*A.k,cap:D?C/D:0,cap2:D?C2/D:0,cats:rn.map(r=>r.name)}});
+  lastSch={sch,hh,apex:sch.reduce((s,x)=>s+x.hhW,0)};drawSch();
+  const top=sch.slice().sort((a,b)=>b.opp-a.opp)[0],mo=Math.max(1,...sch.map(x=>Math.max(x.plus,x.opp)));
+  $('schTitle').textContent=top&&top.opp>0?`Schlegel diagram: the largest need opportunity is in ${top.short.toLowerCase()}, with ${money(top.opp)} a year forgone`:"Schlegel diagram: Individuals' needs through the five institutions";
+  $('schBars').innerHTML=sch.map(x=>`<div style="margin-top:10px"><b style="font-size:15px">${esc(x.short)}</b> <span class="small">${esc(x.cats.join(', ')||'no need category')} · local ${pct(x.cap,0)} → ${pct(x.cap2,0)}</span>
+    <div class="hb" style="grid-template-columns:minmax(0,1fr) auto;margin-top:4px"><div class="bar" style="width:${(x.plus/mo*100).toFixed(1)}%"></div><span class="v">+${esc(money(x.plus))}</span>
+    <div class="bar opp" style="width:${(x.opp/mo*100).toFixed(1)}%"></div><span class="v" style="color:var(--red)">${esc(money(x.opp))}</span></div></div>`).join('');
+  const tp=sch.reduce((s,x)=>s+x.plus,0),to=sch.reduce((s,x)=>s+x.opp,0);
+  $('schNote').textContent=`Across the five institutions, needs alone offer +${money(tp)} of margin a year at your targets, against ${money(to)} of local income the community forgoes each year without them. One household's Ω-weighted needs come to ${money(lastSch.apex)} a year.`;
   $('instKpis').innerHTML=k.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
+let lastSch=null;
+function drawSch(){if(!lastSch)return;const {sch,apex}=lastSch,svg=$('schSvg'),W=svg.clientWidth||520,nar=W<480,Hh=Math.max(300,W*(nar?1.0:0.86));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
+  const fs=nar?12:13,cx=W/2,cy=nar?Hh*0.46:Hh/2+10,rad=nar?Math.max(60,Math.min(W/2-56,Hh*0.3)):Math.max(50,Math.min(W/2-118,Hh/2-62));
+  const mw=Math.max(1,...sch.map(x=>x.hhW)),mp=Math.max(1,...sch.map(x=>x.plus));
+  const V=sch.map((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return {...x,a,x:cx+rad*Math.cos(a),y:cy+rad*Math.sin(a)}});
+  let g='';
+  V.forEach((v,i)=>{const u=V[(i+1)%5],op=0.06+0.3*((v.plus+u.plus)/2)/mp;g+=`<polygon points="${cx},${cy} ${v.x},${v.y} ${u.x},${u.y}" fill="var(--blue)" fill-opacity="${op.toFixed(3)}"/>`});
+  g+=`<polygon points="${V.map(v=>v.x+','+v.y).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  V.forEach(v=>{g+=`<line x1="${cx}" y1="${cy}" x2="${v.x}" y2="${v.y}" stroke="var(--blue)" stroke-width="${(2+9*v.hhW/mw).toFixed(1)}" stroke-linecap="round"/>`;
+    const mx=cx+(v.x-cx)*0.6,my=cy+(v.y-cy)*0.6;g+=`<text x="${mx}" y="${my-6}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4">${esc(cf.format(v.hhW))}</text>`});
+  V.forEach(v=>{const r=8+12*Math.sqrt(Math.max(0,v.plus)/mp),c=Math.cos(v.a),s=Math.sin(v.a),side=nar?'middle':c>0.3?'start':c<-0.3?'end':'middle';
+    const lx=side==='start'?v.x+r+8:side==='end'?v.x-r-8:v.x,ly=side==='middle'?(s<-0.9?v.y-r-40:v.y+r+16):v.y-14;
+    g+=`<circle cx="${v.x}" cy="${v.y}" r="${r}" fill="var(--acc)" stroke="#0d0f14" stroke-width="1.5"><title>${esc(v.name)}</title></circle><text x="${v.x}" y="${v.y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#111">+</text>`;
+    g+=`<text x="${lx}" y="${ly}" text-anchor="${side}" font-size="${fs+1}" font-weight="700" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${esc(v.short)}</text><text x="${lx}" y="${ly+16}" text-anchor="${side}" font-size="${fs}" font-weight="600" fill="var(--blue)" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">+${esc(cf.format(v.plus))} margin</text><text x="${lx}" y="${ly+31}" text-anchor="${side}" font-size="${fs}" font-weight="600" fill="var(--red)" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${esc(cf.format(v.opp))} opp. cost</text>`});
+  g+=`<circle cx="${cx}" cy="${cy}" r="${nar?38:44}" fill="var(--deep)" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">Individuals</text><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="${fs}" fill="#dbe5ff">Needs Ω</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#ffd500">${esc(cf.format(apex))}</text>`;
+  svg.innerHTML=g;svg.style.color=ink()}
 function tensorPanel(R){let tr;try{tr=transfer(E.alg);$('eAlgErr').textContent=''}catch(e){$('eAlgErr').textContent=e.message;return}
   const {T,ord}=tr;
   $('eMat').innerHTML=`<tr><th></th>${FACES.split('').map(f=>`<th>${f}</th>`).join('')}</tr>`+T.map((row,i)=>`<tr><th style="text-align:right">${FACES[i]} ${esc(NODES[i].split(' (')[0])}</th>${row.map(v=>`<td style="background:color-mix(in srgb,var(--blue) ${Math.round(v*90)}%,transparent);color:${v>0.5?'#fff':'inherit'}">${v?Math.round(v*9)+'/9':''}</td>`).join('')}</tr>`).join('');
@@ -839,7 +877,7 @@ function shockPanel(){const g=+$('eShock').value/100;$('eShockV').textContent=(g
    `<p class="small" style="margin-top:10px">Needs move by ℧ × the income change and wants by Ω × it, so a ${Math.round(Math.abs(g)*100)}% ${g<0?'fall':'rise'} in income changes needs by ${pct(MHO*g)} and wants by ${pct(OM*g)}. Γ index after the shock: ${A.idx.toFixed(3)}.</p>`}
 $('eShock').oninput=shockPanel;
 $('eUseLab').onclick=()=>{E.alg=$('alg').value.trim();$('eAlg').value=E.alg;persist();update()};
-const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP)}});ro2.observe($('hexSvg'));ro2.observe($('projSvg'));
+const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP);drawSch()}});ro2.observe($('hexSvg'));ro2.observe($('schSvg'));ro2.observe($('projSvg'));
 
 /* ---------- scenarios ---------- */
 function renderScens(){$('eScens').innerHTML=scens.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button><button data-x="${i}" aria-label="Delete ${esc(s.name)}">×</button>`).join('')}
