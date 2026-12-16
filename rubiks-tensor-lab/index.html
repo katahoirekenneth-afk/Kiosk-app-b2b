@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubik's Tensor Lab</title>
-<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, macro projections and a squeeze and stretch analysis of community-owned banks, schools, hospitals, retail and insurers, drawn as a Schlegel diagram of needs with plus margins and opportunity costs. Includes a notebook, planner and shared library.">
+<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, and squeeze and stretch analysis of the five community institutions and of the five pillar institutions a business needs, with Schlegel diagrams and a six-goal enterprise hexagon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -307,6 +307,40 @@ footer{background:var(--deep);color:#dbe5ff}
           <div class="legend"><span><i style="background:var(--blue)"></i>Plus margin a year</span><span><i style="background:var(--red)"></i>Community opportunity cost a year</span></div>
           <p class="small" id="schNote" style="margin-top:12px"></p></div>
       </div>
+    </div>
+
+
+    <div class="panel" style="margin-top:20px" id="enterprise">
+      <h3 id="entTitle">Enterprise: five business needs, five pillar institutions, six goals</h3>
+      <p class="small" style="max-width:80ch">The same locus analysis for a business. Every enterprise in the location needs five things from five pillar institutions to survive and flourish: <b>capital, credit and payments</b> from banks; <b>supply chain, logistics and communication</b> from logistics and telecom firms; <b>risk cover</b> from insurers; <b>market reach</b> from media outlets; and <b>contracts, compliance and rights</b> from lawyers. The individual locus is one enterprise; the group locus is every enterprise in the location. The six goals check whether the enterprise reaches profitability, operations continuity, growth, stability, balance and breakeven.</p>
+      <div class="eco-grid">
+        <div>
+          <h3 style="font-size:17px">Typical enterprise in the location</h3>
+          <div class="fields" id="eBiz"></div>
+          <h3 style="font-size:17px;margin-top:14px">Goal targets</h3>
+          <div class="fields" id="eGoalT"></div>
+        </div>
+        <div>
+          <h3 style="font-size:17px">The five pillar institutions a business uses</h3>
+          <div class="scroll"><table class="etab" id="bizIn"></table></div>
+          <p class="small">Share is the share of revenue the enterprise spends on that need. Local now and target are the shares served by locally owned institutions. Margin is the provider's net margin.</p>
+        </div>
+      </div>
+      <div class="scroll" style="margin-top:16px"><table class="etab" id="bizOut"></table></div>
+      <div class="kpis" id="bizKpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+      <div class="sch-grid" style="margin-top:22px;align-items:start">
+        <div>
+          <h3 id="bizSchTitle" style="font-size:17px">Schlegel diagram: enterprise needs through the five pillar institutions</h3>
+          <svg id="bizSvg" class="chart" role="img" aria-label="Schlegel diagram of enterprise needs and the five pillar institutions"></svg>
+          <div class="legend"><span><i style="background:var(--acc)"></i>Plus margin a year at target</span><span><i style="background:var(--red)"></i>Community opportunity cost a year</span></div>
+        </div>
+        <div>
+          <h3 id="goalTitle" style="font-size:17px">Six business goals</h3>
+          <svg id="goalSvg" class="chart" role="img" aria-label="Hexagon of the six business goals scored against their targets"></svg>
+          <div class="scroll"><table class="etab" id="goalTab"></table></div>
+        </div>
+      </div>
+      <p class="small" id="bizNote" style="margin-top:12px"></p>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -690,6 +724,9 @@ const DEF={country:'Uganda',area:'Kampala',cur:'UGX',
   ].map(([name,type,pillar,share,nec,cap,capture,margin])=>({name,type,pillar,share,nec,cap,capture,margin})),
   inst:{Finance:60,Education:70,Health:60,Retail:70,Insurance:60},
   instRates:{save:10,ltd:70,invest:60},
+  biz:{n:200,rev:120000000,gm:40,fixed:18000000,loan:30000000,rate:18,equity:40000000,ret:60,cash:8000000,ca:25000000,cl:15000000,tax:30},
+  bizInst:[[2,1,30,60,27.5],[8,1,35,65,6],[2,0.9,25,60,12.4],[3,0.7,40,70,10],[1.5,0.8,30,60,15]].map(([share,nec,now,tgt,margin])=>({share,nec,now,tgt,margin})),
+  goalT:{prof:10,cont:3,grow:15,stab:3,bal:1.5,be:25},
   src:{},alg:"R U R' U'"};
 const INST=[
  ['Finance','Banks and credit unions','Hold deposits and lend to local businesses and homes, so capital is not denied from outside.'],
@@ -697,10 +734,13 @@ const INST=[
  ['Health','Hospitals and clinics','Community-owned medical centres that control care and keep medical spending local.'],
  ['Retail','Supermarkets, pharmacies and essential retail','Everyday household spending circulates locally instead of flowing straight out.'],
  ['Insurance','Insurance companies','Life, health and property insurers whose premiums pool into investment capital, as in Greenwood, Tulsa.']];
+const BIZ=[['Banks and credit unions','Capital, credit and payments','Banks'],['Logistics and communication firms','Supply chain, logistics and communication','Logistics'],
+ ['Insurance companies','Risk cover','Insurers'],['Media outlets','Market reach and reputation','Media'],['Lawyers and legal firms','Contracts, compliance and rights','Lawyers']];
 const KEY='tensorlab.econ.v1',SKEY='tensorlab.econ.scen';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let E=clone(DEF);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.macro&&Array.isArray(s.cats))E=Object.assign(clone(DEF),s)}catch(e){}
+const fixE=()=>{for(const g of ['biz','goalT'])E[g]=Object.assign(clone(DEF[g]),E[g]||{});if(!Array.isArray(E.bizInst)||E.bizInst.length!==5)E.bizInst=clone(DEF.bizInst)};fixE();
 let scens=[];try{scens=JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){}
 let tSave;const persist=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}},400)};
 
@@ -751,14 +791,22 @@ const SF=[['ind','Individuals %',1],['ent','Entrepreneurs %',1],['entp','Enterpr
 const IF=INST.map(([k,n])=>[k,n.split(' and ')[0].split(',')[0]+' target %',1]);
 const RF=[['save','Household savings, % of spend',1],['ltd','Loans as % of deposits',1],['invest','Insurer premiums invested, %',1]];
 const EF=[['nE','New entrepreneurs a year',1],['nP','New enterprises a year',1],['capE','Capital per entrepreneur',100000],['capP','Capital per enterprise',1000000]];
+const BF=[['n','Enterprises in the location',1],['rev','Revenue per enterprise a year',1000000],['gm','Gross margin %',1],['fixed','Fixed operating costs a year',100000],
+  ['loan','Loan outstanding',100000],['rate','Business lending rate %',0.5],['equity',"Owner's equity",100000],['ret','Profit reinvested %',1],
+  ['cash','Cash reserve',100000],['ca','Current assets',100000],['cl','Current liabilities',100000],['tax','Corporate tax %',1]];
+const GF=[['prof','Profitability: net margin %',0.5],['cont','Continuity: months of cash',0.5],['grow','Growth: % a year',0.5],['stab','Stability: interest cover ×',0.1],['bal','Balance: current ratio',0.1],['be','Breakeven: margin of safety %',1]];
 const fieldHTML=(grp,defs)=>defs.map(([k,l,st])=>`<div><label for="f_${grp}_${k}">${esc(l)}<span class="src" id="s_${grp}_${k}"></span></label><input id="f_${grp}_${k}" type="number" step="${st}" data-g="${grp}" data-k="${k}"></div>`).join('');
-$('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);$('eInst').innerHTML=fieldHTML('inst',IF);$('eInstR').innerHTML=fieldHTML('instRates',RF);
-function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF],['inst',IF],['instRates',RF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
-  $('eCountry').value=E.country;$('eArea').value=E.area;$('eCur').value=E.cur;$('eAlg').value=E.alg}
+$('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);$('eInst').innerHTML=fieldHTML('inst',IF);$('eInstR').innerHTML=fieldHTML('instRates',RF);$('eBiz').innerHTML=fieldHTML('biz',BF);$('eGoalT').innerHTML=fieldHTML('goalT',GF);
+function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF],['inst',IF],['instRates',RF],['biz',BF],['goalT',GF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
+  $('eCountry').value=E.country;$('eArea').value=E.area;$('eCur').value=E.cur;$('eAlg').value=E.alg;buildBiz()}
+const BC=[['share','Share %'],['nec','Necessity'],['now','Local now %'],['tgt','Target %'],['margin','Margin %']];
+function buildBiz(){$('bizIn').innerHTML=`<thead><tr><th>Institution</th>${BC.map(([k,l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>`+
+  BIZ.map(([name,need],i)=>`<tr><td><b>${esc(name)}</b><br><span class="small">${esc(need)}</span></td>${BC.map(([k])=>`<td class="n"><input type="number" step="0.1" data-bi="${i}" data-bk="${k}" value="${esc(E.bizInst[i][k])}" aria-label="${esc(k)} for ${esc(name)}"></td>`).join('')}</tr>`).join('')+'</tbody>'}
 document.querySelector('#economics').addEventListener('input',e=>{const el=e.target;
   if(el.dataset.g){const v=parseFloat(el.value);if(isFinite(v)){E[el.dataset.g][el.dataset.k]=v;delete E.src[el.dataset.g+'.'+el.dataset.k];$(`s_${el.dataset.g}_${el.dataset.k}`).textContent=''}}
   else if(el.dataset.ci!==undefined){const c=E.cats[+el.dataset.ci],k=el.dataset.ck;c[k]=k==='name'||k==='type'||k==='pillar'?el.value:(isFinite(parseFloat(el.value))?parseFloat(el.value):c[k]);
     if(k==='share')delete E.src['share.'+el.dataset.ci]}
+  else if(el.dataset.bi!==undefined){const v=parseFloat(el.value);if(isFinite(v))E.bizInst[+el.dataset.bi][el.dataset.bk]=v}
   else if(el.id==='eCountry')E.country=el.value;else if(el.id==='eArea')E.area=el.value;else if(el.id==='eCur')E.cur=el.value.slice(0,6)||'UGX';
   else if(el.id==='eAlg')E.alg=el.value;else return;
   persist();update()});
@@ -844,10 +892,54 @@ function instPanel(R){
     <div class="bar opp" style="width:${(x.opp/mo*100).toFixed(1)}%"></div><span class="v" style="color:var(--red)">${esc(money(x.opp))}</span></div></div>`).join('');
   const tp=sch.reduce((s,x)=>s+x.plus,0),to=sch.reduce((s,x)=>s+x.opp,0);
   $('schNote').textContent=`Across the five institutions, needs alone offer +${money(tp)} of margin a year at your targets, against ${money(to)} of local income the community forgoes each year without them. One household's Ω-weighted needs come to ${money(lastSch.apex)} a year.`;
-  $('instKpis').innerHTML=k.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
+  $('instKpis').innerHTML=k.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  bizPanel(A.k)}
+let lastBiz=null;
+function bizPanel(k){const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.goalT;
+  const rows=BIZ.map(([name,need,short],i)=>{const q=E.bizInst[i],F=q.share/100*rev,J=F*n,now=Math.min(1,Math.max(0,q.now/100)),tg=Math.min(1,Math.max(now,q.tgt/100)),L=J*(tg-now);
+    return {name,need,short,F,hhW:F*q.nec*OM,sqI:F*(1-now),J,sqG:J*(1-now),L,plus:L*q.margin/100,opp:L*k,cap:now,cap2:tg}});
+  const sm=key=>rows.reduce((s,r)=>s+r[key],0),inst=sm('F'),ip=rev?inst/rev:0;
+  const gp=rev*b.gm/100,ebit=gp-inst-b.fixed,intr=b.loan*b.rate/100,pbt=ebit-intr,tax=Math.max(0,pbt)*b.tax/100,net=pbt-tax;
+  const cm=b.gm/100-ip,ber=cm>0?(b.fixed+intr)/cm:Infinity,out=(inst+b.fixed+intr)/12;
+  const G=[['Profitability','Net margin',rev?net/rev:0,gt.prof/100,v=>pct(v)],['Operations continuity','Months of cash cover',out>0?b.cash/out:99,gt.cont,v=>v.toFixed(2)+' mo'],
+    ['Growth','ROE × profit reinvested',b.equity>0?net/b.equity*b.ret/100:0,gt.grow/100,v=>pct(v)],['Stability','Interest cover, EBIT ÷ interest',intr>0?ebit/intr:99,gt.stab,v=>v.toFixed(2)+'×'],
+    ['Balance','Current ratio',b.cl>0?b.ca/b.cl:99,gt.bal,v=>v.toFixed(2)],['Breakeven','Margin of safety',rev&&isFinite(ber)?(rev-ber)/rev:-1,gt.be/100,v=>pct(v)]]
+    .map(([g,m,v,t,f],i)=>({g,m,v,t,f,sh:['Profitability','Continuity','Growth','Stability','Balance','Breakeven'][i],s:t>0?Math.max(0,Math.min(1,v/t)):1}));
+  const gi=hexIndex(G.map(x=>x.s)),avg=G.reduce((s,x)=>s+x.s,0)/6,weak=G.slice().sort((a,b)=>a.s-b.s)[0],topo=rows.slice().sort((a,b)=>b.opp-a.opp)[0];
+  lastBiz={sch:rows,apex:sm('hhW'),G,gi};
+  $('entTitle').textContent=weak.s<1?`Enterprise: ${weak.g.toLowerCase()} is the weakest of the six goals, at ${Math.round(weak.s*100)}% of target`:'Enterprise: all six business goals meet their targets';
+  const td=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${esc(money(v))}</td>`;
+  $('bizOut').innerHTML=`<thead><tr><th>Institution</th><th class="n">Ω-weighted need per enterprise</th><th class="n">Individual locus: spend per enterprise</th><th class="n">Squeeze per enterprise</th><th class="n">Group locus: all enterprises</th><th class="n">Group squeeze leaving</th><th class="n">Stretch at target</th><th class="n">Plus margin</th><th class="n">Opportunity cost</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${esc(r.name)}</td>${td(r.hhW)}${td(r.F)}${td(r.sqI,'color:var(--red)')}${td(r.J)}${td(r.sqG,'color:var(--red)')}${td(r.L,'font-weight:700')}${td(r.plus,'color:var(--blue)')}${td(r.opp,'color:var(--red)')}</tr>`).join('')+
+    `<tr><td><b>All five</b></td>${td(sm('hhW'))}${td(inst)}${td(sm('sqI'),'color:var(--red)')}${td(sm('J'))}${td(sm('sqG'),'color:var(--red)')}${td(sm('L'),'font-weight:700')}${td(sm('plus'),'color:var(--blue)')}${td(sm('opp'),'color:var(--red)')}</tr></tbody>`;
+  const ks=[['Revenue per enterprise',money(rev)],['Five-pillar spend',`${money(inst)} (${pct(ip)})`],['Operating profit (EBIT)',money(ebit)],['Interest',money(intr)],['Net profit',money(net)],
+    ['Break-even revenue',isFinite(ber)?money(ber):'never'],['Goal Γ(√6) balance',gi.toFixed(3)],['Average goal score',pct(avg,0)]];
+  $('bizKpis').innerHTML=ks.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('bizSchTitle').textContent=topo&&topo.opp>0?`Schlegel diagram: ${topo.short.toLowerCase()} carry the largest community opportunity cost`:'Schlegel diagram: enterprise needs through the five pillar institutions';
+  $('goalTitle').textContent=`Six business goals: Γ(√6) balance ${gi.toFixed(3)}`;
+  $('goalTab').innerHTML=`<thead><tr><th>Goal</th><th>Measure</th><th class="n">Value</th><th class="n">Target</th><th class="n">Score</th></tr></thead><tbody>`+
+    G.map(x=>`<tr><td><b>${esc(x.g)}</b></td><td>${esc(x.m)}</td><td class="n">${esc(x.f(x.v))}</td><td class="n">${esc(x.f(x.t))}</td><td class="n" style="font-weight:700;color:${x.s>=1?'var(--blue)':x.s<0.5?'var(--red)':'inherit'}">${Math.round(x.s*100)}%</td></tr>`).join('')+'</tbody>';
+  $('bizNote').textContent=`Across ${nf.format(n)} enterprises, ${money(sm('sqG'))} a year of business-need spending leaves the location. Raising local ownership of the five pillar institutions to target keeps ${money(sm('L'))} more, adds +${money(sm('plus'))} of margin to local providers and recovers ${money(sm('opp'))} of local income a year (stretch × the ${k.toFixed(2)}× local multiplier). The goal Γ(√6) index is 1 when all six goals are met equally and falls toward 0.408 when one goal carries the rest.`;
+  drawBiz()}
+function drawBiz(){if(!lastBiz)return;drawSch('bizSvg',lastBiz,'Enterprise');drawGoals()}
+function drawGoals(){const {G}=lastBiz,svg=$('goalSvg'),W=svg.clientWidth||420,nar=W<440,Hh=Math.max(260,W*(nar?0.85:0.82));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
+  const fs=nar?12:13,cx=W/2,cy=Hh/2+4,rad=Math.max(56,Math.min(nar?W/2-98:W/2-120,Hh/2-48));
+  const pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+rad*f*Math.cos(a),cy+rad*f*Math.sin(a),a]};
+  const ring=f=>G.map((x,i)=>pt(i,f).slice(0,2).join(',')).join(' ');
+  let g=[0.25,0.5,0.75].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)"/>`).join('');
+  g+=G.map((x,i)=>{const [px,py]=pt(i,1);return `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="var(--line)"/>`}).join('');
+  g+=`<polygon points="${ring(1)}" fill="none" stroke="#009b48" stroke-width="2.5"/>`;
+  g+=`<polygon points="${G.map((x,i)=>pt(i,x.s).slice(0,2).join(',')).join(' ')}" fill="var(--blue)" fill-opacity=".25" stroke="var(--blue)" stroke-width="2.5"/>`;
+  G.forEach((x,i)=>{const [px,py,a]=pt(i,x.s),[ox,oy]=pt(i,1),c=Math.cos(a),s=Math.sin(a),side=c>0.3?'start':c<-0.3?'end':'middle';
+    const col=H.COL[FACES[i]]==='#ffffff'?'#8a93ad':H.COL[FACES[i]];
+    g+=`<circle cx="${px}" cy="${py}" r="6" fill="${col}" stroke="#0d0f14" stroke-width="1.5"><title>${esc(x.g)}: ${esc(x.f(x.v))} against ${esc(x.f(x.t))}</title></circle>`;
+    const lx=side==='start'?ox+10:side==='end'?ox-10:ox,ly=side==='middle'?(s<0?oy-26:oy+20):oy-3;
+    const nm=x.sh;
+    g+=`<text x="${lx}" y="${ly}" text-anchor="${side}" font-size="${fs}" font-weight="700" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${FACES[i]} · ${esc(nm)}</text><text x="${lx}" y="${ly+15}" text-anchor="${side}" font-size="${fs}" fill="${x.s>=1?'#009b48':'var(--soft)'}" font-weight="600" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${esc(x.f(x.v))} · ${Math.round(x.s*100)}%</text>`});
+  svg.innerHTML=g;svg.style.color=ink()}
 let lastSch=null;
-function drawSch(){if(!lastSch)return;const {sch,apex}=lastSch,svg=$('schSvg'),W=svg.clientWidth||520,nar=W<480,Hh=Math.max(300,W*(nar?1.0:0.86));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
-  const fs=nar?12:13,cx=W/2,cy=nar?Hh*0.46:Hh/2+10,rad=nar?Math.max(60,Math.min(W/2-56,Hh*0.3)):Math.max(50,Math.min(W/2-118,Hh/2-62));
+function drawSch(id='schSvg',S=lastSch,hub='Individuals'){if(!S)return;const {sch,apex}=S,svg=$(id),W=svg.clientWidth||520,nar=W<480,Hh=Math.max(300,W*(nar?1.02:0.86));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
+  const fs=nar?12:13,cx=W/2,cy=nar?Hh*0.52:Hh/2+10,rad=nar?Math.max(60,Math.min(W/2-48,Hh*0.33)):Math.max(50,Math.min(W/2-118,Hh/2-62));
   const mw=Math.max(1,...sch.map(x=>x.hhW)),mp=Math.max(1,...sch.map(x=>x.plus));
   const V=sch.map((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return {...x,a,x:cx+rad*Math.cos(a),y:cy+rad*Math.sin(a)}});
   let g='';
@@ -856,10 +948,10 @@ function drawSch(){if(!lastSch)return;const {sch,apex}=lastSch,svg=$('schSvg'),W
   V.forEach(v=>{g+=`<line x1="${cx}" y1="${cy}" x2="${v.x}" y2="${v.y}" stroke="var(--blue)" stroke-width="${(2+9*v.hhW/mw).toFixed(1)}" stroke-linecap="round"/>`;
     const mx=cx+(v.x-cx)*0.6,my=cy+(v.y-cy)*0.6;g+=`<text x="${mx}" y="${my-6}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4">${esc(cf.format(v.hhW))}</text>`});
   V.forEach(v=>{const r=8+12*Math.sqrt(Math.max(0,v.plus)/mp),c=Math.cos(v.a),s=Math.sin(v.a),side=nar?'middle':c>0.3?'start':c<-0.3?'end':'middle';
-    const lx=side==='start'?v.x+r+8:side==='end'?v.x-r-8:v.x,ly=side==='middle'?(s<-0.9?v.y-r-40:v.y+r+16):v.y-14;
+    const lx=side==='start'?v.x+r+8:side==='end'?v.x-r-8:nar?Math.min(W-40,Math.max(40,v.x)):v.x,ly=nar?(s>0.5?v.y+r+16:v.y-r-7):side==='middle'?(s<-0.9?v.y-r-40:v.y+r+16):v.y-14;
     g+=`<circle cx="${v.x}" cy="${v.y}" r="${r}" fill="var(--acc)" stroke="#0d0f14" stroke-width="1.5"><title>${esc(v.name)}</title></circle><text x="${v.x}" y="${v.y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#111">+</text>`;
-    g+=`<text x="${lx}" y="${ly}" text-anchor="${side}" font-size="${fs+1}" font-weight="700" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${esc(v.short)}</text><text x="${lx}" y="${ly+16}" text-anchor="${side}" font-size="${fs}" font-weight="600" fill="var(--blue)" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">+${esc(cf.format(v.plus))} margin</text><text x="${lx}" y="${ly+31}" text-anchor="${side}" font-size="${fs}" font-weight="600" fill="var(--red)" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${esc(cf.format(v.opp))} opp. cost</text>`});
-  g+=`<circle cx="${cx}" cy="${cy}" r="${nar?38:44}" fill="var(--deep)" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">Individuals</text><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="${fs}" fill="#dbe5ff">Needs Ω</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#ffd500">${esc(cf.format(apex))}</text>`;
+    g+=`<text x="${lx}" y="${ly}" text-anchor="${side}" font-size="${fs+1}" font-weight="700" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${esc(v.short)}</text>${nar?'':`<text x="${lx}" y="${ly+16}" text-anchor="${side}" font-size="${fs}" font-weight="600" fill="var(--blue)" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">+${esc(cf.format(v.plus))} margin</text><text x="${lx}" y="${ly+31}" text-anchor="${side}" font-size="${fs}" font-weight="600" fill="var(--red)" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${esc(cf.format(v.opp))} opp. cost</text>`}`});
+  g+=`<circle cx="${cx}" cy="${cy}" r="${nar?38:44}" fill="var(--deep)" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${esc(hub)}</text><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="${fs}" fill="#dbe5ff">Needs Ω</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#ffd500">${esc(cf.format(apex))}</text>`;
   svg.innerHTML=g;svg.style.color=ink()}
 function tensorPanel(R){let tr;try{tr=transfer(E.alg);$('eAlgErr').textContent=''}catch(e){$('eAlgErr').textContent=e.message;return}
   const {T,ord}=tr;
@@ -877,12 +969,12 @@ function shockPanel(){const g=+$('eShock').value/100;$('eShockV').textContent=(g
    `<p class="small" style="margin-top:10px">Needs move by ℧ × the income change and wants by Ω × it, so a ${Math.round(Math.abs(g)*100)}% ${g<0?'fall':'rise'} in income changes needs by ${pct(MHO*g)} and wants by ${pct(OM*g)}. Γ index after the shock: ${A.idx.toFixed(3)}.</p>`}
 $('eShock').oninput=shockPanel;
 $('eUseLab').onclick=()=>{E.alg=$('alg').value.trim();$('eAlg').value=E.alg;persist();update()};
-const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP);drawSch()}});ro2.observe($('hexSvg'));ro2.observe($('schSvg'));ro2.observe($('projSvg'));
+const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP);drawSch();drawBiz()}});ro2.observe($('hexSvg'));ro2.observe($('bizSvg'));ro2.observe($('goalSvg'));ro2.observe($('schSvg'));ro2.observe($('projSvg'));
 
 /* ---------- scenarios ---------- */
 function renderScens(){$('eScens').innerHTML=scens.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button><button data-x="${i}" aria-label="Delete ${esc(s.name)}">×</button>`).join('')}
 $('eScens').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.x!==undefined){scens.splice(+b.dataset.x,1)}else{E=Object.assign(clone(DEF),clone(scens[+b.dataset.i].E));buildCats();fillFields();update();persist()}
+  if(b.dataset.x!==undefined){scens.splice(+b.dataset.x,1)}else{E=Object.assign(clone(DEF),clone(scens[+b.dataset.i].E));fixE();buildCats();fillFields();update();persist()}
   try{localStorage.setItem(SKEY,JSON.stringify(scens))}catch(e){};renderScens()};
 $('eSaveScen').onclick=()=>{const name=[E.area,E.country].filter(Boolean).join(', ')||'Scenario';scens=scens.filter(s=>s.name!==name);scens.unshift({name,E:clone(E)});scens=scens.slice(0,12);
   try{localStorage.setItem(SKEY,JSON.stringify(scens))}catch(e){};renderScens();$('eStatus').textContent=`Saved “${name}” in this browser.`};
@@ -899,7 +991,7 @@ $('eFetch').onclick=async()=>{
   const prompt=`You are filling an economic model of household needs and wants for ${place}. Search official sources first: the national statistics bureau (for Uganda this is the Uganda Bureau of Statistics, UBOS, ubos.org, including the Uganda National Household Survey), then the central bank and the World Bank. Use the most recent figures and the smallest area they are published for; if only national or regional figures exist, use those and say so.
 Return JSON only, no prose, in this shape (use null for anything you cannot find; numbers are plain numbers, no commas):
 {"currency":"ISO code","households":{"value":n,"year":"","source":""},"monthlySpendPerHousehold":{"value":n,"year":"","source":"","note":"nominal, local currency"},
-"inflationPct":{"value":n,"year":"","source":""},"lendingRatePct":{"value":n,"year":"","source":""},"populationGrowthPct":{"value":n,"year":"","source":""},"realIncomeGrowthPct":{"value":n,"year":"","source":""},
+"inflationPct":{"value":n,"year":"","source":""},"businessEstablishments":{"value":n,"year":"","source":"","note":"number of business establishments in the area, e.g. UBOS Census of Business Establishments"},"corporateTaxPct":{"value":n,"year":"","source":""},"lendingRatePct":{"value":n,"year":"","source":""},"populationGrowthPct":{"value":n,"year":"","source":""},"realIncomeGrowthPct":{"value":n,"year":"","source":""},
 "spendSharesPct":{${E.cats.map(c=>JSON.stringify(c.name)+':n').join(',')}},"sharesSource":"","notes":"one or two sentences on what level of geography the figures are for and anything estimated",
 "sources":[{"title":"","url":"https://..."}]}
 Spend shares are percent of household consumption spending; map the bureau's categories onto these names and use null where no figure maps.`;
@@ -914,6 +1006,9 @@ Spend shares are percent of household consumption spending; map the bureau's cat
     set('macro','rate',num(v.lendingRatePct,0,500),'lending rate');
     set('macro','pop',num(v.populationGrowthPct,-10,20),'population growth');
     set('macro','real',num(v.realIncomeGrowthPct,-50,50),'real income growth');
+    set('biz','n',num(v.businessEstablishments,1,1e8),'business establishments');
+    set('biz','tax',num(v.corporateTaxPct,0,80),'corporate tax');
+    set('biz','rate',num(v.lendingRatePct,0,500),'business lending rate');
     if(typeof v.currency==='string'&&/^[A-Za-z]{3}$/.test(v.currency))E.cur=v.currency.toUpperCase();
     let ns=0;if(v.spendSharesPct&&typeof v.spendSharesPct==='object')E.cats.forEach((c,i)=>{const x=num(v.spendSharesPct[c.name],0,100);if(x!==null){c.share=x;E.src['share.'+i]=1;ns++}});
     if(ns)got.push(ns+' spend shares');
