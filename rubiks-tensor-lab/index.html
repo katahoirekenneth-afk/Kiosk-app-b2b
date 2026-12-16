@@ -330,7 +330,7 @@ footer{background:var(--deep);color:#dbe5ff}
         <div>
           <h3 style="font-size:17px">The five pillar institutions a business uses</h3>
           <div class="scroll"><table class="etab" id="bizIn"></table></div>
-          <p class="small">Share is the share of revenue the enterprise spends on that need. Local now and target are the shares served by locally owned institutions. Margin is the provider's net margin.</p>
+          <p class="small">Share is the share of revenue the enterprise spends on that need. Local now and target are the shares served by locally owned institutions. Margin is the provider's net margin. B2B entrants and capital set the entry case valued below.</p>
         </div>
       </div>
       <div class="scroll" style="margin-top:16px"><table class="etab" id="bizOut"></table></div>
@@ -352,6 +352,9 @@ footer{background:var(--deep);color:#dbe5ff}
       <p class="small" style="max-width:80ch">The business-need spending that leaves the location is an open B2B market. <b style="color:var(--blue)">Ω-weighted open margin</b> is the provider margin on that leaving spend, weighted by Ω(√5) because every business need is a need. Beside it, the <b style="color:var(--red)">communal opportunity cost</b> the community bears each year while that spend stays with outside providers: spend leaving × the local multiplier.</p>
       <div class="b2b" id="b2bBars"></div>
       <p class="small" id="b2bNote" style="margin-top:12px"></p>
+      <h3 id="b2bNpvTitle" style="margin-top:22px;font-size:17px">B2B entry: NPV and IRR for each business market</h3>
+      <div class="scroll"><table class="etab" id="b2bNpv"></table></div>
+      <p class="small" style="max-width:80ch">The entrants in each market share its plus margin at target, which grows each year by population + ℧ × real income growth + inflation. Cash flows are discounted at the business lending rate over the horizon set in Macro inputs. PMT is the yearly cost of one entrant's capital; break-even entrants is how many entrants the market's year-1 margin can carry before each earns less than that cost.</p>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -736,7 +739,7 @@ const DEF={country:'Uganda',area:'Kampala',cur:'UGX',
   inst:{Finance:60,Education:70,Health:60,Retail:70,Insurance:60},
   instRates:{save:10,ltd:70,invest:60},
   biz:{n:200,rev:120000000,gm:40,fixed:18000000,loan:30000000,rate:18,equity:40000000,ret:60,cash:8000000,ca:25000000,cl:15000000,tax:30},
-  bizInst:[[2,1,30,60,27.5],[8,1,35,65,6],[2,0.9,25,60,12.4],[3,0.7,40,70,10],[1.5,0.8,30,60,15]].map(([share,nec,now,tgt,margin])=>({share,nec,now,tgt,margin})),
+  bizInst:[[2,1,30,60,27.5,1,120000000],[8,1,35,65,6,2,25000000],[2,0.9,25,60,12.4,1,60000000],[3,0.7,40,70,10,2,20000000],[1.5,0.8,30,60,15,2,15000000]].map(([share,nec,now,tgt,margin,ent,cap])=>({share,nec,now,tgt,margin,ent,cap})),
   goalT:{prof:10,cont:3,grow:15,stab:3,bal:1.5,be:25},
   src:{},alg:"R U R' U'"};
 const INST=[
@@ -751,7 +754,7 @@ const KEY='tensorlab.econ.v1',SKEY='tensorlab.econ.scen';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let E=clone(DEF);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.macro&&Array.isArray(s.cats))E=Object.assign(clone(DEF),s)}catch(e){}
-const fixE=()=>{for(const g of ['biz','goalT'])E[g]=Object.assign(clone(DEF[g]),E[g]||{});if(!Array.isArray(E.bizInst)||E.bizInst.length!==5)E.bizInst=clone(DEF.bizInst)};fixE();
+const fixE=()=>{for(const g of ['biz','goalT'])E[g]=Object.assign(clone(DEF[g]),E[g]||{});if(!Array.isArray(E.bizInst)||E.bizInst.length!==5)E.bizInst=clone(DEF.bizInst);else E.bizInst=E.bizInst.map((q,i)=>Object.assign(clone(DEF.bizInst[i]),q))};fixE();
 let scens=[];try{scens=JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){}
 let tSave;const persist=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}},400)};
 
@@ -810,9 +813,9 @@ const fieldHTML=(grp,defs)=>defs.map(([k,l,st])=>`<div><label for="f_${grp}_${k}
 $('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);$('eInst').innerHTML=fieldHTML('inst',IF);$('eInstR').innerHTML=fieldHTML('instRates',RF);$('eBiz').innerHTML=fieldHTML('biz',BF);$('eGoalT').innerHTML=fieldHTML('goalT',GF);
 function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF],['inst',IF],['instRates',RF],['biz',BF],['goalT',GF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
   $('eCountry').value=E.country;$('eArea').value=E.area;$('eCur').value=E.cur;$('eAlg').value=E.alg;buildBiz()}
-const BC=[['share','Share %'],['nec','Necessity'],['now','Local now %'],['tgt','Target %'],['margin','Margin %']];
+const BC=[['share','Share %'],['nec','Necessity'],['now','Local now %'],['tgt','Target %'],['margin','Margin %'],['ent','B2B entrants'],['cap','Capital per entrant']];
 function buildBiz(){$('bizIn').innerHTML=`<thead><tr><th>Institution</th>${BC.map(([k,l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>`+
-  BIZ.map(([name,need],i)=>`<tr><td><b>${esc(name)}</b><br><span class="small">${esc(need)}</span></td>${BC.map(([k])=>`<td class="n"><input type="number" step="0.1" data-bi="${i}" data-bk="${k}" value="${esc(E.bizInst[i][k])}" aria-label="${esc(k)} for ${esc(name)}"></td>`).join('')}</tr>`).join('')+'</tbody>'}
+  BIZ.map(([name,need],i)=>`<tr><td><b>${esc(name)}</b><br><span class="small">${esc(need)}</span></td>${BC.map(([k])=>`<td class="n"><input type="number" data-bi="${i}" data-bk="${k}" step="${k==='cap'?100000:k==='ent'?1:0.1}" value="${esc(E.bizInst[i][k])}" aria-label="${esc(k)} for ${esc(name)}"></td>`).join('')}</tr>`).join('')+'</tbody>'}
 document.querySelector('#economics').addEventListener('input',e=>{const el=e.target;
   if(el.dataset.g){const v=parseFloat(el.value);if(isFinite(v)){E[el.dataset.g][el.dataset.k]=v;delete E.src[el.dataset.g+'.'+el.dataset.k];$(`s_${el.dataset.g}_${el.dataset.k}`).textContent=''}}
   else if(el.dataset.ci!==undefined){const c=E.cats[+el.dataset.ci],k=el.dataset.ck;c[k]=k==='name'||k==='type'||k==='pillar'?el.value:(isFinite(parseFloat(el.value))?parseFloat(el.value):c[k]);
@@ -938,6 +941,13 @@ function bizPanel(k){const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.
     srt.map((r,i)=>`<b class="nm">${i+1}. ${esc(r.short)} <span class="small" style="font-weight:400">${esc(r.need)}</span></b><div class="cell" title="Open margin ${esc(money(r.open))} before Ω"><i style="width:calc((100% - 92px) * ${(r.wOpen/mw).toFixed(3)});background:var(--blue)"></i><span>${esc(money(r.wOpen))}</span></div><div class="cell"><i style="width:calc((100% - 92px) * ${(r.bear/mb).toFixed(3)});background:var(--red)"></i><span style="color:var(--red)">${esc(money(r.bear))}</span></div>`).join('');
   const tw=sm('wOpen'),tb=sm('bear');
   $('b2bNote').textContent=`All five B2B markets hold ${money(sm('open'))} of open margin a year (${money(tw)} Ω-weighted), while the community bears ${money(tb)} a year of opportunity cost, about ${(tb/Math.max(1,sm('open'))).toFixed(1)} for every 1 of open margin. ${srt[0]?srt[0].short:''} pay an entrant most; ${heavy?heavy.short.toLowerCase():''} cost the community most while they stay outside, at ${heavy?money(heavy.bear):''} a year.`;
+  const m=E.macro,rr=b.rate/100,hz=Math.max(1,Math.min(30,Math.round(m.horizon))),gg=m.pop/100+MHO*m.real/100+m.inf/100;
+  const npv=rows.map((r,i)=>{const q=E.bizInst[i],ne=Math.max(0,q.ent),cap=Math.max(0,q.cap),cfs=[...Array(hz)].map((_,t)=>ne>0?r.plus/ne*(1+gg)**(t+1):0),pmt=PMT(rr,hz,cap);
+    return {...r,ne,cap,cfs,y1:cfs[0]||0,pmt,npv:-cap+NPV(rr,cfs),irr:cap>0?IRR(cap,cfs):Infinity,pb:cap>0?payback(cap,cfs):0,be:pmt>0?(r.plus*(1+gg))/pmt:Infinity}}).sort((a,b)=>b.npv-a.npv);
+  const bestI=npv.slice().filter(x=>isFinite(x.irr)).sort((a,b)=>b.irr-a.irr)[0];
+  $('b2bNpvTitle').textContent=npv[0]?`B2B entry: ${npv[0].short.toLowerCase()} give the highest NPV per entrant${bestI===npv[0]?' and the highest IRR':bestI?`, ${bestI.short.toLowerCase()} the highest IRR`:''}`:'B2B entry: NPV and IRR for each business market';
+  $('b2bNpv').innerHTML=`<thead><tr><th>B2B market</th><th class="n">Entrants</th><th class="n">Capital each</th><th class="n">Margin each, year 1</th><th class="n">PMT of capital</th><th class="n">NPV at ${b.rate}%</th><th class="n">IRR</th><th class="n">Payback</th><th class="n">Break-even entrants</th></tr></thead><tbody>`+
+    npv.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${nf.format(x.ne)}</td><td class="n">${esc(money(x.cap))}</td><td class="n">${esc(money(x.y1))}</td><td class="n">${esc(money(x.pmt))}</td><td class="n" style="color:${x.npv>=0?'var(--blue)':'var(--red)'};font-weight:700">${esc(money(x.npv))}</td><td class="n" style="font-weight:700">${x.irr===Infinity?'over 1000%':isFinite(x.irr)?pct(x.irr):'none'}</td><td class="n">${isFinite(x.pb)?x.pb.toFixed(1)+' yrs':'beyond horizon'}</td><td class="n">${isFinite(x.be)?x.be.toFixed(1):'n/a'}</td></tr>`).join('')+'</tbody>';
   drawBiz()}
 function drawBiz(){if(!lastBiz)return;drawSch('bizSvg',lastBiz,'Enterprise');drawGoals()}
 function drawGoals(){const {G}=lastBiz,svg=$('goalSvg'),W=svg.clientWidth||420,nar=W<440,Hh=Math.max(260,W*(nar?0.85:0.82));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
