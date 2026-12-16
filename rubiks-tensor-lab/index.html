@@ -99,6 +99,13 @@ footer{background:var(--deep);color:#dbe5ff}
 .sch-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:10px}
 @media(max-width:860px){.sch-grid{grid-template-columns:minmax(0,1fr)}}
 .hb .bar.opp{background:var(--red)}
+.b2b{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(0,1fr) minmax(0,1fr);gap:6px 16px;align-items:center;font-size:14px}
+.b2b .h{font-weight:600;color:var(--soft);font-size:13px}
+.b2b .cell{display:flex;align-items:center;gap:8px;min-width:0}
+.b2b .cell i{display:block;height:16px;border-radius:4px;flex:none}
+.b2b .cell span{white-space:nowrap;font-weight:600}
+@media(max-width:620px){.b2b{gap:6px 10px}.b2b .cell span{font-size:13px}}
+@media(max-width:620px){.b2b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.b2b .nm{grid-column:1/-1;margin-top:8px}.b2b .h0{display:none}}
 .inst-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 18px}
 .inst-cards div{background:var(--zone);border-radius:12px;padding:12px 14px;font-size:14px}
 .inst-cards b{display:block;font:700 16px "Space Grotesk";margin-bottom:4px}
@@ -341,6 +348,10 @@ footer{background:var(--deep);color:#dbe5ff}
         </div>
       </div>
       <p class="small" id="bizNote" style="margin-top:12px"></p>
+      <h3 id="b2bTitle" style="margin-top:26px">Where entry pays most: business to business market opportunity</h3>
+      <p class="small" style="max-width:80ch">The business-need spending that leaves the location is an open B2B market. <b style="color:var(--blue)">Ω-weighted open margin</b> is the provider margin on that leaving spend, weighted by Ω(√5) because every business need is a need. Beside it, the <b style="color:var(--red)">communal opportunity cost</b> the community bears each year while that spend stays with outside providers: spend leaving × the local multiplier.</p>
+      <div class="b2b" id="b2bBars"></div>
+      <p class="small" id="b2bNote" style="margin-top:12px"></p>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -897,7 +908,8 @@ function instPanel(R){
 let lastBiz=null;
 function bizPanel(k){const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.goalT;
   const rows=BIZ.map(([name,need,short],i)=>{const q=E.bizInst[i],F=q.share/100*rev,J=F*n,now=Math.min(1,Math.max(0,q.now/100)),tg=Math.min(1,Math.max(now,q.tgt/100)),L=J*(tg-now);
-    return {name,need,short,F,hhW:F*q.nec*OM,sqI:F*(1-now),J,sqG:J*(1-now),L,plus:L*q.margin/100,opp:L*k,cap:now,cap2:tg}});
+    const sqG=J*(1-now),open=sqG*q.margin/100;
+    return {name,need,short,F,hhW:F*q.nec*OM,sqI:F*(1-now),J,sqG,L,plus:L*q.margin/100,opp:L*k,cap:now,cap2:tg,open,wOpen:open*OM,bear:sqG*k}});
   const sm=key=>rows.reduce((s,r)=>s+r[key],0),inst=sm('F'),ip=rev?inst/rev:0;
   const gp=rev*b.gm/100,ebit=gp-inst-b.fixed,intr=b.loan*b.rate/100,pbt=ebit-intr,tax=Math.max(0,pbt)*b.tax/100,net=pbt-tax;
   const cm=b.gm/100-ip,ber=cm>0?(b.fixed+intr)/cm:Infinity,out=(inst+b.fixed+intr)/12;
@@ -920,6 +932,12 @@ function bizPanel(k){const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.
   $('goalTab').innerHTML=`<thead><tr><th>Goal</th><th>Measure</th><th class="n">Value</th><th class="n">Target</th><th class="n">Score</th></tr></thead><tbody>`+
     G.map(x=>`<tr><td><b>${esc(x.g)}</b></td><td>${esc(x.m)}</td><td class="n">${esc(x.f(x.v))}</td><td class="n">${esc(x.f(x.t))}</td><td class="n" style="font-weight:700;color:${x.s>=1?'var(--blue)':x.s<0.5?'var(--red)':'inherit'}">${Math.round(x.s*100)}%</td></tr>`).join('')+'</tbody>';
   $('bizNote').textContent=`Across ${nf.format(n)} enterprises, ${money(sm('sqG'))} a year of business-need spending leaves the location. Raising local ownership of the five pillar institutions to target keeps ${money(sm('L'))} more, adds +${money(sm('plus'))} of margin to local providers and recovers ${money(sm('opp'))} of local income a year (stretch × the ${k.toFixed(2)}× local multiplier). The goal Γ(√6) index is 1 when all six goals are met equally and falls toward 0.408 when one goal carries the rest.`;
+  const srt=rows.slice().sort((a,b)=>b.wOpen-a.wOpen),mw=Math.max(1,...rows.map(r=>r.wOpen)),mb=Math.max(1,...rows.map(r=>r.bear)),heavy=rows.slice().sort((a,b)=>b.bear-a.bear)[0];
+  $('b2bTitle').textContent=srt[0]&&srt[0].wOpen>0?`Where entry pays most: ${srt[0].short.toLowerCase()} lead the B2B market on Ω-weighted open margin`:'Where entry pays most: business to business market opportunity';
+  $('b2bBars').innerHTML=`<span class="h h0">Market</span><span class="h">Ω-weighted open margin a year</span><span class="h">Communal opportunity cost borne a year</span>`+
+    srt.map((r,i)=>`<b class="nm">${i+1}. ${esc(r.short)} <span class="small" style="font-weight:400">${esc(r.need)}</span></b><div class="cell" title="Open margin ${esc(money(r.open))} before Ω"><i style="width:calc((100% - 92px) * ${(r.wOpen/mw).toFixed(3)});background:var(--blue)"></i><span>${esc(money(r.wOpen))}</span></div><div class="cell"><i style="width:calc((100% - 92px) * ${(r.bear/mb).toFixed(3)});background:var(--red)"></i><span style="color:var(--red)">${esc(money(r.bear))}</span></div>`).join('');
+  const tw=sm('wOpen'),tb=sm('bear');
+  $('b2bNote').textContent=`All five B2B markets hold ${money(sm('open'))} of open margin a year (${money(tw)} Ω-weighted), while the community bears ${money(tb)} a year of opportunity cost, about ${(tb/Math.max(1,sm('open'))).toFixed(1)} for every 1 of open margin. ${srt[0]?srt[0].short:''} pay an entrant most; ${heavy?heavy.short.toLowerCase():''} cost the community most while they stay outside, at ${heavy?money(heavy.bear):''} a year.`;
   drawBiz()}
 function drawBiz(){if(!lastBiz)return;drawSch('bizSvg',lastBiz,'Enterprise');drawGoals()}
 function drawGoals(){const {G}=lastBiz,svg=$('goalSvg'),W=svg.clientWidth||420,nar=W<440,Hh=Math.max(260,W*(nar?0.85:0.82));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
