@@ -8,7 +8,7 @@ loaded into an in-memory SQLite database and queried with bound parameters only;
 table's schema. Responses carry the data manifest hash as their ETag.
 """
 import json, math, os, sqlite3, subprocess, sys
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,8 +19,9 @@ sys.path.insert(0, os.path.join(ROOT, "backend"))
 import tl  # noqa: E402
 import models  # noqa: E402
 import cube_engine as cube  # noqa: E402
+import regression  # noqa: E402
 
-API_VERSION = "2.1.0"
+API_VERSION = "2.2.0"
 MAX_LIMIT = 1000
 
 
@@ -98,7 +99,7 @@ def index():
             "endpoints": ["/v1/health", "/v1/meta", "/v1/tables/{resource}", "/v1/observations", "/v1/codelists/{name}",
                           "/v1/codelists/{name}/{code}", "/v1/classify", "/v1/groupings", "/v1/groupings/{name}", "/v1/tensors",
                           "/v1/tensors/{name}", "/v1/models/household", "/v1/models/manufacturing", "/v1/models/cube",
-                          "/v1/cube/lattice", "/v1/cube/moves", "/v1/cube/state/{index}", "/v1/cube/index", "/v1/releases"]}
+                          "/v1/cube/lattice", "/v1/cube/moves", "/v1/cube/state/{index}", "/v1/cube/index", "/v1/compute", "/v1/releases"]}
 
 
 @app.get("/v1/health", summary="Is the API up, and which data does it serve?")
@@ -493,6 +494,37 @@ def cube_index(s: CubeStateIn):
     if bad:
         return {"reachable": False, "problems": bad}
     return {"reachable": True, "index": str(st.rank())}
+
+
+# ------------------------------------------------------------------ input -> computation -> output
+Num = Union[int, float, str]
+
+
+class ComputeIn(BaseModel):
+    """kind 'series': values (3-200 numbers; fractions like "1/3" allowed), predict.
+    kind 'matrix2': matrix [[a, b], [c, d]], seed [x0, x1], terms.
+    kind 'tensor': n (1-7) and values (n³ numbers) or fill (a series whose rule fills the cells), turns, cutoff."""
+    kind: str = Field(..., pattern="^(series|matrix2|tensor)$")
+    values: Optional[List[Num]] = Field(None, max_length=343)
+    predict: int = Field(5, ge=0, le=50)
+    matrix: Optional[List[List[Num]]] = None
+    seed: List[Num] = Field(default_factory=lambda: [1, 0], min_length=2, max_length=2)
+    terms: int = Field(12, ge=5, le=60)
+    n: int = Field(3, ge=1, le=7)
+    fill: Optional[List[Num]] = Field(None, max_length=200)
+    turns: str = Field("", max_length=1000)
+    cutoff: Optional[float] = Field(None, ge=0, le=100)
+
+
+@app.post("/v1/compute", summary="Input -> computation -> output: find a series' rule, match it to a matrix, regress a tensor, and verify every result")
+def compute(body: ComputeIn):
+    """Examples: `{"kind": "series", "values": [0, 1, 1, 2, 3, 5, 8]}`; `{"kind": "matrix2", "matrix": [[1, 1], [1, 0]]}`;
+    `{"kind": "tensor", "n": 3, "fill": [0, 1, 1, 2, 3], "turns": "x0 y2'"}`. Every result carries `checks`; a failed check
+    means the result must not be used."""
+    try:
+        return models.finite(regression.compute(body.model_dump()))
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
+        raise HTTPException(422, str(e))
 
 
 # ------------------------------------------------------------------ ledgers

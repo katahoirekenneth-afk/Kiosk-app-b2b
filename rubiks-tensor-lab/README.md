@@ -56,3 +56,10 @@ A manual GitHub Actions workflow (`.github/workflows/deploy-cloudrun.yml`) build
 the priced growth paths. The page section "Cube engine" runs the same code in the browser. Corrections to the prototype:
 [`docs/cube-engine-audit.md`](docs/cube-engine-audit.md).
 
+### Compute pipeline
+
+`backend/regression.py` and the page's "Compute" panel: give a series, a 2×2 matrix or an n×n×n tensor; the engine finds
+its generating rule (polynomial, linear recurrence matched to a companion matrix, zeration/addition/multiplication
+recurrence, Beatty), regresses tensors on x, y, z and the lattice spectrum, applies Rubik's layer turns, and verifies every
+result. [`docs/compute-pipeline.md`](docs/compute-pipeline.md).
+

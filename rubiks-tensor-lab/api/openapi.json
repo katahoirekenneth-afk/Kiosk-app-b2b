@@ -1,6 +1,157 @@
 {
  "components": {
   "schemas": {
+   "ComputeIn": {
+    "description": "kind 'series': values (3-200 numbers; fractions like \"1/3\" allowed), predict.\nkind 'matrix2': matrix [[a, b], [c, d]], seed [x0, x1], terms.\nkind 'tensor': n (1-7) and values (n³ numbers) or fill (a series whose rule fills the cells), turns, cutoff.",
+    "properties": {
+     "cutoff": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cutoff"
+     },
+     "fill": {
+      "anyOf": [
+       {
+        "items": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "string"
+          }
+         ]
+        },
+        "maxItems": 200,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fill"
+     },
+     "kind": {
+      "pattern": "^(series|matrix2|tensor)$",
+      "title": "Kind",
+      "type": "string"
+     },
+     "matrix": {
+      "anyOf": [
+       {
+        "items": {
+         "items": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "number"
+           },
+           {
+            "type": "string"
+           }
+          ]
+         },
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Matrix"
+     },
+     "n": {
+      "default": 3,
+      "maximum": 7.0,
+      "minimum": 1.0,
+      "title": "N",
+      "type": "integer"
+     },
+     "predict": {
+      "default": 5,
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Predict",
+      "type": "integer"
+     },
+     "seed": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Seed",
+      "type": "array"
+     },
+     "terms": {
+      "default": 12,
+      "maximum": 60.0,
+      "minimum": 5.0,
+      "title": "Terms",
+      "type": "integer"
+     },
+     "turns": {
+      "default": "",
+      "maxLength": 1000,
+      "title": "Turns",
+      "type": "string"
+     },
+     "values": {
+      "anyOf": [
+       {
+        "items": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "string"
+          }
+         ]
+        },
+        "maxItems": 343,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Values"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "ComputeIn",
+    "type": "object"
+   },
    "CubeStateIn": {
     "properties": {
      "co": {
@@ -165,7 +316,7 @@
  "info": {
   "description": "Read-only access to the Tensor Lab data package (UN ISIC Rev.4, UN COICOP 2018, ISO 3166, ISO 4217, UCUM, ISO 8601) and its JSON-stat 2.0 tensors, set-membership queries over the classifications, and the manufacturing model run on the server. Numbers that are infinite or undefined are returned as null.",
   "title": "Rubik's Tensor Lab data API",
-  "version": "2.1.0"
+  "version": "2.2.0"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -346,6 +497,43 @@
      }
     },
     "summary": "One code: its path to the root, children, leaves and group memberships"
+   }
+  },
+  "/v1/compute": {
+   "post": {
+    "description": "Examples: `{\"kind\": \"series\", \"values\": [0, 1, 1, 2, 3, 5, 8]}`; `{\"kind\": \"matrix2\", \"matrix\": [[1, 1], [1, 0]]}`;\n`{\"kind\": \"tensor\", \"n\": 3, \"fill\": [0, 1, 1, 2, 3], \"turns\": \"x0 y2'\"}`. Every result carries `checks`; a failed check\nmeans the result must not be used.",
+    "operationId": "compute_v1_compute_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComputeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Input -> computation -> output: find a series' rule, match it to a matrix, regress a tensor, and verify every result"
    }
   },
   "/v1/cube/index": {

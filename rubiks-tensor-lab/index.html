@@ -96,7 +96,7 @@ footer{background:var(--deep);color:#dbe5ff}
 @media(max-width:520px){.board,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}.play{grid-template-columns:auto auto auto minmax(0,1fr)}.now{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .panel .scroll,#cube-engine .scroll{overflow-x:auto}
-#cube-engine .row{flex-wrap:wrap}#cube-engine code{overflow-wrap:anywhere}
+#cube-engine [hidden]{display:none!important}#cube-engine .row{flex-wrap:wrap}#cube-engine code{overflow-wrap:anywhere}
 .sch-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:10px}
 @media(max-width:860px){.sch-grid{grid-template-columns:minmax(0,1fr)}}
 .hb .bar.opp{background:var(--red)}
@@ -291,6 +291,33 @@ footer{background:var(--deep);color:#dbe5ff}
     <div class="kpis" id="ceGrowK" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:12px"></div>
     <div class="scroll" style="margin-top:12px"><table class="etab" id="ceGrow"></table></div>
     <p class="small" style="max-width:82ch">Spectral path: base × F(t+1), so 1, 1, 2, 3, 5 … times the base, growing toward φ − 1 = 61.8% a year. Exponential path: base × β^(t−1), growing 134.9% a year and doubling every 0.81 years. Revenue = price × area; NPV discounts each year at the rate. Both paths are assumptions to test, not forecasts: Kampala's market grows about 12% a year (population + ℧ × real growth + inflation), so either path needs a reason to outgrow it.</p>
+
+    <h3 style="margin-top:28px;font-size:17px" id="compute">Compute: input → regression and matrix matching → verified output</h3>
+    <p class="small" style="max-width:82ch">Give a series, a 2 × 2 matrix or an n × n × n tensor. The engine finds the rule that generates it, from polynomials, linear recurrences, hyperoperation recurrences (zeration H0: a ∘ b = max(a, b) + 1, or a + 2 when a = b; addition H1; multiplication H2) and Beatty sequences, all with exact fractions. It then matches the rule to a matrix: an order-k recurrence is a k × k companion matrix, 2 × 2 for order 2, and Mⁿ must reproduce every term. A tensor is regressed on x, y, z and on the Laplacian spectrum of the lattice, and can be turned like a Rubik's cube. Every result lists the checks that prove it, and a ✗ means it must not be used. The same code runs on the server: <code>POST /v1/compute</code>.</p>
+    <div class="fields" style="max-width:820px">
+      <label for="rgKind">Input</label><span></span>
+      <select id="rgKind"><option value="series">Series of numbers</option><option value="matrix2">2 × 2 matrix</option><option value="tensor">n × n × n tensor</option></select><span></span>
+    </div>
+    <div class="row" style="margin-top:8px" id="rgEx"></div>
+    <div id="rgSeriesF" class="fields" style="max-width:820px">
+      <label for="rgSeries">Terms a(0), a(1), … (commas or spaces; fractions like 1/3 allowed)</label><label for="rgPred">Terms to predict</label>
+      <input id="rgSeries" value="0, 1, 1, 2, 3, 5, 8, 13, 21"><input id="rgPred" type="number" min="0" max="50" value="5">
+    </div>
+    <div id="rgMatF" class="fields" style="max-width:820px" hidden>
+      <label for="rgMat">Matrix a b c d = [[a, b], [c, d]]</label><label for="rgSeed">Seed vector (x0, x1)</label>
+      <input id="rgMat" value="1 1 1 0"><input id="rgSeed" value="1 0">
+      <label for="rgTerms">Terms to generate</label><span></span>
+      <input id="rgTerms" type="number" min="5" max="60" value="12"><span></span>
+    </div>
+    <div id="rgTenF" class="fields" style="max-width:820px" hidden>
+      <label for="rgN">n (1 to 7)</label><label for="rgTurns">Layer turns (axis, layer, then ' or 2: x0 y2' z12)</label>
+      <select id="rgN"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><input id="rgTurns" value="x0 y2'">
+      <label for="rgVals">Values, n³ of them in cell-index order (or leave empty)</label><label for="rgFill">…or a series whose rule fills the cells</label>
+      <input id="rgVals" value=""><input id="rgFill" value="0 1 1 2 3">
+      <label for="rgCut">Low-pass cutoff λ (empty = first non-zero eigenvalue)</label><span></span>
+      <input id="rgCut" type="number" min="0" step="any" value=""><span></span>
+    </div>
+    <div id="rgOut"></div>
 
     <h3 style="margin-top:24px;font-size:17px">Open research questions</h3>
     <ol class="calc">
@@ -1845,6 +1872,176 @@ $('ceGrowIn').addEventListener('input',grow);
 window.__tensorLabCube={constants:{kappa:KAPPA,phi:PHI,beta:BETA,gamma:GAMMA,zeta3:z3},links,spectrum:spec,partition:{beta:A.size,gamma:G.size,disjoint:disj,covers:cov},sequences:seqs,
   api:{parse,apply,rank:s=>rank(s).toString(),unrank:r=>unrank(BigInt(r)),order:s=>order(parse(s)),growth,beattyBeta:n=>beatty(BETA,n)}};
 diff();seqRun();grow();
+})();
+</script>
+<script>
+/* Input -> computation -> output: the browser copy of backend/regression.py, exact with BigInt fractions. */
+(()=>{const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ab=x=>x<0n?-x:x,gcd=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a};
+class Q{constructor(n,d=1n){if(d===0n)throw new Error('division by zero');if(d<0n){n=-n;d=-d}const g=gcd(n,d)||1n;this.n=n/g;this.d=d/g}
+ static of(x){if(x instanceof Q)return x;if(typeof x==='bigint')return new Q(x);if(typeof x==='number'){if(!isFinite(x))throw new Error('numbers must be finite');return Q.parse(String(x))}return Q.parse(String(x))}
+ static parse(s){s=s.trim();let m=s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);if(m)return new Q(BigInt(m[1]),BigInt(m[2]));
+  m=s.match(/^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/);if(!m||(m[2]===''&&!m[3]))throw new Error(`not a number: "${s}"`);
+  const f=m[3]||'',e=parseInt(m[4]||'0',10);if(Math.abs(e)>400)throw new Error('exponent too large');let n=BigInt((m[2]||'0')+f),d=10n**BigInt(f.length);if(e>0)n*=10n**BigInt(e);else d*=10n**BigInt(-e);return new Q(m[1]==='-'?-n:n,d)}
+ add(o){o=Q.of(o);return new Q(this.n*o.d+o.n*this.d,this.d*o.d)}sub(o){o=Q.of(o);return new Q(this.n*o.d-o.n*this.d,this.d*o.d)}
+ mul(o){o=Q.of(o);return new Q(this.n*o.n,this.d*o.d)}div(o){o=Q.of(o);return new Q(this.n*o.d,this.d*o.n)}neg(){return new Q(-this.n,this.d)}
+ cmp(o){o=Q.of(o);const a=this.n*o.d,b=o.n*this.d;return a<b?-1:a>b?1:0}eq(o){return this.cmp(o)===0}isZero(){return this.n===0n}abs(){return new Q(ab(this.n),this.d)}
+ pow(p){let r=new Q(1n);for(let i=0;i<p;i++)r=r.mul(this);return r}floor(){let q=this.n/this.d;if(this.n<0n&&q*this.d!==this.n)q-=1n;return q}
+ f(){const s=Number(this.n)/Number(this.d);if(isFinite(s))return s;const L=x=>{const t=x.toString();return Math.log10(Number(t.slice(0,17)))+t.length-Math.min(17,t.length)};return Math.sign(Number(this.n))*10**(L(ab(this.n))-L(this.d))}
+ toString(){return this.d===1n?this.n.toString():this.n+'/'+this.d}}
+const ZERO=new Q(0n),ONE=new Q(1n),BIG=new Q(10n**300n);
+/* constants (as in cube_engine; repr strings, so both sides parse the same decimals) */
+let z3=0,t=1;for(let n=1;n<60&&Math.abs(t)>1e-18;n++){let c=1;for(let k=1;k<=n;k++)c=c*(n+k)/k;t=(n%2?1:-1)/(n**3*c);z3+=t}z3*=2.5;
+const KAPPA=z3/(Math.PI**2/6),PHI=(1+Math.sqrt(5))/2,BETA=PHI+KAPPA,GAMMA=BETA/(BETA-1);
+const NAMED={kappa:KAPPA,phi:PHI,beta:BETA,gamma:GAMMA,'1/phi':1/PHI,sqrt2:Math.SQRT2,sqrt3:Math.sqrt(3),sqrt5:Math.sqrt(5),sqrt6:Math.sqrt(6),e:Math.E,pi:Math.PI};
+const nameConst=(x,tol=1e-9)=>{for(const[k,v]of Object.entries(NAMED))if(Math.abs(Math.abs(x)-v)<tol*Math.max(1,v))return (x<0?'-':'')+k;return null};
+const chk=(name,ok,detail='')=>({check:name,pass:!!ok,detail});
+const zer=(a,b)=>a.cmp(b)>0?a.add(1):b.cmp(a)>0?b.add(1):a.add(2);
+const hyper=(h,a,b)=>h===0?zer(a,b):h===1?a.add(b):a.mul(b);
+function solve(A,b){const n=A.length,M=A.map((r,i)=>[...r.map(Q.of),Q.of(b[i])]);
+ for(let c=0;c<n;c++){let p=-1;for(let r=c;r<n;r++)if(!M[r][c].isZero()){p=r;break}if(p<0)return null;[M[c],M[p]]=[M[p],M[c]];
+  for(let r=0;r<n;r++)if(r!==c&&!M[r][c].isZero()){const f=M[r][c].div(M[c][c]);M[r]=M[r].map((x,j)=>x.sub(f.mul(M[c][j])))}}
+ return M.map((r,i)=>r[n].div(r[i]))}
+const matmul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>s.add(a.mul(B[k][j])),ZERO)));
+const matvec=(A,v)=>A.map(r=>r.reduce((s,a,i)=>s.add(a.mul(v[i])),ZERO));
+/* complex roots of x^k - c1 x^(k-1) - ... - ck */
+const cx=(re,im=0)=>({re,im}),cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im),cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),
+ cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)},cabs=a=>Math.hypot(a.re,a.im);
+function roots(c){const k=c.length,cf=c.map(x=>x.f());if(k===1)return [cx(cf[0])];
+ if(k===2){const D=cf[0]**2+4*cf[1];if(D>=0){const s=Math.sqrt(D);return [cx((cf[0]+s)/2),cx((cf[0]-s)/2)]}const s=Math.sqrt(-D);return [cx(cf[0]/2,s/2),cx(cf[0]/2,-s/2)]}
+ const co=[1,...cf.map(x=>-x)],f=z=>{let r=cx(0);for(let i=0;i<=k;i++){let p=cx(1);for(let j=0;j<k-i;j++)p=cmul(p,z);r=cadd(r,cmul(cx(co[i]),p))}return r};
+ const R=1+Math.max(...co.slice(1).map(Math.abs));let z=[...Array(k)].map((_,i)=>cx(R*Math.cos(2*Math.PI*(i+0.25)/k),R*Math.sin(2*Math.PI*(i+0.25)/k)));
+ for(let it=0;it<500;it++){const nz=z.map((zi,i)=>{let den=cx(1);z.forEach((zj,j)=>{if(j!==i)den=cmul(den,csub(zi,zj))});return cabs(den)?csub(zi,cdiv(f(zi),den)):zi});
+  const mv=Math.max(...nz.map((a,i)=>cabs(csub(a,z[i]))));z=nz;if(mv<1e-15)break}return z}
+const croot=z=>({re:z.re,im:Math.abs(z.im)>1e-12?z.im:0,abs:cabs(z),named:Math.abs(z.im)<1e-12?nameConst(z.re):null});
+/* series */
+function operations(a){const diffs=[];let rows=a;for(let i=0;i<Math.min(4,a.length-1);i++){rows=rows.slice(1).map((y,j)=>y.sub(rows[j]));diffs.push(rows.map(String))}
+ return {differences:diffs,ratios:a.slice(1).map((y,i)=>a[i].isZero()?null:String(y.div(a[i]))),ratio_last:a.length>1&&!a[a.length-2].isZero()?a[a.length-1].div(a[a.length-2]).f():null}}
+function fitPoly(a,maxDeg=5){const m=a.length;for(let d=0;d<=Math.min(maxDeg,m-2);d++){const A=[...Array(d+1)].map((_,n)=>[...Array(d+1)].map((_,p)=>new Q(BigInt(n)).pow(p)));
+  const coef=solve(A,a.slice(0,d+1));if(!coef)continue;const f=n=>coef.reduce((s,c,p)=>s.add(c.mul(new Q(BigInt(n)).pow(p))),ZERO);
+  if(a.every((x,n)=>f(n).eq(x))){const terms=coef.map((c,p)=>c.isZero()?null:p>1?`${c}·n^${p}`:p===1?`${c}·n`:`${c}`).filter(Boolean).join(' + ')||'0';
+   return {model:'polynomial',degree:d,params:d+1,formula:`a(n) = ${terms}`,coefficients:coef.map(String),confirmations:m-(d+1),next:f}}}return null}
+function fitRec(a,maxK=4){const m=a.length;for(let k=1;k<=maxK;k++){if(m<2*k+1)break;const A=[],b=[];for(let n=k;n<2*k;n++){A.push([...Array(k)].map((_,j)=>a[n-j-1]));b.push(a[n])}
+  const c=solve(A,b);if(!c)continue;let ok=true;for(let n=k;n<m;n++){let s=ZERO;for(let j=1;j<=k;j++)s=s.add(c[j-1].mul(a[n-j]));if(!s.eq(a[n])){ok=false;break}}
+  if(!ok)continue;if(c.every(x=>x.isZero())&&k>1)continue;const seq=[...a];
+  const next=n=>{while(seq.length<=n){let s=ZERO;for(let j=1;j<=k;j++)s=s.add(c[j-1].mul(seq[seq.length-j]));seq.push(s)}return seq[n]};
+  const terms=c.map((cj,j)=>cj.isZero()?null:`${cj}·a(n-${j+1})`).filter(Boolean).join(' + ')||'0';
+  return {model:'linear recurrence',order:k,params:2*k,formula:`a(n) = ${terms}`,coefficients:c.map(String),initial:a.slice(0,k).map(String),confirmations:m-2*k,next,_c:c}}return null}
+function fitHyper(a){const m=a.length,found=[];if(m<4)return found;[[0,'zeration','∘'],[1,'addition','+'],[2,'multiplication','×']].forEach(([h,name,sym])=>{
+  for(let n=2;n<m;n++)if(!hyper(h,a[n-1],a[n-2]).eq(a[n]))return;const seq=[...a];
+  found.push({model:`hyperoperation H${h} (${name})`,rank:h,params:2,formula:`a(n) = a(n-1) ${sym} a(n-2)`,initial:a.slice(0,2).map(String),confirmations:m-2,
+   next:n=>{while(seq.length<=n)seq.push(hyper(h,seq[seq.length-1],seq[seq.length-2]));return seq[n]}})});return found}
+function fitBeatty(a){if(a.length<3||a.some(x=>x.d!==1n))return null;let lo=null,hi=null;
+ a.forEach((x,i)=>{const L=x.div(i+1),H=x.add(1).div(i+1);if(!lo||L.cmp(lo)>0)lo=L;if(!hi||H.cmp(hi)<0)hi=H});if(lo.cmp(hi)>=0)return null;
+ const named=Object.entries(NAMED).filter(([k,v])=>{const q=Q.parse(String(v));return lo.cmp(q)<=0&&q.cmp(hi)<0}).map(([k])=>k);
+ const r=named.length?Q.parse(String(NAMED[named[0]])):lo.add(hi).div(2);
+ return {model:'Beatty',params:2,formula:'a(n) = ⌊r·n⌋, n = 1, 2, …',r_interval:[String(lo),String(hi)],r_interval_float:[lo.f(),hi.f()],named_constants_in_interval:named,confirmations:a.length-2,next:n=>new Q(r.mul(n+1).floor())}}
+function matrixMatch(rec,a){const c=rec._c,k=rec.order,M=[[...c],...[...Array(k-1)].map((_,i)=>[...Array(k)].map((_,j)=>j===i?ONE:ZERO))];
+ const s0=[...Array(k)].map((_,i)=>a[k-1-i]);let P=[...Array(k)].map((_,i)=>[...Array(k)].map((_,j)=>i===j?ONE:ZERO)),ok=true;
+ for(let n=0;n<a.length-k+1;n++){const s=matvec(P,s0);if(!s.every((x,i)=>x.eq(a[n+k-1-i]))){ok=false;break}P=matmul(M,P)}
+ const rs=roots(c),dom=rs.reduce((b,z)=>cabs(z)>cabs(b)?z:b);
+ const res={size:`${k}×${k}`,matrix:M.map(r=>r.map(String)),state0:s0.map(String),verified:ok,eigenvalues:rs.map(croot),growth_rate:cabs(dom),dominant_named:nameConst(cabs(dom))};
+ if(k===2){res.trace=String(c[0]);res.determinant=String(c[1].neg())}return res}
+function series(values,predict=5,cap=50){const a=values.map(Q.of);if(a.length<3||a.length>200)throw new Error('give between 3 and 200 terms');
+ if(a.some(x=>x.abs().cmp(BIG)>0))throw new Error('terms must be below 10^300 in size');predict=Math.max(0,Math.min(predict|0,cap));
+ const models=[fitPoly(a),fitRec(a),...fitHyper(a),fitBeatty(a)].filter(Boolean),pref={'polynomial':0,'linear recurrence':1,'Beatty':3};
+ models.sort((x,y)=>(-(x.confirmations>=2))-(-(y.confirmations>=2))||x.params-y.params||(pref[x.model]??2)-(pref[y.model]??2));
+ const checks=[],res={input:{kind:'series',terms:a.map(String),count:a.length},operations:operations(a),models:[]};
+ for(const m of models){const nxt=m.next;delete m.next;const c=m._c;delete m._c;m.reproduces_input=a.every((x,n)=>nxt(n).eq(x));
+  const pred=[];for(let n=a.length;n<a.length+predict;n++){const v=nxt(n);if(v.abs().cmp(BIG)>0){m.prediction_stopped='the next term exceeds 10^300';break}pred.push(String(v))}m.prediction=pred;
+  if(c){m._c=c;m.matrix=matrixMatch(m,a);checks.push(chk(`${m.model} order ${m.order}: M^n·s(0) = s(n) for every n`,m.matrix.verified,m.matrix.size));delete m._c}
+  checks.push(chk(`${m.model} reproduces all ${a.length} input terms`,m.reproduces_input,`${m.confirmations} terms beyond those used to fit`));res.models.push(m)}
+ if(!models.length)checks.push(chk('a generating rule was found',false,'no model in the library fits; give more terms or another kind of series'));
+ const b=res.models[0];res.solution=b?{rule:b.formula,model:b.model,next_terms:b.prediction,strength:b.confirmations>=2?'strong':'weak: fewer than 2 terms confirm it'}:null;res.checks=checks;return res}
+function matrix2(M,seed=[1,0],terms=12){M=M.map(r=>r.map(Q.of));terms=Math.max(5,Math.min(terms|0,60));const s=seed.map(Q.of),vals=[];let v=s;
+ for(let i=0;i<terms;i++){vals.push(v[0]);v=matvec(M,v)}const tr=M[0][0].add(M[1][1]),det=M[0][0].mul(M[1][1]).sub(M[0][1].mul(M[1][0]));
+ const res=series(vals,5);res.input={kind:'matrix2',matrix:M.map(r=>r.map(String)),seed:s.map(String),terms};res.generated=vals.map(String);
+ const rec=res.models.find(m=>m.model==='linear recurrence');
+ if(rec&&rec.order===2)res.checks.push(chk('Cayley–Hamilton: recovered a(n) = tr·a(n-1) − det·a(n-2)',rec.coefficients[0]===String(tr)&&rec.coefficients[1]===String(det.neg()),`tr = ${tr}, det = ${det}`));
+ else if(rec&&rec.order===1){const l=Q.parse(rec.coefficients[0]);res.checks.push(chk('the seed lies on an eigenvector: its ratio λ solves λ² − tr·λ + det = 0',l.mul(l).sub(tr.mul(l)).add(det).isZero(),`λ = ${l}, tr = ${tr}, det = ${det}`))}
+ res.matrix_facts={trace:String(tr),determinant:String(det),discriminant:String(tr.mul(tr).sub(det.mul(4))),eigenvalues:roots([tr,det.neg()]).map(croot)};return res}
+/* tensor */
+function lat(n){const coords=[];for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++)coords.push([x,y,z]);const idx=(x,y,z)=>(x*n+y)*n+z;
+ const nb=coords.map(([x,y,z])=>[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(([a,b,c])=>[x+a,y+b,z+c]).filter(p=>p.every(v=>v>=0&&v<n)).map(p=>idx(...p)).sort((a,b)=>a-b));
+ return {n,N:n**3,coords,idx,nb,pe:[...Array(n)].map((_,k)=>2-2*Math.cos(Math.PI*k/n))}}
+const Lapply=(L,v)=>v.map((x,i)=>L.nb[i].reduce((s,j)=>s.sub(v[j]),x.mul(L.nb[i].length)));
+function turn(v,L,axis,layer,q=1){for(let t=0;t<((q%4)+4)%4;t++){const w=[...v];L.coords.forEach((c,i)=>{if(c[axis]!==layer)return;const [a,b]=[0,1,2].filter(d=>d!==axis),nc=[...c];nc[a]=c[b];nc[b]=L.n-1-c[a];w[L.idx(...nc)]=v[i]});v=w}return v}
+function parseTurns(s,n){const out=[];s=s.replace(/’/g,"'");for(let i=0;i<s.length;){if(/[\s,]/.test(s[i])){i++;continue}
+  if(!'xyz'.includes(s[i]))throw new Error(`turn "${s[i]}" at position ${i+1}: use x, y or z followed by a layer number`);
+  if(!/\d/.test(s[i+1]||''))throw new Error(`turn at position ${i+1} needs a layer digit, e.g. x0, y2', z12 (layer 1, half turn)`);
+  const layer=+s[i+1];if(layer>=n)throw new Error(`layer ${layer} is outside 0..${n-1}`);let j=i+2,q=1;if(s[j]==='2'||s[j]==="'"){q=s[j]==='2'?2:3;j++}out.push(['xyz'.indexOf(s[i]),layer,q]);i=j}return out}
+const g6=x=>String(Number(x.toPrecision(6)));
+function tensor(n=3,values=null,fill=null,turns='',cutoff=null){n=n|0;if(n<1||n>7)throw new Error('n must be between 1 and 7');const L=lat(n),N=L.N;let vals,filled=null;
+ if(values==null){if(fill==null)throw new Error('give values (n³ numbers) or fill (a series to repeat its rule over the cells)');const s=series(fill,Math.max(0,N-fill.length),N);
+  if(!s.solution)throw new Error('the fill series has no rule in the library');vals=[...fill.map(Q.of).slice(0,N),...s.solution.next_terms.map(Q.parse)].slice(0,N);
+  if(vals.length<N)throw new Error(`the fill rule ${s.solution.rule} grows past 10^300 before filling ${N} cells`);filled={rule:s.solution.rule}}
+ else vals=values.map(Q.of);
+ if(vals.length!==N)throw new Error(`an ${n}×${n}×${n} tensor needs ${N} values, got ${vals.length}`);if(vals.some(x=>x.abs().cmp(BIG)>0))throw new Error('values must be below 10^300 in size');
+ const checks=[],cc=L.coords.map(c=>c.map(v=>new Q(BigInt(2*v-(n-1)),2n))),mean=vals.reduce((s,v)=>s.add(v),ZERO).div(N),sxx=cc.reduce((s,c)=>s.add(c[0].mul(c[0])),ZERO);
+ const slopes=[0,1,2].map(d=>sxx.isZero()?ZERO:cc.reduce((s,c,i)=>s.add(c[d].mul(vals[i])),ZERO).div(sxx));
+ const fit=cc.map(c=>slopes.reduce((s,sl,d)=>s.add(sl.mul(c[d])),mean)),sst=vals.reduce((s,v)=>s.add(v.sub(mean).pow(2)),ZERO),sse=vals.reduce((s,v,i)=>s.add(v.sub(fit[i]).pow(2)),ZERO);
+ const r2=sst.isZero()?ONE:ONE.sub(sse.div(sst)),resid=vals.map((v,i)=>v.sub(fit[i]));
+ const ortho=resid.reduce((s,r)=>s.add(r),ZERO).isZero()&&[0,1,2].every(d=>resid.reduce((s,r,i)=>s.add(r.mul(cc[i][d])),ZERO).isZero());
+ checks.push(chk('linear fit: residuals are orthogonal to 1, x, y, z (normal equations hold exactly)',ortho));
+ const B1=[...Array(n)].map((_,k)=>{const w=[...Array(n)].map((_,x)=>Math.cos(Math.PI*k*(x+0.5)/n)),s=Math.sqrt(w.reduce((a,b)=>a+b*b,0));return w.map(t=>t/s)});
+ const fv=vals.map(v=>v.f()),energy=new Map(),modes=[];
+ for(let ka=0;ka<n;ka++)for(let kb=0;kb<n;kb++)for(let kc=0;kc<n;kc++){const vec=L.coords.map(([x,y,z])=>B1[ka][x]*B1[kb][y]*B1[kc][z]),cf=vec.reduce((s,b,i)=>s+b*fv[i],0),lam=Math.round((L.pe[ka]+L.pe[kb]+L.pe[kc])*1e9)/1e9;
+  modes.push([cf,lam,vec]);energy.set(lam,(energy.get(lam)||0)+cf*cf)}
+ const keys=[...energy.keys()].sort((a,b)=>a-b),cut=cutoff!=null?cutoff:(keys.length>1?keys[1]:0),recon=Array(N).fill(0),low=Array(N).fill(0);
+ for(const [cf,lam,vec] of modes)for(let i=0;i<N;i++){recon[i]+=cf*vec[i];if(lam<=cut+1e-12)low[i]+=cf*vec[i]}
+ const err=Math.max(...recon.map((a,i)=>Math.abs(a-fv[i]))),tot=fv.reduce((s,x)=>s+x*x,0),esum=keys.reduce((s,k)=>s+energy.get(k),0);
+ checks.push(chk('spectral: all modes rebuild the input',err<1e-9*Math.max(1,...fv.map(Math.abs)),`max error ${err.toExponential(2)}`));
+ checks.push(chk('spectral: Parseval, Σv² = Σ coefficient²',Math.abs(esum-tot)<=1e-9*Math.max(1,tot),g6(tot)));
+ const lapE=Lapply(L,vals).reduce((s,x,i)=>s.add(x.mul(vals[i])),ZERO).f(),lapS=keys.reduce((s,k)=>s+k*energy.get(k),0);
+ checks.push(chk('spectral: vᵀLv = Σ λ·energy(λ)',Math.abs(lapE-lapS)<=1e-9*Math.max(1,Math.abs(lapE)),g6(lapE)));
+ const lowSse=fv.reduce((s,x,i)=>s+(x-low[i])**2,0);let turned=null;
+ if(turns&&turns.trim()){const T=parseTurns(turns,n);if(T.length>200)throw new Error('at most 200 turns');let v=[...vals];for(const[ax,ly,q]of T)v=turn(v,L,ax,ly,q);
+  const sum=x=>x.reduce((s,y)=>s.add(y),ZERO),srt=x=>[...x].sort((a,b)=>a.cmp(b)).map(String).join();
+  checks.push(chk('layer turns keep the sum',sum(v).eq(sum(vals)),String(sum(v))));checks.push(chk('layer turns only move values (same multiset)',srt(v)===srt(vals)));
+  checks.push(chk('each layer turn has order 4 (four quarter turns = identity)',T.every(([ax,ly])=>turn(vals,L,ax,ly,4).every((x,i)=>x.eq(vals[i])))));
+  let pos=[...Array(N).keys()];for(const[ax,ly,q]of T)pos=turn(pos,L,ax,ly,q);const where={};pos.forEach((src,dst)=>where[src]=dst);
+  const sym=L.coords.every((_,i)=>L.nb[i].every(j=>L.nb[where[i]].includes(where[j]))),E=x=>Lapply(L,x).reduce((s,y,i)=>s.add(y.mul(x[i])),ZERO),e0=E(vals),lv=E(v);
+  if(sym)checks.push(chk('the turns add up to a symmetry of the block, so vᵀLv is kept',lv.eq(e0),g6(e0.f())));
+  turned={turns:turns.trim(),values:v.map(String),laplacian_energy:lv.f(),symmetry_of_block:sym}}
+ const h=(n-1)/2,lowE=keys.filter(k=>k<=cut+1e-12).reduce((s,k)=>s+energy.get(k),0);
+ const res={input:{kind:'tensor',n,cells:N,values:vals.map(String)},
+  linear:{mean:{exact:String(mean),value:mean.f()},slopes:{x:{exact:String(slopes[0]),value:slopes[0].f()},y:{exact:String(slopes[1]),value:slopes[1].f()},z:{exact:String(slopes[2]),value:slopes[2].f()}},
+   formula:`v ≈ ${g6(mean.f())} + ${g6(slopes[0].f())}·(x − ${g6(h)}) + ${g6(slopes[1].f())}·(y − ${g6(h)}) + ${g6(slopes[2].f())}·(z − ${g6(h)})`,r2:{exact:String(r2),value:r2.f()},sse:{exact:String(sse),value:sse.f()},fitted:fit.map(x=>x.f())},
+  spectral:{energy_by_eigenvalue:keys.map(k=>({eigenvalue:k,energy:energy.get(k),share:tot?energy.get(k)/tot:0})),cutoff:cut,lowpass:low,lowpass_sse:lowSse,laplacian_energy:lapE},checks};
+ if(filled)res.fill=filled;if(turned)res.turned=turned;
+ res.solution={linear_r2:r2.f(),smooth_share:tot?lowE/tot:1,summary:`${sst.isZero()?'constant tensor:':'linear trend explains'} ${(r2.f()*100).toFixed(2)}% of the variation; modes with λ ≤ ${g6(cut)} hold ${(tot?lowE/tot*100:100).toFixed(2)}% of the energy`};return res}
+function compute(req){if(req.kind==='series')return series(req.values||[],req.predict??5);if(req.kind==='matrix2')return matrix2(req.matrix,req.seed||[1,0],req.terms??12);
+ if(req.kind==='tensor')return tensor(req.n??3,req.values??null,req.fill??null,req.turns||'',req.cutoff??null);throw new Error('kind must be series, matrix2 or tensor')}
+window.__tensorLabCompute={compute,Q};
+/* ---- UI ---- */
+const nums=s=>s.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
+const EX={series:[['Fibonacci','0, 1, 1, 2, 3, 5, 8, 13, 21'],['Beatty of β','2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 25, 28'],['zeration','0, 1, 2, 3, 4, 5, 6'],['tribonacci','0, 0, 1, 1, 2, 4, 7, 13, 24, 44'],['squares','1, 4, 9, 16, 25, 36'],['halves','1, 1/2, 1/4, 1/8, 1/16'],['products','2, 3, 6, 18, 108']],
+ matrix2:[['Fibonacci [[1,1],[1,0]]','1 1 1 0','1 0'],['symmetric [[2,1],[1,3]]','2 1 1 3','1 2'],['rotation [[0,−1],[1,0]]','0 -1 1 0','1 0']],
+ tensor:[['27 cells 0…26','3','0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26','','x0 x1 x2'],['Fibonacci over 3×3×3','3','','0 1 1 2 3',"x0 y2'"],['κ-decay over 4×4×4','4','','1 0.73076 0.5340101776',''],['linear over 5×5×5','5','','1 2 3','z0 z1 z2 z3 z4']]};
+function form(){const k=$('rgKind').value;$('rgSeriesF').hidden=k!=='series';$('rgMatF').hidden=k!=='matrix2';$('rgTenF').hidden=k!=='tensor';
+ $('rgEx').innerHTML=EX[k].map((e,i)=>`<button data-i="${i}">${esc(e[0])}</button>`).join('');run()}
+function request(){const k=$('rgKind').value;if(k==='series')return {kind:k,values:nums($('rgSeries').value),predict:+$('rgPred').value||5};
+ if(k==='matrix2'){const m=nums($('rgMat').value);if(m.length!==4)throw new Error('the matrix needs 4 numbers: a b c d for [[a, b], [c, d]]');const s=nums($('rgSeed').value);if(s.length!==2)throw new Error('the seed needs 2 numbers');return {kind:k,matrix:[[m[0],m[1]],[m[2],m[3]]],seed:s,terms:+$('rgTerms').value||12}}
+ const v=nums($('rgVals').value),f=nums($('rgFill').value);return {kind:k,n:+$('rgN').value,values:v.length?v:null,fill:v.length?null:(f.length?f:null),turns:$('rgTurns').value,cutoff:$('rgCut').value===''?null:+$('rgCut').value}}
+const tick=p=>p?'<b style="color:#1a7f37">✓</b>':'<b style="color:#c62828">✗</b>';
+function render(res){const o=[];const checks=res.checks||[],allOk=checks.length&&checks.every(c=>c.pass);
+ o.push(`<h3 style="font-size:16px;margin-top:14px">1 · Input</h3><p class="small"><code>${esc(JSON.stringify(res.input).slice(0,400))}</code></p>`);
+ if(res.generated)o.push(`<p class="small">Generated by (Mⁿ·seed)[0]: <code>${esc(res.generated.join(', '))}</code></p>`);
+ if(res.operations)o.push(`<h3 style="font-size:16px">2 · Computation: sequential operations</h3><div class="scroll"><table class="etab"><tr><th>Operation</th><th>Values</th></tr>${res.operations.differences.map((d,i)=>`<tr><td>Δ${i+1}</td><td><code>${esc(d.join(', '))}</code></td></tr>`).join('')}<tr><td>ratio a(n)/a(n−1)</td><td><code>${esc(res.operations.ratios.map(x=>x??'—').join(', '))}</code></td></tr></table></div>`);
+ if(res.models){o.push(`<h3 style="font-size:16px">3 · Regression generation and matrix-array matching</h3><div class="scroll"><table class="etab"><tr><th>Model</th><th>Rule</th><th class="n">Parameters</th><th class="n">Confirming terms</th><th>Matrix</th><th>Next terms</th></tr>`+
+  res.models.map(m=>`<tr><td>${esc(m.model)}</td><td><code>${esc(m.formula)}</code>${m.r_interval?`<br><span class="small">r ∈ [${esc(m.r_interval_float.map(x=>x.toFixed(6)).join(', '))})${m.named_constants_in_interval.length?' holds '+esc(m.named_constants_in_interval.join(', ')):''}</span>`:''}</td><td class="n">${m.params}</td><td class="n">${m.confirmations}</td><td>${m.matrix?`<code>[${m.matrix.matrix.map(r=>'['+r.join(', ')+']').join(', ')}]</code><br><span class="small">${m.matrix.size}, eigenvalues ${m.matrix.eigenvalues.map(e=>(e.im?`${e.re.toFixed(4)}${e.im>0?'+':'−'}${Math.abs(e.im).toFixed(4)}i`:e.re.toFixed(6))+(e.named?' ('+e.named+')':'')).join(', ')}; growth ${m.matrix.growth_rate.toFixed(6)}/step</span>`:'—'}</td><td><code>${esc(m.prediction.slice(0,6).join(', '))}${m.prediction_stopped?' …':''}</code></td></tr>`).join('')+'</table></div>');
+  if(res.matrix_facts){const f=res.matrix_facts;o.push(`<p class="small">Matrix: trace ${esc(f.trace)}, determinant ${esc(f.determinant)}, discriminant ${esc(f.discriminant)}; eigenvalues ${f.eigenvalues.map(e=>e.im?`${e.re.toFixed(4)}${e.im>0?'+':'−'}${Math.abs(e.im).toFixed(4)}i`:e.re.toFixed(6)+(e.named?' ('+e.named+')':'')).join(', ')}.</p>`)}}
+ if(res.linear){const l=res.linear;o.push(`<h3 style="font-size:16px">2 · Computation: tensor regression</h3><p class="small">${res.fill?`Filled from the series rule <code>${esc(res.fill.rule)}</code> in cell-index order. `:''}Linear: <code>${esc(l.formula)}</code>, R² = ${esc(l.r2.exact.length<30?l.r2.exact:l.r2.value.toFixed(9))} (${(l.r2.value*100).toFixed(4)}%).</p>`+
+  `<div class="scroll"><table class="etab"><tr><th>Laplacian eigenvalue λ</th><th class="n">Energy</th><th class="n">Share</th></tr>${res.spectral.energy_by_eigenvalue.map(e=>`<tr><td>${g6(e.eigenvalue)}${e.eigenvalue<=res.spectral.cutoff+1e-12?' (kept in low-pass)':''}</td><td class="n">${g6(e.energy)}</td><td class="n">${(e.share*100).toFixed(3)}%</td></tr>`).join('')}</table></div>`);
+  if(res.turned)o.push(`<p class="small">After turns <code>${esc(res.turned.turns)}</code>: ${res.turned.symmetry_of_block?'the turns add up to a symmetry of the whole block':'the turns move layers against each other'}; vᵀLv = ${g6(res.turned.laplacian_energy)} (was ${g6(res.spectral.laplacian_energy)}). First cells: <code>${esc(res.turned.values.slice(0,12).join(', '))}…</code></p>`)}
+ o.push(`<h3 style="font-size:16px">4 · Output and verification ${tick(allOk)}</h3>`);
+ if(res.solution){const s=res.solution;o.push(s.rule?`<p><b>Solution:</b> <code>${esc(s.rule)}</code> (${esc(s.model)}, ${esc(s.strength)}). Next terms: <code>${esc(s.next_terms.join(', '))}</code></p>`:`<p><b>Solution:</b> ${esc(s.summary)}.</p>`)}else o.push('<p><b>No rule in the library fits this input.</b></p>');
+ o.push(`<ul class="calc" style="list-style:none;padding-left:0">${checks.map(c=>`<li>${tick(c.pass)} ${esc(c.check)}${c.detail?` <span class="small">(${esc(c.detail)})</span>`:''}</li>`).join('')}</ul>`);$('rgOut').innerHTML=o.join('')}
+function run(){try{const req=request(),res=compute(req);window.__tensorLabCompute.last={req,res};render(res)}catch(e){$('rgOut').innerHTML=`<p class="status">${esc(e.message)}</p>`}}
+$('rgKind').addEventListener('change',form);['rgSeries','rgPred','rgMat','rgSeed','rgTerms','rgN','rgVals','rgFill','rgTurns','rgCut'].forEach(id=>$(id).addEventListener('input',run));
+$('rgEx').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=$('rgKind').value,x=EX[k][+b.dataset.i];
+ if(k==='series')$('rgSeries').value=x[1];else if(k==='matrix2'){$('rgMat').value=x[1];$('rgSeed').value=x[2]}else{$('rgN').value=x[1];$('rgVals').value=x[2];$('rgFill').value=x[3];$('rgTurns').value=x[4]}run()};
+form();
 })();
 </script>
 </body>

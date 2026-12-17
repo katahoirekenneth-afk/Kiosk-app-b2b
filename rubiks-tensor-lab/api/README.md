@@ -53,3 +53,9 @@ GitHub Pages serves only the static site, so the API needs a host that runs a co
 
 State numbers are returned as strings because they exceed JavaScript's safe integer range.
 
+## Compute (API 2.2)
+
+`POST /v1/compute` runs input → computation → output with verification: `{"kind": "series", "values": [...]}`,
+`{"kind": "matrix2", "matrix": [[a, b], [c, d]], "seed": [x0, x1]}` or `{"kind": "tensor", "n": 3, "fill": [...], "turns": "x0 y2'"}`.
+See [`docs/compute-pipeline.md`](../docs/compute-pipeline.md).
+

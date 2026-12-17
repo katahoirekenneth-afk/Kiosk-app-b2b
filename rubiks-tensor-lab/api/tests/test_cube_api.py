@@ -55,5 +55,24 @@ class Moves(unittest.TestCase):
         self.assertFalse(c.post("/v1/cube/index", json=bad).json()["reachable"])
 
 
+class Compute(unittest.TestCase):
+    def test_series(self):
+        j = c.post("/v1/compute", json={"kind": "series", "values": [0, 1, 1, 2, 3, 5, 8, 13]}).json()
+        self.assertEqual(j["solution"]["next_terms"][:3], ["21", "34", "55"])
+        self.assertTrue(all(x["pass"] for x in j["checks"]))
+
+    def test_matrix_and_tensor(self):
+        j = c.post("/v1/compute", json={"kind": "matrix2", "matrix": [[2, 1], [1, 3]], "seed": [1, 2]}).json()
+        self.assertTrue(all(x["pass"] for x in j["checks"]))
+        j = c.post("/v1/compute", json={"kind": "tensor", "n": 3, "fill": ["1/2", 1, "3/2"], "turns": "x0 y2'"}).json()
+        self.assertEqual(j["linear"]["r2"]["exact"], "1")
+        self.assertTrue(all(x["pass"] for x in j["checks"]))
+
+    def test_refusals(self):
+        self.assertEqual(c.post("/v1/compute", json={"kind": "series", "values": [1, 2]}).status_code, 422)
+        self.assertEqual(c.post("/v1/compute", json={"kind": "tensor", "n": 8, "fill": [1, 2, 3]}).status_code, 422)
+        self.assertEqual(c.post("/v1/compute", json={"kind": "other"}).status_code, 422)
+
+
 if __name__ == "__main__":
     unittest.main()
