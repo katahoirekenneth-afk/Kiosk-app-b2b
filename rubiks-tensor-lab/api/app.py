@@ -18,8 +18,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "backend"))
 import tl  # noqa: E402
 import models  # noqa: E402
+import cube_engine as cube  # noqa: E402
 
-API_VERSION = "2.0.0"
+API_VERSION = "2.1.0"
 MAX_LIMIT = 1000
 
 
@@ -96,7 +97,8 @@ def index():
     return {"name": app.title, "version": API_VERSION, "docs": "/docs", "openapi": "/openapi.json",
             "endpoints": ["/v1/health", "/v1/meta", "/v1/tables/{resource}", "/v1/observations", "/v1/codelists/{name}",
                           "/v1/codelists/{name}/{code}", "/v1/classify", "/v1/groupings", "/v1/groupings/{name}", "/v1/tensors",
-                          "/v1/tensors/{name}", "/v1/models/household", "/v1/models/manufacturing", "/v1/releases"]}
+                          "/v1/tensors/{name}", "/v1/models/household", "/v1/models/manufacturing", "/v1/models/cube",
+                          "/v1/cube/lattice", "/v1/cube/moves", "/v1/cube/state/{index}", "/v1/cube/index", "/v1/releases"]}
 
 
 @app.get("/v1/health", summary="Is the API up, and which data does it serve?")
@@ -408,6 +410,89 @@ def manufacturing_default():
 def manufacturing(o: Overrides):
     """Example body: `{"biz": {"rate": 15}, "mfP": {"MP5": {"cap": 8000000000}}}` (the plants discount at the business lending rate, biz.rate). Unknown variables are refused."""
     return run_manufacturing(o)
+
+
+# ------------------------------------------------------------------ cube engine
+LATTICE = cube.Lattice(3).summary()
+GROUP = cube.group_summary()
+SEQUENCES = cube.sequences()
+
+
+def cube_inputs(base=None, price=None, years=None, rate=None):
+    d = dict(store.page["defaults"]["cube"])
+    for k, v in (("base", base), ("price", price), ("years", years), ("rate", rate)):
+        if v is not None:
+            d[k] = v
+    return d
+
+
+@app.get("/v1/models/cube", summary="The cube engine: 27-cell lattice and its spectrum, the state space, the constants and the growth paths")
+def cube_model(base: Optional[float] = Query(None, ge=0, le=1e9, description="Base area (sticker faces); default 54"),
+               price: Optional[float] = Query(None, ge=0, le=1e12, description="UGX per area unit; default 100 (assumption)"),
+               years: Optional[int] = Query(None, ge=1, le=60), rate: Optional[float] = Query(None, ge=-99, le=1000, description="Discount rate %; default the business lending rate")):
+    d = cube_inputs(base, price, years, rate)
+    return models.finite({"lattice": LATTICE, "group": GROUP, "sequences": SEQUENCES,
+                          "growth": cube.growth(d["base"], d["price"], int(d["years"]), d["rate"]),
+                          "basis": {"base": "assumption", "price": "assumption", "years": "assumption", "rate": "official (ug_lending_rate_ugx) unless overridden"},
+                          "data_manifest_sha256": store.manifest["sha256"]})
+
+
+@app.get("/v1/cube/lattice", summary="The n×n×n cell lattice: distances, neighbours, Laplacian spectrum; optionally diffuse values over it")
+def cube_lattice(n: int = Query(3, ge=1, le=9), impulse: Optional[str] = Query(None, description="Cell 'x,y,z' that starts with all the value, for a diffusion run"),
+                 h: float = Query(0.1, gt=0, le=1, description="Diffusion step size; stable up to 2/λmax"), steps: int = Query(0, ge=0, le=500)):
+    L = cube.Lattice(n)
+    out = L.summary()
+    out["cells_detail"] = [{"index": i, "xyz": L.coord(i), "kind": L.kind(i), "distance2": str(L.d2(i)), "neighbours": L.neighbours(i)} for i in range(L.N)]
+    if impulse is not None:
+        try:
+            xyz = tuple(int(v) for v in impulse.split(","))
+            i = L.index(*xyz)
+        except (ValueError, TypeError):
+            raise HTTPException(422, "impulse must be 'x,y,z' with each between 0 and n-1")
+        x = [0.0] * L.N
+        x[i] = float(L.N)
+        Lm = L.laplacian()
+        for _ in range(steps):
+            Lx = L.apply(Lm, x)
+            x = [a - h * b for a, b in zip(x, Lx)]
+        out["diffusion"] = {"impulse": xyz, "h": h, "steps": steps, "stable": h <= out["stable_step_max"] + 1e-12 if out["stable_step_max"] else True,
+                            "values": x, "total": sum(x)}
+    return models.finite(out)
+
+
+@app.get("/v1/cube/moves", summary="Apply a move sequence: the resulting state, its index among all 43,252,003,274,489,856,000 states, and its order")
+def cube_moves(seq: str = Query(..., max_length=4000, description="Face turns U R F D L B, each optionally followed by ' or 2, e.g. R U R' U'")):
+    try:
+        return cube.describe(seq)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+@app.get("/v1/cube/state/{index}", summary="The state with a given index (0 = solved)")
+def cube_state(index: str):
+    if not index.isdigit() or len(index) > 25:
+        raise HTTPException(422, "index must be a whole number")
+    try:
+        s = cube.CubeState.unrank(int(index))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"index": index, "state": s.to_dict()}
+
+
+class CubeStateIn(BaseModel):
+    cp: List[int] = Field(..., min_length=8, max_length=8)
+    co: List[int] = Field(..., min_length=8, max_length=8)
+    ep: List[int] = Field(..., min_length=12, max_length=12)
+    eo: List[int] = Field(..., min_length=12, max_length=12)
+
+
+@app.post("/v1/cube/index", summary="Index a state given as pieces; unreachable states are explained")
+def cube_index(s: CubeStateIn):
+    st = cube.CubeState(s.cp, s.co, s.ep, s.eo)
+    bad = st.problems()
+    if bad:
+        return {"reachable": False, "problems": bad}
+    return {"reachable": True, "index": str(st.rank())}
 
 
 # ------------------------------------------------------------------ ledgers

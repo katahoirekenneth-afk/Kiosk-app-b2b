@@ -1010,7 +1010,8 @@
         "inst",
         "cats",
         "bizInst",
-        "mfP"
+        "mfP",
+        "cube"
        ]
       }
      },
@@ -1267,6 +1268,15 @@
      "plants",
      "cap",
      "jobs"
+    ]
+   },
+   "cube": {
+    "entities": null,
+    "variables": [
+     "base",
+     "price",
+     "years",
+     "rate"
     ]
    }
   },

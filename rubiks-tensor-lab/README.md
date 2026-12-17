@@ -48,3 +48,11 @@ Model: each sticker is a 3D position plus outward normal; a move rotates one lay
 ### Deploying to Google Cloud Run
 
 A manual GitHub Actions workflow (`.github/workflows/deploy-cloudrun.yml`) builds the image and deploys it to Cloud Run with keyless Workload Identity Federation. One-time setup and costs: [`deploy/README.md`](deploy/README.md).
+
+### Cube engine
+
+`backend/cube_engine.py`: the 27-cell lattice with its exact Laplacian spectrum and diffusion, a one-to-one numbering of all
+43,252,003,274,489,856,000 cube states with face turns and element orders, κ = ζ(3)/ζ(2), φ, β and their Beatty sequences, and
+the priced growth paths. The page section "Cube engine" runs the same code in the browser. Corrections to the prototype:
+[`docs/cube-engine-audit.md`](docs/cube-engine-audit.md).
+

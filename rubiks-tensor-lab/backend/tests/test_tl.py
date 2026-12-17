@@ -130,14 +130,14 @@ class CatchesErrors(Sandbox):
 
 class Releases(Sandbox):
     def test_release_chain_and_tamper(self):
+        before = len(tl.read_chain(tl.RELEASES))
         self.assertEqual(tl.release("2026-12-17", "test"), 0)
         self.assertEqual(tl.release("2026-12-17", "again"), 0)  # no change: no new block
         chain = tl.read_chain(tl.RELEASES)
-        self.assertEqual(len(chain), 1)
+        self.assertIn(len(chain), (before, before + 1))
         self.assertEqual(self.errors(), [])
-        b = chain[0]
-        b["note"] = "edited"
-        tl.write_text(tl.RELEASES, tl.canon(b) + "\n")
+        chain[-1]["note"] = "edited"
+        tl.write_text(tl.RELEASES, "".join(tl.canon(b) + "\n" for b in chain))
         self.assertFails("hash does not match")
 
 

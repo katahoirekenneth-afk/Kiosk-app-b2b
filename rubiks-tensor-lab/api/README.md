@@ -40,3 +40,16 @@ The same numbers appear in the spreadsheet's Manufacturing tab.
 ## Deploying
 
 GitHub Pages serves only the static site, so the API needs a host that runs a container or a Python process. Any of these can run the `Dockerfile` as it is: Render, Fly.io, Google Cloud Run, Railway or a small VM. It needs no secrets and no database server.
+
+## Cube engine (API 2.1)
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /v1/models/cube?price=&years=&rate=&base=` | lattice summary and spectrum, state-space facts, constants and sequences, growth paths with NPV |
+| `GET /v1/cube/lattice?n=3&impulse=0,0,0&h=0.1&steps=20` | every cell (index, coordinates, kind, distance², neighbours); optional diffusion run |
+| `GET /v1/cube/moves?seq=R U R' U'` | the state, its number (0 … 43,252,003,274,489,855,999) and its order |
+| `GET /v1/cube/state/{index}` | the state with that number |
+| `POST /v1/cube/index` | number a state given as `{cp, co, ep, eo}`; unreachable states are explained |
+
+State numbers are returned as strings because they exceed JavaScript's safe integer range.
+

@@ -1,7 +1,7 @@
 {
  "name": "rubiks-tensor-lab-data",
  "version": "1.0.0",
- "manifest_sha256": "a43c0262c13c2c5ff55fd9893285fe783e0573574eddb6c88286c5f77f1be277",
+ "manifest_sha256": "247a3619734775a4fd5830cf0f657a4f6537ad364ab3a0a4d1a7e5767c8f0bd0",
  "page": {
   "defaults": {
    "country": "Uganda",
@@ -289,6 +289,12 @@
     "stab": 3,
     "bal": 1.5,
     "be": 25
+   },
+   "cube": {
+    "base": 54,
+    "price": 100,
+    "years": 10,
+    "rate": 17.4
    }
   },
   "official": [
@@ -792,7 +798,7 @@
    "grouping b2b_pillars: pairwise disjoint over 13 leaf codes",
    "grouping institutions: pairwise disjoint over 5 leaf codes",
    "grouping household_categories: disjoint; not modelled: 02, 04, 13.2, 13.3, 13.9",
-   "model_defaults: 6 inputs equal their official figure, 1 equal their derivation, 179 are assumptions",
+   "model_defaults: 7 inputs equal their official figure, 1 equal their derivation, 182 are assumptions",
    "sum split: Σ = 100",
    "sum cats.share: Σ = 93",
    "worldbank: NV.IND.MANF.ZS 2025 = 14.4736 vs ug_manufacturing_va_gdp_share = 14.47 (0.02% apart)"
@@ -2388,7 +2394,7 @@
    "data/codelists/measures.csv": "9bb3282317fc729204be6750361de8a91e4a0e5f623ea01be9eac460f9310c65",
    "data/codelists/ref_areas.csv": "e78855c45c29a9dc7d3c1bcb2696ba2acc0231afdb938296af8334474ffe07f1",
    "data/codelists/units.csv": "6d9ffd81968ed0a1b1f634be59d05c05ac55fb0a706198681564d6b337ac55a1",
-   "data/datapackage.json": "b172ad5aee828fbabddd134f0e64091c0fd6edf4f4d85182b4738383f09fd510",
+   "data/datapackage.json": "34f82a0b7382afe0296eae20cd441286ac4d1d6da37c8935b7ffcdf55d27e9e0",
    "data/groupings/b2b_isic.csv": "1daa1bca1358d2257d834c84da994a61e5c3e8d49e7ce274e55f8d7108614df1",
    "data/groupings/b2b_pillars.csv": "c8fc11fb3b8b9b63fdffcd2c3016087651231601c4ef42e42324a703427642b5",
    "data/groupings/household_categories.csv": "8128e84f6a6cba354d6e04ae369136d7c09a2ad441b4de9a7fa5f0c2469a8134",
@@ -2398,11 +2404,11 @@
    "data/groupings/manufacturing_isic.csv": "bcc5d89256166c47b150aebf94cb8b6af84176c691053caacd1a2c85d752a904",
    "data/groupings/manufacturing_pillars.csv": "9a4523f3826bfd7fd749728c83220fb2526ac1a17fd507b90348768f3960c9a3",
    "data/inputs/location.csv": "86be92b459cb993bec6033abbf45436e634b6c78a42c05fcd5619e32961f88e1",
-   "data/inputs/model_defaults.csv": "961f6f0c2ef66a18874039405ee508bf0b99edaa35bf9a9dc0e38c9aa4ec96d0",
+   "data/inputs/model_defaults.csv": "b62dce6b2c83e126237daffbfed163ba957ca361cb405880c42169438bf5700d",
    "data/observations/official.csv": "8e11fdd93d9b965070780743f730ae56376aa90799eafcd09a150be27a7ed8e1",
    "data/observations/worldbank.csv": "a9d5d0d7bca7bbd7ce53b7e93e9aff00465de62861b12e9b023094cad403ead6",
    "data/sources/worldbank_map.csv": "fa4a7e9e9d17d4cc9b752f8167fa604b8735e1a6f0098827bce5af4a951d800c"
   },
-  "sha256": "a43c0262c13c2c5ff55fd9893285fe783e0573574eddb6c88286c5f77f1be277"
+  "sha256": "247a3619734775a4fd5830cf0f657a4f6537ad364ab3a0a4d1a7e5767c8f0bd0"
  }
 }

@@ -185,3 +185,7 @@ mfP,MP5,margin,8,PCT,assumption,
 mfP,MP5,plants,3,COUNT,assumption,
 mfP,MP5,cap,20000000000,UGX,assumption,
 mfP,MP5,jobs,90,COUNT,assumption,
+cube,-,base,54,COUNT,assumption,
+cube,-,price,100,UGX,assumption,
+cube,-,years,10,YEAR,assumption,
+cube,-,rate,17.4,PCT,official,ug_lending_rate_ugx

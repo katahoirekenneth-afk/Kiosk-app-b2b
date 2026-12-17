@@ -528,6 +528,7 @@ def page_data(pkg, tables, codelists):
     defaults["mf"] = get("mf")
     defaults["mfP"] = [get("mfP", p["id"]) for p in mp]
     defaults["goalT"] = get("goalT")
+    defaults["cube"] = get("cube")
     disp = {"COUNT": "n", "PCT": "%", "PERSONS_PER_HH": "x", "UGX": "u", "USD": "usd"}
     off = sorted(t["official"], key=lambda r: r["order"])
     isic = codelists["isic_rev4"]
