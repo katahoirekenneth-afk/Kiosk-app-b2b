@@ -162,7 +162,7 @@ footer{background:var(--deep);color:#dbe5ff}
 <nav aria-label="Sections">
   <b><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1" fill="#fff"/><rect x="8" y="1" width="6" height="6" rx="1" fill="#ffd500"/><rect x="15" y="1" width="6" height="6" rx="1" fill="#c41e3a"/><rect x="1" y="8" width="6" height="6" rx="1" fill="#009b48"/><rect x="8" y="8" width="6" height="6" rx="1" fill="#fff"/><rect x="15" y="8" width="6" height="6" rx="1" fill="#ff5800"/><rect x="1" y="15" width="6" height="6" rx="1" fill="#ffd500"/><rect x="8" y="15" width="6" height="6" rx="1" fill="#ff5800"/><rect x="15" y="15" width="6" height="6" rx="1" fill="#fff"/></svg>Tensor Lab</b>
   <div class="scroll">
-    <a href="#lab">Lab</a><a href="#sequence">Sequencer</a><a href="#tensor-view">Tensor</a><a href="#builder">Builder</a><a href="#economics">Economics</a><a href="#theory">Theory</a><a href="#ledger">Ledger</a><a href="#notebook">Notebook</a><a href="#planner">Planner</a><a href="#community">Community</a><a href="#method">Method</a>
+    <a href="#lab">Lab</a><a href="#sequence">Sequencer</a><a href="#tensor-view">Tensor</a><a href="#builder">Builder</a><a href="#economics">Economics</a><a href="#manufacturing">Manufacturing</a><a href="#theory">Theory</a><a href="#ledger">Ledger</a><a href="#notebook">Notebook</a><a href="#planner">Planner</a><a href="#community">Community</a><a href="#method">Method</a>
   </div>
 </nav>
 
@@ -391,6 +391,37 @@ footer{background:var(--deep);color:#dbe5ff}
       <h4 id="mcTraceTitle" style="margin:16px 0 0">First trials, step by step</h4>
       <div class="scroll"><table class="etab" id="mcTrace"></table></div>
       <ol class="calc" id="mcCheck"></ol>
+    </div>
+
+    <div class="panel" style="margin-top:20px" id="manufacturing">
+      <h3 id="mfTitle">Manufacturing pillars: factories and assembly vehicles for a thriving developing economy</h3>
+      <p class="small" style="max-width:82ch">Services keep spending local; factories make the goods that would otherwise be imported. Five manufacturing pillars serve both the households and the enterprises above: <b>1. spare parts and repair tools</b>, <b>2. essentials and staple goods</b> for households and for other manufacturers, <b>3. chemical refiners and processors</b>, <b>4. textile and food processing</b>, and <b>5. private-label, outsourced (contract) manufacturing, assembly and refinement</b>. Each pillar is a set of UN ISIC Rev.4 industry codes, so every figure lines up with official statistics. Its entry vehicle is the kind of plant an entrant builds. Imports leaving now are the share of demand made elsewhere; substitution at target is what local plants would make. Only value added (wages, local inputs and margin) stays in the location, so the communal opportunity cost is imports leaving × value added × the local multiplier.</p>
+      <div class="eco-grid">
+        <div>
+          <h3 style="font-size:17px">Market the plants serve</h3>
+          <div class="fields" id="eMf"></div>
+          <p class="small">Defaults are UBOS Kampala figures: 529,057 households (Census 2024) and 120,450 enterprises (77.1% of the 156,225 establishments in COBE 2019/20 that turn over more than UGX 10M). Revenue per enterprise is an assumption. Monthly spend per household comes from Macro inputs.</p>
+        </div>
+        <div>
+          <h3 style="font-size:17px">The five manufacturing pillars</h3>
+          <div class="scroll"><table class="etab" id="mfIn"></table></div>
+          <p class="small">Household % and enterprise % are the shares of household spending and enterprise revenue spent on the pillar's goods. Necessity weights the open margin between Ω (a need) and ℧ (a want). Value added % is the share of the sale price that stays local. All pillar inputs are assumptions to replace with your own data.</p>
+        </div>
+      </div>
+      <div class="kpis" id="mfKpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:16px"></div>
+      <div class="scroll" style="margin-top:16px"><table class="etab" id="mfOut"></table></div>
+      <h3 id="mfBarTitle" style="margin-top:22px;font-size:17px">Where a factory pays most</h3>
+      <div class="b2b" id="mfBars"></div>
+      <h3 id="mfNpvTitle" style="margin-top:22px;font-size:17px">Plant entry: NPV and IRR for each pillar</h3>
+      <div class="scroll"><table class="etab" id="mfNpv"></table></div>
+      <p class="small" style="max-width:82ch">The plants in a pillar share its substitution at target, which grows each year by population + ℧ × real income growth + inflation. Each plant earns its net margin on its share, discounted at the business lending rate over the plant life. PMT is the yearly cost of one plant's capital; break-even plants is how many plants the pillar's year-1 margin can carry before each earns less than that cost.</p>
+      <h3 id="mfTriTitle" style="margin-top:22px;font-size:17px">Economic triad of each pillar</h3>
+      <div class="scroll"><table class="etab" id="mfTri"></table></div>
+      <p class="small" style="max-width:82ch">For year-1 sales at target R: x (plants) = R × margin − plants × PMT; y (workers and local suppliers) = R × (value added − margin); z (community ripple) = R × value added × (k − 1). θ is the angle between (x, y, z) and the balanced direction (1, 1, 1): 0° when all three gain equally. Tilt h = ((x + y)/2) ÷ z and ψ = atan h, as in the orthocentre theory below. The balance margin, (value added + plants × PMT ÷ R) ÷ 2, is the margin at which plants and workers gain equally.</p>
+      <h3 id="mfSetTitle" style="margin-top:22px;font-size:17px">Classification check: the five pillars partition ISIC Rev.4 Section C</h3>
+      <div class="scroll"><table class="etab" id="mfIsic"></table></div>
+      <ol class="calc" id="mfSet"></ol>
+      <p class="small" id="mfNote" style="margin-top:12px"></p>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -974,6 +1005,8 @@ const DEF={country:'Uganda',area:'Kampala',cur:'UGX',
   instRates:{save:10,ltd:70,invest:60},
   biz:{n:200,rev:120000000,gm:40,fixed:18000000,loan:30000000,rate:17.4,equity:40000000,ret:60,cash:8000000,ca:25000000,cl:15000000,tax:30},
   bizInst:[[2,1,30,60,27.5,1,120000000],[8,1,35,65,6,2,25000000],[2,0.9,25,60,12.4,1,60000000],[3,0.7,40,70,10,2,20000000],[1.5,0.8,30,60,15,2,15000000]].map(([share,nec,now,tgt,margin,ent,cap])=>({share,nec,now,tgt,margin,ent,cap})),
+  mf:{hh:529057,ent:120450,rev:60000000,life:10},
+  mfP:[[1.5,4,0.8,10,35,30,12,6,8000000000,60],[12,3,1,45,70,30,10,8,12000000000,80],[4,6,0.8,15,30,25,14,3,30000000000,70],[18,2,1,60,80,35,9,10,10000000000,120],[4,3,0.5,5,25,15,8,3,20000000000,90]].map(([hh,ent,nec,now,tgt,va,margin,plants,cap,jobs])=>({hh,ent,nec,now,tgt,va,margin,plants,cap,jobs})),
   goalT:{prof:10,cont:3,grow:15,stab:3,bal:1.5,be:25},
   src:{},alg:"R U R' U'"};
 const INST=[
@@ -984,11 +1017,23 @@ const INST=[
  ['Insurance','Insurance companies','Life, health and property insurers whose premiums pool into investment capital, as in Greenwood, Tulsa.']];
 const BIZ=[['Banks and credit unions','Capital, credit and payments','Banks'],['Logistics and communication firms','Supply chain, logistics and communication','Logistics'],
  ['Insurance companies','Risk cover','Insurers'],['Media outlets','Market reach and reputation','Media'],['Lawyers and legal firms','Contracts, compliance and rights','Lawyers']];
+/* ---------- manufacturing pillars: ISIC Rev.4 Section C as a partition ---------- */
+const ISIC={'10':'Food products','11':'Beverages','12':'Tobacco products','13':'Textiles','14':'Wearing apparel','15':'Leather and related products','16':'Wood and wood products','17':'Paper and paper products','18':'Printing and reproduction of recorded media','19':'Coke and refined petroleum products','2011':'Basic chemicals','2012':'Fertilizers and nitrogen compounds','2013':'Plastics and synthetic rubber in primary forms','2021':'Pesticides and other agrochemical products','2022':'Paints, varnishes, printing ink and mastics','2023':'Soap and detergents, cleaning, polishing and toilet preparations','2029':'Other chemical products n.e.c.','2030':'Man-made fibres','21':'Basic pharmaceutical products and preparations','22':'Rubber and plastics products','23':'Other non-metallic mineral products','24':'Basic metals','25':'Fabricated metal products (incl. tools)','26':'Computer, electronic and optical products','27':'Electrical equipment','28':'Machinery and equipment n.e.c.','2910':'Motor vehicles','2920':'Bodies, trailers and semi-trailers','2930':'Parts and accessories for motor vehicles','30':'Other transport equipment','31':'Furniture','32':'Other manufacturing','33':'Repair and installation of machinery and equipment'};
+/* Leaves of Section C: divisions 10–33, with divisions 20 and 29 split into their classes */
+const ISIC_C=[...Array(24)].map((_,i)=>String(10+i)).flatMap(d=>d==='20'?['2011','2012','2013','2021','2022','2023','2029','2030']:d==='29'?['2910','2920','2930']:[d]);
+const MFP=[
+ ['Spare parts and repair tools factories','Spare parts and tools','Machine shop, foundry and tool works; parts remanufacturing',['25','28','2930','33'],'73, 82, 83, 84 (parts), 8708'],
+ ['Essentials and staple goods for households and enterprise manufacturers','Essentials and staples','Consumer and intermediate goods plant: soap, packaging, paper, cement and blocks, furniture',['16','17','18','2023','23','31','32'],'34.01–34.02, 44, 48, 49, 68–70, 94, 96'],
+ ['Chemical refiners and processors','Chemicals','Refining, blending and compounding plant; toll processing',['19','2011','2012','2013','2021','2022','2029','2030','21','22','24'],'27 (refined), 28–33, 35–40, 72–81'],
+ ['Textile and food processing and manufacturing refiners','Textiles and food','Agro-processing mill, dairy and oil refinery; ginnery-to-garment line',['10','11','12','13','14','15'],'02–24 (processed), 41–43, 50–64'],
+ ['Private label, outsourced manufacturing, assembly and refinement','Private label and assembly','SKD/CKD assembly line; contract manufacturing under client brands',['26','27','2910','2920','30'],'85, 86, 87 (ex 8708), 88, 89']];
+const MFF=[['hh','Households served',1],['ent','Enterprises served',1],['rev','Revenue per enterprise a year',1000000],['life','Plant life, years',1]];
+const MC=[['hh','Household %'],['ent','Enterprise %'],['nec','Necessity'],['now','Local now %'],['tgt','Target %'],['va','Value added %'],['margin','Net margin %'],['plants','Plants'],['cap','Capital per plant'],['jobs','Jobs per plant']];
 const KEY='tensorlab.econ.v1',SKEY='tensorlab.econ.scen';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let E=clone(DEF);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.macro&&Array.isArray(s.cats))E=Object.assign(clone(DEF),s)}catch(e){}
-const fixE=()=>{for(const g of ['biz','goalT'])E[g]=Object.assign(clone(DEF[g]),E[g]||{});if(!Array.isArray(E.bizInst)||E.bizInst.length!==5)E.bizInst=clone(DEF.bizInst);else E.bizInst=E.bizInst.map((q,i)=>Object.assign(clone(DEF.bizInst[i]),q))};fixE();
+const fixE=()=>{if(!Array.isArray(E.mfP)||E.mfP.length!==5)E.mfP=clone(DEF.mfP);else E.mfP=E.mfP.map((q,i)=>Object.assign(clone(DEF.mfP[i]),q));for(const g of ['biz','goalT','mf'])E[g]=Object.assign(clone(DEF[g]),E[g]||{});if(!Array.isArray(E.bizInst)||E.bizInst.length!==5)E.bizInst=clone(DEF.bizInst);else E.bizInst=E.bizInst.map((q,i)=>Object.assign(clone(DEF.bizInst[i]),q))};fixE();
 let scens=[];try{scens=JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){}
 let tSave;const persist=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}},400)};
 
@@ -1044,9 +1089,9 @@ const BF=[['n','Enterprises in the location',1],['rev','Revenue per enterprise a
   ['cash','Cash reserve',100000],['ca','Current assets',100000],['cl','Current liabilities',100000],['tax','Corporate tax %',1]];
 const GF=[['prof','Profitability: net margin %',0.5],['cont','Continuity: months of cash',0.5],['grow','Growth: % a year',0.5],['stab','Stability: interest cover ×',0.1],['bal','Balance: current ratio',0.1],['be','Breakeven: margin of safety %',1]];
 const fieldHTML=(grp,defs)=>defs.map(([k,l,st])=>`<div><label for="f_${grp}_${k}">${esc(l)}<span class="src" id="s_${grp}_${k}"></span></label><input id="f_${grp}_${k}" type="number" step="${st}" data-g="${grp}" data-k="${k}"></div>`).join('');
-$('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);$('eInst').innerHTML=fieldHTML('inst',IF);$('eInstR').innerHTML=fieldHTML('instRates',RF);$('eBiz').innerHTML=fieldHTML('biz',BF);$('eGoalT').innerHTML=fieldHTML('goalT',GF);
-function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF],['inst',IF],['instRates',RF],['biz',BF],['goalT',GF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
-  $('eCountry').value=E.country;$('eArea').value=E.area;$('eCur').value=E.cur;$('eAlg').value=E.alg;buildBiz()}
+$('eMacro').innerHTML=fieldHTML('macro',MF);$('eSplit').innerHTML=fieldHTML('split',SF);$('eEntry').innerHTML=fieldHTML('entry',EF);$('eInst').innerHTML=fieldHTML('inst',IF);$('eInstR').innerHTML=fieldHTML('instRates',RF);$('eBiz').innerHTML=fieldHTML('biz',BF);$('eGoalT').innerHTML=fieldHTML('goalT',GF);$('eMf').innerHTML=fieldHTML('mf',MFF);
+function fillFields(){for(const [g,defs] of [['macro',MF],['split',SF],['entry',EF],['inst',IF],['instRates',RF],['biz',BF],['goalT',GF],['mf',MFF]])for(const [k] of defs){$(`f_${g}_${k}`).value=E[g][k];$(`s_${g}_${k}`).textContent=E.src[g+'.'+k]?' fetched':''}
+  $('eCountry').value=E.country;$('eArea').value=E.area;$('eCur').value=E.cur;$('eAlg').value=E.alg;buildBiz();buildMf()}
 const BC=[['share','Share %'],['nec','Necessity'],['now','Local now %'],['tgt','Target %'],['margin','Margin %'],['ent','B2B entrants'],['cap','Capital per entrant']];
 function buildBiz(){$('bizIn').innerHTML=`<thead><tr><th>Institution</th>${BC.map(([k,l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>`+
   BIZ.map(([name,need],i)=>`<tr><td><b>${esc(name)}</b><br><span class="small">${esc(need)}</span></td>${BC.map(([k])=>`<td class="n"><input type="number" data-bi="${i}" data-bk="${k}" step="${k==='cap'?100000:k==='ent'?1:0.1}" value="${esc(E.bizInst[i][k])}" aria-label="${esc(k)} for ${esc(name)}"></td>`).join('')}</tr>`).join('')+'</tbody>'}
@@ -1055,6 +1100,7 @@ document.querySelector('#economics').addEventListener('input',e=>{const el=e.tar
   else if(el.dataset.ci!==undefined){const c=E.cats[+el.dataset.ci],k=el.dataset.ck;c[k]=k==='name'||k==='type'||k==='pillar'?el.value:(isFinite(parseFloat(el.value))?parseFloat(el.value):c[k]);
     if(k==='share')delete E.src['share.'+el.dataset.ci]}
   else if(el.dataset.bi!==undefined){const v=parseFloat(el.value);if(isFinite(v))E.bizInst[+el.dataset.bi][el.dataset.bk]=v}
+  else if(el.dataset.mi!==undefined){const v=parseFloat(el.value);if(isFinite(v))E.mfP[+el.dataset.mi][el.dataset.mk]=v}
   else if(el.id==='eCountry')E.country=el.value;else if(el.id==='eArea')E.area=el.value;else if(el.id==='eCur')E.cur=el.value.slice(0,6)||'UGX';
   else if(el.id==='eAlg')E.alg=el.value;else return;
   persist();update()});
@@ -1142,6 +1188,60 @@ function instPanel(R){
   $('schNote').textContent=`Across the five institutions, needs alone offer +${money(tp)} of margin a year at your targets, against ${money(to)} of local income the community forgoes each year without them. One household's Ω-weighted needs come to ${money(lastSch.apex)} a year.`;
   $('instKpis').innerHTML=k.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   bizPanel(A.k)}
+/* ---------- manufacturing pillars ---------- */
+function buildMf(){$('mfIn').innerHTML=`<thead><tr><th>Pillar</th>${MC.map(([k,l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>`+
+  MFP.map(([name,short],i)=>`<tr><td><b>${i+1}. ${esc(short)}</b></td>${MC.map(([k])=>`<td class="n"><input type="number" data-mi="${i}" data-mk="${k}" step="${k==='cap'?100000000:k==='plants'||k==='jobs'?1:0.1}" value="${esc(E.mfP[i][k])}" aria-label="${esc(k)} for ${esc(name)}"></td>`).join('')}</tr>`).join('')+'</tbody>'}
+/* Set algebra on ISIC leaves: is the family of pillars a partition of Section C? */
+function isicPartition(){const U=new Set(ISIC_C),S=MFP.map(p=>new Set(p[3]));
+  const union=new Set(S.flatMap(s=>[...s])),missing=[...U].filter(c=>!union.has(c)),extra=[...union].filter(c=>!U.has(c));
+  const over=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const x=[...S[i]].filter(c=>S[j].has(c));if(x.length)over.push([i,j,x])}
+  return {U,S,missing,extra,over,sum:S.reduce((a,s)=>a+s.size,0),ok:!missing.length&&!extra.length&&!over.length}}
+let lastMf=null;
+function mfPanel(k){const f=E.mf,hh=Math.max(0,f.hh),en=Math.max(0,f.ent),rev=Math.max(0,f.rev),sp=Math.max(0,E.macro.spend),life=Math.max(1,Math.min(40,Math.round(f.life)));
+  const m0=E.macro,rr=E.biz.rate/100,gg=m0.pop/100+MHO*m0.real/100+m0.inf/100,H=hh*sp*12,B=en*rev;
+  const rows=MFP.map(([name,short,veh,codes,hs],i)=>{const q=E.mfP[i],now=Math.min(1,Math.max(0,q.now/100)),tg=Math.min(1,Math.max(now,q.tgt/100)),va=Math.min(1,Math.max(0,q.va/100)),m=Math.min(va,Math.max(0,q.margin/100)),nec=Math.min(1,Math.max(0,q.nec));
+    const Dh=H*q.hh/100,De=B*q.ent/100,D=Dh+De,leak=D*(1-now),sub=D*(tg-now),open=leak*m,w=nec*OM+(1-nec)*MHO,pl=Math.max(0,Math.round(q.plants)),cap=Math.max(0,q.cap);
+    const cfs=[...Array(life)].map((_,t)=>pl>0?sub/pl*m*(1+gg)**(t+1):0),pmt=PMT(rr,life,cap),R=sub*(1+gg);
+    const x=R*m-pl*pmt,y=R*(va-m),z=R*va*(k-1),nv=Math.hypot(x,y,z),th=nv>0?Math.acos(Math.max(-1,Math.min(1,(x+y+z)/(Math.sqrt(3)*nv))))*180/Math.PI:NaN,h=z>0?((x+y)/2)/z:NaN;
+    return {i,name,short,veh,codes,hs,now,tg,va,m,nec,w,Dh,De,D,leak,sub,localVA:D*now*va,open,wOpen:open*w,bear:leak*va*k,gain:sub*va*k,pl,cap,jobs:pl*Math.max(0,q.jobs),
+      cfs,y1:cfs[0]||0,s1:pl>0?R/pl:0,pmt,npv:-cap+NPV(rr,cfs),irr:cap>0&&pl>0?IRR(cap,cfs):NaN,pb:cap>0?payback(cap,cfs):0,be:pmt>0?R*m/pmt:Infinity,
+      R,x,y,z,th,h,psi:isFinite(h)?Math.atan(h)*180/Math.PI:NaN,mb:R>0?(va+pl*pmt/R)/2:NaN}});
+  const sm=key=>rows.reduce((s,r)=>s+r[key],0);
+  const P=isicPartition();lastMf={rows,k,gg,rr,life,P};window.__tensorLabMf=lastMf;
+  const td=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${esc(money(v))}</td>`;
+  const kp=[['Demand for manufactured goods a year',money(sm('D'))],['Imports leaving now',money(sm('leak'))],['Import substitution at target',money(sm('sub'))],
+    ['Local value added now → at target',`${money(sm('localVA'))} → ${money(sm('localVA')+rows.reduce((s,r)=>s+r.sub*r.va,0))}`],['Local income recovered (× k)',money(sm('gain'))],['Jobs in the entering plants',nf.format(sm('jobs'))]];
+  $('mfKpis').innerHTML=kp.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('mfOut').innerHTML=`<thead><tr><th>Pillar</th><th class="n">Demand, households</th><th class="n">Demand, enterprises</th><th class="n">Imports leaving now</th><th class="n">Substitution at target</th><th class="n">Local value added now</th><th class="n">Ω/℧-weighted open margin</th><th class="n">Communal opportunity cost</th><th class="n">Jobs</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.i+1}. ${esc(r.short)}</td>${td(r.Dh)}${td(r.De)}${td(r.leak,'color:var(--red)')}${td(r.sub,'font-weight:700')}${td(r.localVA)}${td(r.wOpen,'color:var(--blue)')}${td(r.bear,'color:var(--red)')}<td class="n">${nf.format(r.jobs)}</td></tr>`).join('')+
+    `<tr><td><b>All five</b></td>${td(sm('Dh'))}${td(sm('De'))}${td(sm('leak'),'color:var(--red)')}${td(sm('sub'),'font-weight:700')}${td(sm('localVA'))}${td(sm('wOpen'),'color:var(--blue)')}${td(sm('bear'),'color:var(--red)')}<td class="n">${nf.format(sm('jobs'))}</td></tr></tbody>`;
+  const srt=rows.slice().sort((a,b)=>b.wOpen-a.wOpen),mw=Math.max(1,...rows.map(r=>r.wOpen)),mb=Math.max(1,...rows.map(r=>r.bear));
+  $('mfBarTitle').textContent=srt[0]&&srt[0].wOpen>0?`Where a factory pays most: ${srt[0].short.toLowerCase()} lead on weighted open margin`:'Where a factory pays most';
+  $('mfBars').innerHTML=`<span class="h h0">Pillar</span><span class="h">Ω/℧-weighted open margin a year</span><span class="h">Communal opportunity cost borne a year</span>`+
+    srt.map((r,i)=>`<b class="nm">${i+1}. ${esc(r.short)} <span class="small" style="font-weight:400">ISIC ${esc(r.codes.join(', '))}</span></b><div class="cell" title="Open margin ${esc(money(r.open))}, weight ${r.w.toFixed(3)}"><i style="width:calc((100% - 92px) * ${(r.wOpen/mw).toFixed(3)});background:var(--blue)"></i><span>${esc(money(r.wOpen))}</span></div><div class="cell"><i style="width:calc((100% - 92px) * ${(r.bear/mb).toFixed(3)});background:var(--red)"></i><span style="color:var(--red)">${esc(money(r.bear))}</span></div>`).join('');
+  const nv=rows.slice().sort((a,b)=>b.npv-a.npv),bi=rows.filter(r=>isFinite(r.irr)).sort((a,b)=>b.irr-a.irr)[0];
+  $('mfNpvTitle').textContent=nv[0]?`Plant entry: ${nv[0].short.toLowerCase()} give the highest NPV per plant${bi===nv[0]?' and the highest IRR':bi?`, ${bi.short.toLowerCase()} the highest IRR`:''}`:'Plant entry: NPV and IRR for each pillar';
+  $('mfNpv').innerHTML=`<thead><tr><th>Pillar</th><th>Entry vehicle</th><th class="n">Plants</th><th class="n">Capital each</th><th class="n">Sales each, year 1</th><th class="n">Margin each, year 1</th><th class="n">PMT of capital</th><th class="n">NPV at ${E.biz.rate}%</th><th class="n">IRR</th><th class="n">Payback</th><th class="n">Break-even plants</th></tr></thead><tbody>`+
+    nv.map(r=>`<tr><td>${r.i+1}. ${esc(r.short)}</td><td class="small">${esc(r.veh)}</td><td class="n">${nf.format(r.pl)}</td><td class="n">${esc(money(r.cap))}</td><td class="n">${esc(money(r.s1))}</td><td class="n">${esc(money(r.y1))}</td><td class="n">${esc(money(r.pmt))}</td><td class="n" style="color:${r.npv>=0?'var(--blue)':'var(--red)'};font-weight:700">${esc(money(r.npv))}</td><td class="n" style="font-weight:700">${r.irr===Infinity?'over 1000%':isFinite(r.irr)?pct(r.irr):'none'}</td><td class="n">${isFinite(r.pb)?r.pb.toFixed(1)+' yrs':'beyond life'}</td><td class="n">${isFinite(r.be)?r.be.toFixed(1):'n/a'}</td></tr>`).join('')+'</tbody>';
+  const tb=rows.filter(r=>isFinite(r.th)).sort((a,b)=>a.th-b.th);
+  $('mfTriTitle').textContent=tb[0]?`Economic triad: ${tb[0].short.toLowerCase()} are the most balanced pillar, θ = ${tb[0].th.toFixed(2)}°`:'Economic triad of each pillar';
+  $('mfTri').innerHTML=`<thead><tr><th>Pillar</th><th class="n">x plants</th><th class="n">y workers and suppliers</th><th class="n">z community ripple</th><th class="n">θ</th><th class="n">Tilt h</th><th class="n">ψ</th><th class="n">Margin now</th><th class="n">Balance margin</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.i+1}. ${esc(r.short)}</td>${td(r.x,r.x<0?'color:var(--red)':'')}${td(r.y)}${td(r.z)}<td class="n" style="font-weight:700">${isFinite(r.th)?r.th.toFixed(2)+'°':'n/a'}</td><td class="n">${isFinite(r.h)?r.h.toFixed(3):'n/a'}</td><td class="n">${isFinite(r.psi)?r.psi.toFixed(2)+'°':'n/a'}</td><td class="n">${pct(r.m)}</td><td class="n">${pct(r.mb)}</td></tr>`).join('')+'</tbody>';
+  $('mfIsic').innerHTML=`<thead><tr><th>Pillar</th><th>ISIC Rev.4 codes (set P<sub>i</sub>)</th><th class="n">|P<sub>i</sub>|</th><th>Main HS chapters of the goods (approximate)</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${r.i+1}. ${esc(r.short)}</td><td class="small">${r.codes.map(c=>`<b>${esc(c)}</b> ${esc(ISIC[c]||'?')}`).join('; ')}</td><td class="n">${r.codes.length}</td><td class="small">${esc(r.hs)}</td></tr>`).join('')+'</tbody>';
+  $('mfSetTitle').textContent=P.ok?'Classification check: the five pillars partition ISIC Rev.4 Section C':'Classification check: the pillars do not yet partition ISIC Section C';
+  const nm=i=>`P${i+1}`;
+  $('mfSet').innerHTML=[
+    `Universe U = the leaves of ISIC Rev.4 Section C (Manufacturing): divisions 10–33, with division 20 split into its 8 classes and division 29 into its 3 classes, |U| = ${P.U.size}.`,
+    `Union: P1 ∪ P2 ∪ P3 ∪ P4 ∪ P5 ${P.missing.length||P.extra.length?'≠':'='} U${P.missing.length?`; missing ${P.missing.join(', ')}`:''}${P.extra.length?`; outside U ${P.extra.join(', ')}`:''}.`,
+    `Pairwise disjoint: ${P.over.length?P.over.map(([i,j,x])=>`${nm(i)} ∩ ${nm(j)} = {${x.join(', ')}}`).join('; '):'P<sub>i</sub> ∩ P<sub>j</sub> = ∅ for all 10 pairs i < j'}.`,
+    `Counting check: Σ|P<sub>i</sub>| = ${P.S.map(s=>s.size).join(' + ')} = ${P.sum} ${P.sum===P.U.size?'=':'≠'} |U| = ${P.U.size}.`,
+    `<b>${P.ok?'Partition holds':'Not a partition'}</b>: every manufacturing activity belongs to exactly one pillar, so pillar totals add up without double counting. Contract and private-label manufacturing is classified in the class of the product made (ISIC Rev.4 rule for outsourcing), so pillar 5 holds the assembly classes; private labelling of other goods is a mode of entry within pillars 1–4.`,
+    `Demand check: households ${money(sm('Dh'))} + enterprises ${money(sm('De'))} = ${money(sm('D'))}; imports leaving ${money(sm('leak'))} + local now ${money(rows.reduce((s,r)=>s+r.D*r.now,0))} = ${money(sm('leak')+rows.reduce((s,r)=>s+r.D*r.now,0))}.`].map(v=>`<li>${v}</li>`).join('');
+  const hp=rows.slice().sort((a,b)=>b.bear-a.bear)[0];
+  $('mfNote').textContent=`The served market spends ${money(sm('D'))} a year on manufactured goods, of which ${money(sm('leak'))} is imported. Raising local production to target replaces ${money(sm('sub'))} of imports, keeps ${money(rows.reduce((s,r)=>s+r.sub*r.va,0))} of value added and recovers ${money(sm('gain'))} of local income a year at the ${k.toFixed(2)}× multiplier, with ${nf.format(sm('jobs'))} jobs in the entering plants. ${hp?hp.short:''} cost the community most while they stay imported, at ${hp?money(hp.bear):''} a year.`;
+  $('mfTitle').textContent=nv[0]?`Manufacturing pillars: ${money(sm('sub'))} of imports a year could be made locally; ${nv[0].short.toLowerCase()} pay a plant most`:'Manufacturing pillars';
+}
 let lastBiz=null;
 function bizPanel(k){lastK=k;const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.goalT;
   const rows=BIZ.map(([name,need,short],i)=>{const q=E.bizInst[i],F=q.share/100*rev,J=F*n,now=Math.min(1,Math.max(0,q.now/100)),tg=Math.min(1,Math.max(now,q.tgt/100)),L=J*(tg-now);
@@ -1182,7 +1282,7 @@ function bizPanel(k){lastK=k;const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.re
   $('b2bNpvTitle').textContent=npv[0]?`B2B entry: ${npv[0].short.toLowerCase()} give the highest NPV per entrant${bestI===npv[0]?' and the highest IRR':bestI?`, ${bestI.short.toLowerCase()} the highest IRR`:''}`:'B2B entry: NPV and IRR for each business market';
   $('b2bNpv').innerHTML=`<thead><tr><th>B2B market</th><th class="n">Entrants</th><th class="n">Capital each</th><th class="n">Margin each, year 1</th><th class="n">PMT of capital</th><th class="n">NPV at ${b.rate}%</th><th class="n">IRR</th><th class="n">Payback</th><th class="n">Break-even entrants</th></tr></thead><tbody>`+
     npv.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${nf.format(x.ne)}</td><td class="n">${esc(money(x.cap))}</td><td class="n">${esc(money(x.y1))}</td><td class="n">${esc(money(x.pmt))}</td><td class="n" style="color:${x.npv>=0?'var(--blue)':'var(--red)'};font-weight:700">${esc(money(x.npv))}</td><td class="n" style="font-weight:700">${x.irr===Infinity?'over 1000%':isFinite(x.irr)?pct(x.irr):'none'}</td><td class="n">${isFinite(x.pb)?x.pb.toFixed(1)+' yrs':'beyond horizon'}</td><td class="n">${isFinite(x.be)?x.be.toFixed(1):'n/a'}</td></tr>`).join('')+'</tbody>';
-  poisPanel(rows,gg,rr,hz,n);if(typeof offPanel==='function')try{offPanel()}catch(e){}
+  mfPanel(k);poisPanel(rows,gg,rr,hz,n);if(typeof offPanel==='function')try{offPanel()}catch(e){}
   drawBiz()}
 
 /* ---------- C(n,k), k! and the Poisson limit ---------- */
@@ -1387,10 +1487,15 @@ const OFF=[
  ['Business establishments, Kampala',156225,'n','2019/20','UBOS COBE 2019/20 (22.8% of the total)',UCOBE,'Check'],
  ['Kampala establishments with turnover above UGX 10M',77.1,'%','2019/20','UBOS COBE 2019/20, reported by SoftPower News','https://softpower.ug/ugandas-business-count-surges-nearly-50-in-ten-years-ubos-finds/','Context'],
  ['Corporate income tax rate',30,'%','2026/27','URA; Income Tax Act','https://ura.go.ug/en/general-faqs/','Used: corporate tax'],
- ['Presumptive tax turnover threshold',150000000,'u','2026/27','Income Tax Act, PwC Uganda tax data card 2026/27','https://www.pwc.com/ug/en/assets/pdf/tax-datacard-2026-2027.pdf','Check']];
+ ['Presumptive tax turnover threshold',150000000,'u','2026/27','Income Tax Act, PwC Uganda tax data card 2026/27','https://www.pwc.com/ug/en/assets/pdf/tax-datacard-2026-2027.pdf','Check'],
+ ['Manufacturing value added, % of GDP',14.47,'%','2025','World Bank WDI NV.IND.MANF.ZS (national accounts, UBOS)','https://data.worldbank.org/indicator/NV.IND.MANF.ZS?locations=UG','Context: manufacturing pillars'],
+ ['Merchandise imports, calendar year',13830000000,'usd','2024','UN Comtrade, via Trading Economics (includes $3.27B precious stones and metals)','https://tradingeconomics.com/uganda/imports-by-category','Context: manufacturing pillars'],
+ ['Imports of machinery (HS 84)',1130000000,'usd','2024','UN Comtrade, via Trading Economics','https://tradingeconomics.com/uganda/imports-by-category','Context: pillars 1 and 5'],
+ ['Imports of vehicles and parts (HS 87)',858020000,'usd','2024','UN Comtrade, via Trading Economics','https://tradingeconomics.com/uganda/imports-by-category','Context: pillars 1 and 5'],
+ ['Merchandise imports, one month',1458500000,'usd','Sep 2025','MoFPED Performance of the Economy, Sep 2025 (+43.6% a year; machinery, vehicles, base metals lead)','https://mepd.finance.go.ug/documents/POE/2025/POE-2025-09-SEP.html','Context: manufacturing pillars']];
 const offV=i=>OFF[i][1];
 function offPanel(){
-  const fv=(v,u)=>u==='%'?v.toFixed(1)+'%':u==='u'?'UGX '+nf.format(v):u==='x'?v.toFixed(2):nf.format(v);
+  const fv=(v,u)=>u==='usd'?'USD '+nf.format(v):u==='%'?(Number.isInteger(v*10)?v.toFixed(1):v.toFixed(2))+'%':u==='u'?'UGX '+nf.format(v):u==='x'?v.toFixed(2):nf.format(v);
   $('offTab').innerHTML=`<thead><tr><th>Figure</th><th class="n">Value</th><th>Period</th><th>Source</th><th>Role in the model</th></tr></thead><tbody>`+
     OFF.map(([l,v,u,y,s,url,r])=>`<tr><td>${esc(l)}</td><td class="n" style="font-weight:700">${esc(fv(v,u))}</td><td>${esc(y)}</td><td><a href="${esc(url)}" target="_blank" rel="noopener">${esc(s)}</a></td><td>${esc(r)}</td></tr>`).join('')+'</tbody>';
   const m=E.macro,b=E.biz,pph=offV(2)/offV(3),sr=m.spend/offV(5),food=E.cats[0]?E.cats[0].share:0,dens=offV(13)/offV(3)*1e4,real=m.rate-m.inf;
