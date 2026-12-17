@@ -1,0 +1,4 @@
+indicator,wb_country,ref_area,measure,tolerance_pct
+NV.IND.MANF.ZS,UGA,UG,manufacturing_va_gdp_share,0.5
+FP.CPI.TOTL.ZG,UGA,UG,inflation_headline,0
+SP.POP.GROW,UGA,UG,population_growth_rate,5

@@ -1,0 +1,3 @@
+id,level,parent,title,standard
+UG,country,,Uganda,ISO 3166-1
+UG-102,district,UG,Kampala,ISO 3166-2

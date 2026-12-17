@@ -21,6 +21,15 @@ A single-page research and planning workbench for Rubik's cube algorithms.
 - **Notebook and planner** (self): private saved algorithms with notes, and a Question → Experiment → Verified → Shared board.
 - **Community**: a shared library of published algorithms (needs the claude.ai artifact runtime; falls back to browser storage elsewhere).
 
-Open `index.html` in a browser. No build step.
+Open `index.html` in a browser; it works without a server.
+
+## Data backend
+
+The economics figures and assumptions live in `data/` as a Frictionless Data Package. Its code lists are standard: UN ISIC Rev.4, UN COICOP 2018, ISO 3166, ISO 4217, UCUM and ISO 8601. `backend/tl.py` (Python standard library only) works on it:
+- **Validate**: types, keys, hierarchies, set algebra (the manufacturing pillars must partition ISIC Section C) and the alignment of units, periods, official figures and derived inputs.
+- **Build**: JSON-stat 2.0 tensors, plus the data embedded in `index.html`.
+- **Release**: appends releases to a hash chain that continues the C(n,k)·k! ledger.
+
+GitHub Actions runs the validator, the tests and an up-to-date check on every push. See `data/README.md`.
 
 Model: each sticker is a 3D position plus outward normal; a move rotates one layer 90° about its axis, which yields a permutation of 54 indices. Mirror moves are derived geometrically by reflecting every sticker through the left–right plane.
