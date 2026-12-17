@@ -30,7 +30,8 @@ class Sandbox(unittest.TestCase):
 
     def edit(self, rel, fn):
         p = self.path(rel)
-        rows = list(csv.reader(open(p, encoding="utf-8")))
+        with open(p, encoding="utf-8") as fh:
+            rows = list(csv.reader(fh))
         rows = fn(rows)
         with open(p, "w", newline="", encoding="utf-8") as fh:
             csv.writer(fh, lineterminator="\n").writerows(rows)
@@ -136,7 +137,7 @@ class Releases(Sandbox):
         self.assertEqual(self.errors(), [])
         b = chain[0]
         b["note"] = "edited"
-        open(tl.RELEASES, "w").write(tl.canon(b) + "\n")
+        tl.write_text(tl.RELEASES, tl.canon(b) + "\n")
         self.assertFails("hash does not match")
 
 

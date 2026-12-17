@@ -24,6 +24,21 @@ canon = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_as
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
+def read_bytes(path):
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def read_text(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
 class Report:
     """Collects check results: errors fail the run, warnings and facts are reported."""
 
@@ -411,7 +426,7 @@ def check_worldbank(tables, rep):
 # ---------------------------------------------------------------- package
 def load(rep=None):
     rep = rep or Report()
-    pkg = json.load(open(os.path.join(DATA, "datapackage.json"), encoding="utf-8"))
+    pkg = json.loads(read_text(os.path.join(DATA, "datapackage.json")))
     tables = {res["name"]: load_table(res, rep) for res in pkg["resources"]}
     if not rep.ok:
         return pkg, tables, {}, rep, []
@@ -430,7 +445,7 @@ def source_files(pkg):
 
 
 def manifest(pkg):
-    files = {f: sha(open(os.path.join(ROOT, f), "rb").read()) for f in source_files(pkg)}
+    files = {f: sha(read_bytes(os.path.join(ROOT, f))) for f in source_files(pkg)}
     return {"files": files, "sha256": sha(canon(files).encode())}
 
 
@@ -550,7 +565,7 @@ def build(check=False):
                       "facts": rep.facts, "warnings": rep.warnings}}
     full = dict(out, tensors=tensors(pkg, tables, codelists, groupings), manifest=man)
     targets = {os.path.join(BUILD, "tensorlab-data.json"): json.dumps(full, ensure_ascii=False, indent=1) + "\n"}
-    page = open(PAGE, encoding="utf-8").read()
+    page = read_text(PAGE)
     m = re.search(r'(<script type="application/json" id="tlData">)(.*?)(</script>)', page, re.S)
     if not m:
         print("index.html has no <script type=\"application/json\" id=\"tlData\"> element")
@@ -559,12 +574,12 @@ def build(check=False):
     targets[PAGE] = page[:m.start(2)] + embedded + page[m.end(2):]
     stale = []
     for path, text in targets.items():
-        old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
+        old = read_text(path) if os.path.exists(path) else None
         if old != text:
             stale.append(os.path.relpath(path, ROOT))
             if not check:
                 os.makedirs(os.path.dirname(path), exist_ok=True)
-                open(path, "w", encoding="utf-8").write(text)
+                write_text(path, text)
     if check and stale:
         print("Out of date, run python3 backend/tl.py build:", ", ".join(stale))
         return 1
@@ -574,7 +589,7 @@ def build(check=False):
 
 # ---------------------------------------------------------------- release ledger
 def read_chain(path):
-    return [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()] if os.path.exists(path) else []
+    return [json.loads(l) for l in read_text(path).splitlines() if l.strip()] if os.path.exists(path) else []
 
 
 def block_hash(b):
@@ -625,7 +640,7 @@ def release(as_of, note):
 
 # ---------------------------------------------------------------- World Bank fetcher
 def fetch_worldbank():
-    pkg = json.load(open(os.path.join(DATA, "datapackage.json"), encoding="utf-8"))
+    pkg = json.loads(read_text(os.path.join(DATA, "datapackage.json")))
     res = {r["name"]: r for r in pkg["resources"]}
     rep = Report()
     mp = load_table(res["worldbank_map"], rep)

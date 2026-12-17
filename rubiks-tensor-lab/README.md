@@ -32,4 +32,15 @@ The economics figures and assumptions live in `data/` as a Frictionless Data Pac
 
 GitHub Actions runs the validator, the tests and an up-to-date check on every push. See `data/README.md`.
 
+## Data API
+
+`api/` is a read-only FastAPI service over the same package. It offers:
+- table queries with filters, sorting and paging;
+- figures by measure, area (`within` an ISO 3166 area) and overlapping ISO 8601 periods;
+- set-membership queries over ISIC and COICOP (`/v1/classify?code=29`);
+- JSON-stat tensor slicing;
+- the manufacturing model run on the server with your own inputs, matching the page's results to 1e-12.
+
+Run it with `uvicorn api.app:app` or the `Dockerfile`. Interactive docs are at `/docs`. See `api/README.md`.
+
 Model: each sticker is a 3D position plus outward normal; a move rotates one layer 90° about its axis, which yields a permutation of 54 indices. Mirror moves are derived geometrically by reflecting every sticker through the left–right plane.
