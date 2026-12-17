@@ -1,5 +1,5 @@
 """Verify the C(n,k)·k! ledger: recompute every hash and every exact fact.
-Run: python3 ledger/verify.py [path to ckk-ledger.jsonl]   Exit code 0 means every check passed."""
+Run: python3 ledger/verify.py [path to ckk-ledger.jsonl or ckk-ledger.json]   Exit code 0 means every check passed."""
 import hashlib, json, math, sys
 from decimal import Decimal, getcontext
 from fractions import Fraction
@@ -7,7 +7,11 @@ from fractions import Fraction
 getcontext().prec = 80
 canon = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 path = sys.argv[1] if len(sys.argv) > 1 else __file__.rsplit("/", 1)[0] + "/ckk-ledger.jsonl"
-blocks = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
+raw = open(path, encoding="utf-8").read()
+try:
+    blocks = json.loads(raw)["blocks"]  # ckk-ledger.json
+except ValueError:
+    blocks = [json.loads(l) for l in raw.splitlines() if l.strip()]  # ckk-ledger.jsonl
 bad, prev = 0, "0" * 64
 def check(ok, msg):
     global bad

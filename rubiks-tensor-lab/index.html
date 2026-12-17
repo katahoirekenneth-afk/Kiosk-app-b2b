@@ -506,7 +506,7 @@ footer{background:var(--deep);color:#dbe5ff}
       <div class="row">
         <button class="p" id="lgVerify">Verify the chain again</button>
         <button id="lgAdd">Append blocks from the current inputs</button>
-        <button id="lgDown">Download the chain (JSON Lines)</button>
+        <button id="lgDown">Download the chain (JSON)</button>
         <button id="lgClear">Remove my appended blocks</button>
       </div>
       <p class="small" id="lgStatus" style="margin-top:10px"></p>
@@ -1625,7 +1625,7 @@ async function lgRender(){const {out,bad,head}=await lgVerify();const cur=lastPo
 $('lgVerify').onclick=lgRender;
 $('lgAdd').onclick=async()=>{const nb=await lgBlocksFromInputs();lgLocal=lgLocal.concat(nb);try{localStorage.setItem('ckkLedgerLocal',JSON.stringify(lgLocal))}catch(e){}lgRender()};
 $('lgClear').onclick=()=>{lgLocal=[];try{localStorage.removeItem('ckkLedgerLocal')}catch(e){}lgRender()};
-$('lgDown').onclick=()=>{const blob=new Blob([lgChain().map(canonJ).join('\n')+'\n'],{type:'application/x-ndjson'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ckk-ledger.jsonl';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('lgDown').onclick=async()=>{const ch=lgChain(),txt=JSON.stringify({name:'C(n,k)·k! ledger',head:ch[ch.length-1].hash,length:ch.length,blocks:ch},null,1)+'\n',st=$('lgStatus');let dl=null;try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:'ckk-ledger.json',data:txt});st.textContent='Saved ckk-ledger.json ('+ch.length+' blocks). Check it with: python3 ledger/verify.py ckk-ledger.json'}catch(e){st.textContent='Download not saved ('+(e&&e.code||'unavailable')+').'}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='ckk-ledger.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 thPanel();
 buildCats();fillFields();renderScens();update();
 }
