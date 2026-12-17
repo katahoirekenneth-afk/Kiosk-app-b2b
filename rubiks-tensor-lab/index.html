@@ -137,6 +137,7 @@ footer{background:var(--deep);color:#dbe5ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kpis b{color:#8fb0ff}}
 .kpis span{font-size:13px;color:var(--soft)}
 .chart{width:100%;display:block}
+#ledger p,#ledger li{overflow-wrap:anywhere}
 .calc{margin:10px 0 0;padding-left:22px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .calc li{margin:3px 0}.calc code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:rgba(127,127,127,.12);padding:1px 4px;border-radius:4px}
 .off{display:block;max-width:100%;margin-top:12px}.off .scroll{overflow-x:auto}
@@ -161,7 +162,7 @@ footer{background:var(--deep);color:#dbe5ff}
 <nav aria-label="Sections">
   <b><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1" fill="#fff"/><rect x="8" y="1" width="6" height="6" rx="1" fill="#ffd500"/><rect x="15" y="1" width="6" height="6" rx="1" fill="#c41e3a"/><rect x="1" y="8" width="6" height="6" rx="1" fill="#009b48"/><rect x="8" y="8" width="6" height="6" rx="1" fill="#fff"/><rect x="15" y="8" width="6" height="6" rx="1" fill="#ff5800"/><rect x="1" y="15" width="6" height="6" rx="1" fill="#ffd500"/><rect x="8" y="15" width="6" height="6" rx="1" fill="#ff5800"/><rect x="15" y="15" width="6" height="6" rx="1" fill="#fff"/></svg>Tensor Lab</b>
   <div class="scroll">
-    <a href="#lab">Lab</a><a href="#sequence">Sequencer</a><a href="#tensor-view">Tensor</a><a href="#builder">Builder</a><a href="#economics">Economics</a><a href="#notebook">Notebook</a><a href="#planner">Planner</a><a href="#community">Community</a><a href="#method">Method</a>
+    <a href="#lab">Lab</a><a href="#sequence">Sequencer</a><a href="#tensor-view">Tensor</a><a href="#builder">Builder</a><a href="#economics">Economics</a><a href="#theory">Theory</a><a href="#ledger">Ledger</a><a href="#notebook">Notebook</a><a href="#planner">Planner</a><a href="#community">Community</a><a href="#method">Method</a>
   </div>
 </nav>
 
@@ -419,6 +420,103 @@ footer{background:var(--deep);color:#dbe5ff}
     </div>
   </div>
 </section>
+
+<section class="band" id="theory">
+  <div class="wrap">
+    <h2>Inner-centre harmonic orthocentre theory</h2>
+    <p>The core O of the cube projects onto the orthocentre H<sub>F</sub> of every face of the upright pyramid P↑ and the inverse pyramid P↓ built on the six centre caps, at every height h = tan ψ. The three direction-cosine angles α, β, γ of the line O → H<sub>F</sub> become equal only at ψ = 45°, the isometric pyramid. Here the theory is put to work four ways: as a calculator, as a corner solver, as an economic triad for each B2B market, and as a six-node institution network.</p>
+
+    <div class="panel">
+      <h3 id="thTitle">1. The pyramid family</h3>
+      <div class="grid2">
+        <div>
+          <label for="thPsi">Tilt ψ: <b id="thPsiV">45.0°</b></label>
+          <input type="range" id="thPsi" min="30" max="60" step="0.1" value="45">
+          <div class="row" style="margin-top:0;gap:12px;align-items:end">
+            <div><label for="thEps">Nebula width ε (degrees of spread)</label><input id="thEps" type="number" min="0.1" max="30" step="0.001" value="1.439" style="width:120px"></div>
+            <button id="thIso">Go to the isometric pyramid</button>
+          </div>
+          <svg id="thSvg" class="chart" style="aspect-ratio:1.1;margin-top:8px" role="img" aria-label="Upright and inverse pyramids on the cube's centre caps, with the face orthocentres and the line from the core"></svg>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Upright P↑</span><span><i style="background:var(--red)"></i>Inverse P↓</span><span><i style="background:var(--acc)"></i>Face orthocentres H<sub>F</sub></span><span><i style="background:var(--ink)"></i>Core O and the line O → H<sub>F</sub></span></div>
+        </div>
+        <div>
+          <div class="scroll"><table class="etab" id="thNow"></table></div>
+          <svg id="thNeb" class="chart" style="margin-top:14px" role="img" aria-label="Spread alpha minus gamma and the nebula weight against the tilt psi"></svg>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Nebula weight N<sub>ε</sub>(ψ)</span><span><i style="background:#ff5800"></i>Spread α − γ (right axis)</span></div>
+        </div>
+      </div>
+      <h4 style="margin:16px 0 4px">Band values, recomputed from Theorems 1, 2 and 4</h4>
+      <div class="scroll"><table class="etab" id="thBand"></table></div>
+      <ol class="calc" id="thCheck"></ol>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <h3 id="cxTitle">2. Scramble to solution: the eight orthocentres are the eight corners</h3>
+      <p class="small" style="max-width:84ch">At h = 1 the face orthocentres (±1, ±1, ±1)/3 point at the eight corner cubies. A quarter turn flips one coordinate sign of an orthocentre and a half turn flips two, so the signs that differ from home give a lower bound on moves. The solver searches only face turns, checks the cube's invariants first, and returns the fewest moves (half-turn metric) that bring all eight corners home with their twists undone. Edges are left where they are.</p>
+      <label for="cxScr">Scramble (any lab notation)</label>
+      <input id="cxScr" value="R U2 F' L D' B2 R' F U' L2">
+      <div class="row">
+        <button id="cxRand">Random scramble</button>
+        <button id="cxFromLab">Use the lab's sequence</button>
+        <button class="p" id="cxGo">Solve the corners</button>
+        <button id="cxLoad" disabled>Play scramble + solution in the lab</button>
+      </div>
+      <p class="err" id="cxErr" style="color:var(--red)"></p>
+      <div class="grid2">
+        <div><div class="scroll"><table class="etab" id="cxTab"></table></div></div>
+        <div><svg id="cxSvg" class="chart" style="aspect-ratio:1.1" role="img" aria-label="The eight harmonic orthocentres on the core cubie, each joined to the corner it holds"></svg>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Home, twist 0</span><span><i style="background:var(--acc)"></i>Home, twisted</span><span><i style="background:var(--red)"></i>Away from home</span></div></div>
+      </div>
+      <ol class="calc" id="cxCheck"></ol>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <h3 id="trTitle">3. Economic triad of each B2B market</h3>
+      <p class="small" style="max-width:86ch">The local income an entrant creates in year 1 with its expected λ clients is split three ways. <b>Entrant</b> x = λ × margin per client − PMT of capital. <b>Local suppliers and workers</b> y = λ × spend per client × (1 − margin), the part of the client's payment that pays local inputs. <b>Community ripple</b> z = λ × spend per client × (k − 1), the further rounds of spending from the local multiplier k. So x + y + z = λ × spend × k − PMT. The direction (x, y, z) from the core has angles α, β, γ: pons asinorum α = β asks whether the entrant earns as much as it pays locally, and the tilt h = ((x + y) ÷ 2) ÷ z is the pyramid height. θ is the angle to the body diagonal (1, 1, 1), the equalization gap of Theorem 5: 0° only when all three share equally. This mapping is a modelling choice, not part of the proof.</p>
+      <div class="row" style="margin:6px 0 10px;align-items:end;gap:12px">
+        <div><label for="trEps">Tolerance ε for the triad (degrees)</label><input id="trEps" type="number" min="1" max="60" step="0.5" value="10" style="width:110px"></div>
+      </div>
+      <div class="scroll"><table class="etab" id="trTab"></table></div>
+      <h4 style="margin:16px 0 4px">Monte Carlo: how the triad moves with the clients won</h4>
+      <div class="scroll"><table class="etab" id="trMc"></table></div>
+      <ol class="calc" id="trCheck"></ol>
+      <h4 id="imTitle" style="margin:20px 0 4px">Impact analysis: move a policy lever and watch the orthocentre</h4>
+      <div class="row" style="margin:6px 0 10px;align-items:end;gap:14px">
+        <div><label for="imRate">Lending rate change: <b id="imRateV">0.0 pp</b></label><input type="range" id="imRate" min="-10" max="10" step="0.5" value="0" style="width:200px"></div>
+        <div><label for="imK">Local multiplier change: <b id="imKV">+0.00</b></label><input type="range" id="imK" min="-0.5" max="0.5" step="0.05" value="0" style="width:200px"></div>
+        <div><label for="imM">Provider margin change: <b id="imMV">0.0 pp</b></label><input type="range" id="imM" min="-10" max="10" step="0.5" value="0" style="width:200px"></div>
+      </div>
+      <div class="scroll"><table class="etab" id="imTab"></table></div>
+      <p class="small" id="imNote" style="margin-top:10px"></p>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <h3 id="nwTitle">4. Network economics: the octahedron of the entrant and the five pillars</h3>
+      <p class="small" style="max-width:86ch">Six nodes sit on the six centre caps: the entrant at the top cap, the five pillar institutions on the others. Each node carries its Ω-weighted open margin a year (the entrant carries the average of the five, since it can enter any market). The pillar with the least open margin takes the bottom cap, opposite the entrant, so that link runs through other institutions; the other four sit on the equator with the largest opposite the smallest. Every node then links to four others along the 12 edges, and the 8 faces are the 8 three-party triads, scored by the same equalization gap θ.</p>
+      <div class="grid2">
+        <div><svg id="nwSvg" class="chart" style="aspect-ratio:1.1" role="img" aria-label="Octahedron network of the entrant and five pillar institutions, with each triad face shaded by its balance"></svg>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Balanced triad (N near 1)</span><span><i style="background:var(--red)"></i>Unbalanced triad</span><span><i style="background:var(--soft)"></i>Indirect link through the core</span></div></div>
+        <div><div class="scroll"><table class="etab" id="nwTab"></table></div><ol class="calc" id="nwCheck"></ol></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px" id="ledger">
+      <h3 id="lgTitle">5. C(n,k)·k! ledger: a hash-chained record anyone can verify</h3>
+      <p class="small" style="max-width:86ch">Every block records one exact fact of the client model: C(n,k*), k*!, their product and n!/(n−k*)!, which must be equal, with the binomial and Poisson probabilities. A block's hash is the SHA-256 of its canonical JSON (keys sorted, no spaces, UTF-8) without the hash field, and each block stores the hash of the one before it. Change a single digit anywhere and that block's hash, and the link to every later block, no longer match. The page checks the published chain below in your browser: it recomputes every hash and every exact integer with BigInt. The same chain is kept as <code>ledger/ckk-ledger.jsonl</code> in the site's repository, where <code>python3 ledger/verify.py</code> checks it again, and as machine-readable JSON inside this page.</p>
+      <div class="row">
+        <button class="p" id="lgVerify">Verify the chain again</button>
+        <button id="lgAdd">Append blocks from the current inputs</button>
+        <button id="lgDown">Download the chain (JSON Lines)</button>
+        <button id="lgClear">Remove my appended blocks</button>
+      </div>
+      <p class="small" id="lgStatus" style="margin-top:10px"></p>
+      <div class="scroll"><table class="etab" id="lgTab"></table></div>
+      <ol class="calc" id="lgCheck"></ol>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="ckkLedger">{"name":"C(n,k)·k! ledger","head":"4140cdf2e84942d544af7b1b41b19b36c0481a1373d7116aad4f4630b8d4580f","length":6,"blocks":[{"index":0,"type":"genesis","as_of":"2026-12-17","statement":"Append-only ledger of exact C(n,k)·k! = n!/(n−k)! facts behind the Rubik's Tensor Lab B2B entry model. hash = SHA-256 of the block's canonical JSON (keys sorted, separators ',' and ':', UTF-8) without the hash field; prev = hash of the previous block. Integers are exact decimal strings; probabilities are exact values rounded to 12 significant digits.","verify":"python3 ledger/verify.py","prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"9f33ca4a3f8570c8b151bf3ff72a635ebde2d5b5d7883e6101bc8c7921f144d6"},{"index":1,"type":"ckk","as_of":"2026-12-17","market":"Banks and credit unions","source":{"sheet":"Poisson!A10:N10","website":"#poisTab"},"inputs":{"n":200,"entrants":1,"local_share_now_pct":30,"target_share_pct":60,"p":"3/10","lambda":"60","k":52},"facts":{"C(n,k)":"3824937687249075967140767372842158159023631245400","k!":"80658175170943878571660636856403766975289505440883277824000000000000","C(n,k)*k!":"308512493996080921499208776361503288371582877225571231489671867217884066559022585153263513947015322009600000000000000","n!/(n-k)!":"308512493996080921499208776361503288371582877225571231489671867217884066559022585153263513947015322009600000000000000","C(n,k)*k! == n!/(n-k)!":true,"binomial P(X=k)":"2.93386098548e-2","poisson P(X=k)":"3.15898608981e-2","nPk/n^k":"6.85035348438e-4"},"prev":"9f33ca4a3f8570c8b151bf3ff72a635ebde2d5b5d7883e6101bc8c7921f144d6","hash":"ded0f42fc88bef29a28f6164708cc5d2c305d608af3832abe857573fb936ee10"},{"index":2,"type":"ckk","as_of":"2026-12-17","market":"Logistics and communication firms","source":{"sheet":"Poisson!A11:N11","website":"#poisTab"},"inputs":{"n":200,"entrants":2,"local_share_now_pct":35,"target_share_pct":65,"p":"3/20","lambda":"30","k":13},"facts":{"C(n,k)":"88326646952501966400","k!":"6227020800","C(n,k)*k!":"550011867767486356813701120000","n!/(n-k)!":"550011867767486356813701120000","C(n,k)*k! == n!/(n-k)!":true,"binomial P(X=k)":"1.08797075214e-4","poisson P(X=k)":"2.39586055736e-4","nPk/n^k":"6.71401205771e-1"},"prev":"ded0f42fc88bef29a28f6164708cc5d2c305d608af3832abe857573fb936ee10","hash":"7b9fea27167580bbef36fa9e6e39eeec047e535c4a67c5ee8f671da6a3412aad"},{"index":3,"type":"ckk","as_of":"2026-12-17","market":"Insurance companies","source":{"sheet":"Poisson!A12:N12","website":"#poisTab"},"inputs":{"n":200,"entrants":1,"local_share_now_pct":25,"target_share_pct":60,"p":"7/20","lambda":"70","k":57},"facts":{"C(n,k)":"504883947815408528184209725336336275180917596881600","k!":"40526919504877216755680601905432322134980384796226602145184481280000000000000","C(n,k)*k!":"20461391112419690731294429807558088186903524605847641840359688748998819269434062550961779589231023780879241576448000000000000000","n!/(n-k)!":"20461391112419690731294429807558088186903524605847641840359688748998819269434062550961779589231023780879241576448000000000000000","C(n,k)*k! == n!/(n-k)!":true,"binomial P(X=k)":"9.15545834267e-3","poisson P(X=k)":"1.45288404246e-2","nPk/n^k":"1.41979422055e-4"},"prev":"7b9fea27167580bbef36fa9e6e39eeec047e535c4a67c5ee8f671da6a3412aad","hash":"96b3a4931d26ba9b547de80b288e98cfb484c921b19d81504af4e506f6dc78f0"},{"index":4,"type":"ckk","as_of":"2026-12-17","market":"Media outlets","source":{"sheet":"Poisson!A13:N13","website":"#poisTab"},"inputs":{"n":200,"entrants":2,"local_share_now_pct":40,"target_share_pct":70,"p":"3/20","lambda":"30","k":16},"facts":{"C(n,k)":"169152626591028520278300","k!":"20922789888000","C(n,k)*k!":"3539144865167411435598418185830400000","n!/(n-k)!":"3539144865167411435598418185830400000","C(n,k)*k! == n!/(n-k)!":true,"binomial P(X=k)":"1.14504148681e-3","poisson P(X=k)":"1.92524509073e-3","nPk/n^k":"5.40030649592e-1"},"prev":"96b3a4931d26ba9b547de80b288e98cfb484c921b19d81504af4e506f6dc78f0","hash":"98bd94f3365994cca3561ac22a41a18d61c4100f73435d3357dc87b43673fcbd"},{"index":5,"type":"ckk","as_of":"2026-12-17","market":"Lawyers and legal firms","source":{"sheet":"Poisson!A14:N14","website":"#poisTab"},"inputs":{"n":200,"entrants":2,"local_share_now_pct":30,"target_share_pct":60,"p":"3/20","lambda":"30","k":16},"facts":{"C(n,k)":"169152626591028520278300","k!":"20922789888000","C(n,k)*k!":"3539144865167411435598418185830400000","n!/(n-k)!":"3539144865167411435598418185830400000","C(n,k)*k! == n!/(n-k)!":true,"binomial P(X=k)":"1.14504148681e-3","poisson P(X=k)":"1.92524509073e-3","nPk/n^k":"5.40030649592e-1"},"prev":"98bd94f3365994cca3561ac22a41a18d61c4100f73435d3357dc87b43673fcbd","hash":"4140cdf2e84942d544af7b1b41b19b36c0481a1373d7116aad4f4630b8d4580f"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "C(n,k)·k! ledger of the Rubik's Tensor Lab B2B entry model", "description": "Append-only SHA-256 hash chain of exact facts: C(n,k*), k*!, their product and n!/(n−k*)!, with binomial and Poisson probabilities, for five B2B markets.", "dateModified": "2026-12-17", "isAccessibleForFree": true, "identifier": "4140cdf2e84942d544af7b1b41b19b36c0481a1373d7116aad4f4630b8d4580f", "distribution": [{"@type": "DataDownload", "encodingFormat": "application/x-ndjson", "contentUrl": "ledger/ckk-ledger.jsonl"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "ledger/ckk-ledger.json"}]}</script>
 
 <section class="band" id="notebook">
   <div class="wrap">
@@ -742,6 +840,107 @@ async function unshare(k){const list=(mine?.algos||[]).filter(x=>x.key!==k);try{
     items=next;render()},()=>{});
 })();
 
+/* ---------- orthocentre corner model and solver ---------- */
+const CSL=[];/* 8 corner slots: y up is the theory's polar axis; H1..H4 in P↑ (y=+1), H5..H8 = σ(H1..H4) in P↓ */
+for(const [sy] of [[1],[-1]])for(const [sx,sz] of [[1,1],[-1,1],[-1,-1],[1,-1]])CSL.push([sx,sy,sz]);
+const cslKey=p=>p.join();
+const CLIST=CSL.map(p=>{const st=CUB.get(cslKey(p));const ud=st.find(i=>ST[i].n[1]!==0),o=st.filter(i=>i!==ud);
+  const det=(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+  return det(ST[ud].n,ST[o[0]].n,ST[o[1]].n)>0?[ud,o[0],o[1]]:[ud,o[1],o[0]]});
+const STSLOT=new Map();CLIST.forEach((l,s)=>l.forEach((i,j)=>STSLOT.set(i,[s,j])));
+const CNAME=CSL.map(p=>cubName(cslKey(p)));
+/* corner state of a 54-sticker tensor: P[slot] = home slot of the cubie there, O[slot] = its twist */
+function cornerState(t){const P=new Array(8),O=new Array(8);
+  for(let a=0;a<8;a++){const [b,j]=STSLOT.get(t[CLIST[a][0]]);P[b]=a;O[b]=j}return {P,O}}
+/* face quarter turns as slot maps M and twist increments D */
+const CMV=[];for(const f of FACES){const t=PERM[f][1],M=[],D=[];
+  for(let s=0;s<8;s++){const [b,j]=STSLOT.get(t[CLIST[s][0]]);M[s]=b;D[s]=j;
+    for(let q=1;q<3;q++){const [b2,j2]=STSLOT.get(t[CLIST[s][q]]);if(b2!==b||j2!==(j+q)%3)throw new Error('corner model')}}
+  CMV.push({f,M,D})}
+/* 18 moves: face × {1,2,3} quarter turns */
+const CM18=[];CMV.forEach((m,fi)=>{let M=[0,1,2,3,4,5,6,7],D=[0,0,0,0,0,0,0,0];
+  for(let k=1;k<4;k++){const M2=M.map(s=>m.M[s]),D2=M.map((s,i)=>(D[i]+m.D[s])%3);M=M2;D=D2;CM18.push({fi,k,M:Int8Array.from(M),D:Int8Array.from(D)})}});
+const OPP=[3,4,5,0,1,2];/* U-D, R-L, F-B in FACES order URFDLB */
+function applyC(P,O,mv){const P2=new Array(8),O2=new Array(8);for(let s=0;s<8;s++){P2[mv.M[s]]=P[s];O2[mv.M[s]]=(O[s]+mv.D[s])%3}return [P2,O2]}
+/* pattern databases: permutation (8!), orientation (3^7), and position+twist of cubies 0-3 and of 4-7 (8·7·6·5·3^4 each) */
+const FACT=[1,1,2,6,24,120,720,5040,40320];
+const permIdx=P=>{let r=0;for(let i=0;i<8;i++){let c=0;for(let j=i+1;j<8;j++)if(P[j]<P[i])c++;r+=c*FACT[7-i]}return r};
+const oriIdx=O=>{let r=0;for(let i=0;i<7;i++)r=r*3+O[i];return r};
+const halfIdx=(P,O,base)=>{const pos=[0,0,0,0],ori=[0,0,0,0];for(let s=0;s<8;s++){const c=P[s]-base;if(c>=0&&c<4){pos[c]=s;ori[c]=O[s]}}
+  let r=0;const used=[];for(let c=0;c<4;c++){let v=pos[c];for(const u of used)if(u<pos[c])v--;used.push(pos[c]);r=r*(8-c)+v}
+  return r*81+((ori[0]*3+ori[1])*3+ori[2])*3+ori[3]};
+let PDB=null;
+function buildPDB(){if(PDB)return PDB;const t0=performance.now();
+  const bfs=(n,idx,start)=>{const d=new Int8Array(n).fill(-1);let fr=[start];d[idx(start[0],start[1])]=0;let dep=0;
+    while(fr.length){const nx=[];dep++;for(const [P,O] of fr)for(const mv of CM18){const [P2,O2]=applyC(P,O,mv),i=idx(P2,O2);if(d[i]<0){d[i]=dep;nx.push([P2,O2])}}fr=nx}return d};
+  const S=[[0,1,2,3,4,5,6,7],[0,0,0,0,0,0,0,0]];
+  /* reduced BFS: only the tracked part of the state matters, so dedupe on the index */
+  PDB={perm:bfs(40320,(P)=>permIdx(P),S),ori:bfs(2187,(P,O)=>oriIdx(O),S),
+    h0:bfs(1680*81,(P,O)=>halfIdx(P,O,0),S),h1:bfs(1680*81,(P,O)=>halfIdx(P,O,4),S),ms:performance.now()-t0};
+  return PDB}
+const hC=(P,O)=>{const d=PDB;return Math.max(d.perm[permIdx(P)],d.ori[oriIdx(O)],d.h0[halfIdx(P,O,0)],d.h1[halfIdx(P,O,4)])};
+/* the theory's bound: a quarter turn flips one sign of an orthocentre, a half turn two; each turn moves four corners */
+function signBound(P){let s=0;const per=[];for(let b=0;b<8;b++){const a=P[b],f=CSL[a].reduce((n,v,i)=>n+(v!==CSL[b][i]?1:0),0),m=f===0?0:f<3?1:2;per.push(f);s+=m}return {per,sum:s,lb:Math.ceil(s/4)}}
+function solveCorners(P0,O0,maxD=14){buildPDB();let nodes=0;const path=[];
+  const dfs=(P,O,g,bound,last)=>{const h=hC(P,O);if(g+h>bound)return g+h;if(h===0)return -1;let min=Infinity;
+    for(let mi=0;mi<18;mi++){const mv=CM18[mi];if(last>=0&&(mv.fi===last||(OPP[mv.fi]===last&&mv.fi<last)))continue;
+      nodes++;const [P2,O2]=applyC(P,O,mv);path.push(mi);const r=dfs(P2,O2,g+1,bound,mv.fi);if(r<0)return -1;path.pop();if(r<min)min=r}return min};
+  let bound=hC(P0,O0);const t0=performance.now();
+  while(bound<=maxD){const r=dfs(P0,O0,0,bound,-1);if(r<0)return {moves:path.map(i=>mv(FACES[CM18[i].fi],CM18[i].k)),nodes,ms:performance.now()-t0};bound=r}
+  return null}
+/* edge slots, flips and parities, for the solvability check of the whole cube */
+const ESL=[...CUB.keys()].filter(k=>k.split(',').filter(v=>v!=='0').length===2);
+const ELIST=ESL.map(k=>{const st=CUB.get(k);const r=st.find(i=>ST[i].n[1]!==0)??st.find(i=>ST[i].n[2]!==0);return [r,st.find(i=>i!==r)]});
+const ESLOT=new Map();ELIST.forEach((l,s)=>l.forEach((i,j)=>ESLOT.set(i,[s,j])));
+const parity=P=>{let n=0;const seen=new Array(P.length).fill(false);for(let i=0;i<P.length;i++){if(seen[i])continue;let j=i,len=0;while(!seen[j]){seen[j]=true;j=P[j];len++}n+=len-1}return n%2};
+function cubeInvariants(t){const c=cornerState(t),EP=new Array(12),EO=new Array(12);
+  for(let a=0;a<12;a++){const [b,j]=ESLOT.get(t[ELIST[a][0]]);EP[b]=a;EO[b]=j}
+  const centres=[...CUB.keys()].filter(k=>k.split(',').filter(v=>v!=='0').length===1).every(k=>{const i=CUB.get(k)[0];return t[i]===i});
+  return {c,EP,EO,twist:c.O.reduce((a,b)=>a+b,0)%3,flip:EO.reduce((a,b)=>a+b,0)%2,cpar:parity(c.P),epar:parity(EP),centres}}
+/* ---------- corner solver UI ---------- */
+const prj3=(p,W,S,a=0.62,e=0.42)=>{const x1=p[0]*Math.cos(a)+p[2]*Math.sin(a),z1=-p[0]*Math.sin(a)+p[2]*Math.cos(a);return [W/2+x1*S,W*0.52-(p[1]*Math.cos(e)-z1*Math.sin(e))*S,z1]};
+let cxLast=null,cxPrev=null;
+function cxDraw(){const svg=$('cxSvg'),W=svg.clientWidth||460,Hh=W/1.1,S=W*0.33;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const st=cxLast?cxLast.c:cxPrev||{P:[0,1,2,3,4,5,6,7],O:[0,0,0,0,0,0,0,0]};let o='';
+  const cub=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(v=>v.map(c=>c/3));
+  for(const [a,b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){const p=prj3(cub[a],W,S),q=prj3(cub[b],W,S);o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--line)" stroke-width="1.5"/>`}
+  const eq=[[1,0,0],[0,0,1],[-1,0,0],[0,0,-1]].map(v=>prj3(v.map(c=>c*0.9),W,S));o+=`<polygon points="${eq.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="var(--soft)" stroke-dasharray="4 4"/>`;
+  const O=prj3([0,0,0],W,S);o+=`<circle cx="${O[0]}" cy="${O[1]}" r="4" fill="var(--ink)"/><text x="${O[0]+7}" y="${O[1]+4}" font-size="12" fill="var(--soft)">O</text>`;
+  const order=[...Array(8).keys()].sort((a,b)=>prj3(CSL[a],W,S)[2]-prj3(CSL[b],W,S)[2]);
+  for(const s of order){const h=CSL[s].map(c=>c/3),c=CSL[s].map(c=>c*2/3),p=prj3(h,W,S),q=prj3(c,W,S),home=st.P[s]===s,col=!home?'var(--red)':st.O[s]?'var(--acc)':'var(--blue)';
+    o+=`<line x1="${O[0]}" y1="${O[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-opacity=".35" stroke-width="1.5"/><circle cx="${q[0]}" cy="${q[1]}" r="${W<420?9:12}" fill="none" stroke="${col}" stroke-width="2"/>`+
+      `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${col}" stroke="var(--card)" stroke-width="1.5"/>`+
+      `<text x="${q[0]+(CSL[s][0]>0?14:-14)}" y="${q[1]+4}" text-anchor="${CSL[s][0]>0?'start':'end'}" font-size="${W<420?11:12.5}" font-weight="600" fill="var(--ink)">H${s+1} ${CNAME[st.P[s]]}${st.O[s]?' +'+st.O[s]:''}</text>`}
+  svg.innerHTML=o}
+function cxRandom(){const out=[];let last=-1,prev=-1;for(let i=0;i<20;i++){let f;do f=Math.floor(Math.random()*6);while(f===last||(f===OPP[last]&&f===prev));prev=last;last=f;out.push(mv(FACES[f],1+Math.floor(Math.random()*3)))}return show(out)}
+function cxSolve(){const err=$('cxErr');err.textContent='';let seq;try{seq=parse($('cxScr').value)}catch(e){err.textContent=e.message;return}
+  const t=tensor(seq),inv=cubeInvariants(t),c=inv.c;
+  if(!inv.centres){err.textContent='This sequence moves the centre caps (slice moves or rotations), so there is no fixed core frame. Use face turns only.';cxLast=null;cxDraw();return}
+  const sb=signBound(c.P);$('cxGo').disabled=true;err.textContent=PDB?'Searching…':'Building the move tables once (a few seconds)…';
+  setTimeout(()=>{const t0=performance.now();buildPDB();const sol=solveCorners(c.P,c.O);$('cxGo').disabled=false;err.textContent='';
+    if(!sol){err.textContent='No corner solution within 14 moves was found.';return}
+    const t2=tensor(seq.concat(sol.moves)),c2=cornerState(t2),ok=c2.P.every((v,i)=>v===i)&&c2.O.every(v=>v===0);
+    cxLast={seq,sol,c,inv,sb,ok,h0:hC(c.P,c.O)};cxRender()},20)}
+function cxRender(){const x=cxLast;if(!x){cxDraw();return}const {c,inv,sb,sol}=x;
+  const up=[0,1,2,3].filter(s=>c.P[s]>3).length,n=sol.moves.length;
+  $('cxTitle').textContent=n?`2. Scramble to solution: the corners come home in ${n} move${n===1?'':'s'}`:'2. Scramble to solution: the corners are already home';
+  $('cxTab').innerHTML=`<thead><tr><th>Orthocentre slot</th><th>Corner there</th><th class="n">Signs flipped</th><th class="n">Twist</th><th>Pyramid</th></tr></thead><tbody>`+
+    CSL.map((p,s)=>{const a=c.P[s],f=sb.per[s];return `<tr><td>H${s+1} (${p.map(v=>v>0?'+':'−').join('')})/3</td><td><b>${CNAME[a]}</b>${a===s?' (home)':` from H${a+1}`}</td><td class="n">${f}</td><td class="n">${c.O[s]}</td><td>${s<4?'P↑':'P↓'}${(s<4)!==(a<4)?' <span style="color:var(--red)">crossed</span>':''}</td></tr>`}).join('')+'</tbody>';
+  const L=[
+    `Invariants of the whole cube: corner twists add to ${c.O.reduce((a,b)=>a+b,0)} ≡ <code>${inv.twist}</code> (mod 3), edge flips add to ≡ <code>${inv.flip}</code> (mod 2), corner permutation parity <code>${inv.cpar}</code> = edge parity <code>${inv.epar}</code>. ${inv.twist===0&&inv.flip===0&&inv.cpar===inv.epar?'All three hold, so the state is solvable.':'One fails, so this state cannot be reached by turns.'}`,
+    `Orthocentre bound: signs differing from home ${sb.per.join(' + ')}; a corner needing 1 or 2 flips is one turn away and one needing 3 (its antipode) is two, total ${sb.sum}. Each turn moves four corners, so at least ⌈${sb.sum} ÷ 4⌉ = <code>${sb.lb}</code> moves.`,
+    `Exact bound from the move tables (largest of: permutation, twist, and the position and twist of each half of the corners) = <code>${x.h0}</code> moves.`,
+    `${up} of the four P↑ slots hold a P↓ corner. U and D turns never cross the equator, so only side turns can fix those.`,
+    `Fewest moves found by iterative deepening: <code>${show(sol.moves)||'none needed'}</code> (${n} moves, ${sol.nodes.toLocaleString('en-US')} positions tried, ${Math.round(sol.ms)} ms).`,
+    `Check: apply the scramble and then the solution to all 54 stickers. The 8 corners are ${x.ok?'<code>home with twist 0</code>':'<b>not</b> home'}.`];
+  $('cxCheck').innerHTML=L.map(t=>`<li>${t}</li>`).join('');$('cxLoad').disabled=false;cxDraw()}
+$('cxGo').onclick=cxSolve;$('cxRand').onclick=()=>{$('cxScr').value=cxRandom();cxSolve()};
+$('cxFromLab').onclick=()=>{$('cxScr').value=$('alg').value;cxSolve()};
+$('cxScr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cxSolve()}});
+$('cxLoad').onclick=()=>{if(!cxLast)return;setAlg(show(cxLast.seq)+'  '+show(cxLast.sol.moves),'Scramble + corner solution');document.getElementById('lab').scrollIntoView({behavior:'smooth'})};
+new ResizeObserver(()=>cxDraw()).observe($('cxSvg'));
+try{cxPrev=cornerState(tensor(parse($('cxScr').value)))}catch(e){}cxDraw();
+
 run();
 }
 </script>
@@ -944,7 +1143,7 @@ function instPanel(R){
   $('instKpis').innerHTML=k.map(([l,v])=>`<div><b style="font-size:clamp(18px,2vw,24px)">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   bizPanel(A.k)}
 let lastBiz=null;
-function bizPanel(k){const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.goalT;
+function bizPanel(k){lastK=k;const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.goalT;
   const rows=BIZ.map(([name,need,short],i)=>{const q=E.bizInst[i],F=q.share/100*rev,J=F*n,now=Math.min(1,Math.max(0,q.now/100)),tg=Math.min(1,Math.max(now,q.tgt/100)),L=J*(tg-now);
     const sqG=J*(1-now),open=sqG*q.margin/100;
     return {name,need,short,F,hhW:F*q.nec*OM,sqI:F*(1-now),J,sqG,L,plus:L*q.margin/100,opp:L*k,cap:now,cap2:tg,open,wOpen:open*OM,bear:sqG*k}});
@@ -1082,7 +1281,7 @@ function mcPanel(){if(!lastPois)return;const {P,n,gg,rr,hz}=lastPois;
   const c=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${v}</td>`;
   $('mcTab').innerHTML=`<thead><tr><th>B2B market</th><th class="n">Mean entrants</th><th class="n">Mean clients, simulated</th><th class="n">Exact</th><th class="n">P(X ≥ k*), simulated</th><th class="n">Exact</th><th class="n">z</th><th class="n">Entrants fixed</th><th class="n">Clients 5% · 50% · 95%</th><th class="n">Mean NPV, simulated</th><th class="n">Exact</th><th class="n">NPV 5% to 95%</th><th class="n">Lifetime break-even clients</th><th class="n">P(NPV < 0), simulated</th><th class="n">Exact</th></tr></thead><tbody>`+
     R.map(x=>`<tr><td>${esc(x.short)}</td>${c(x.mN.toFixed(3))}${c(x.mX.toFixed(3))}${c(x.exMean.toFixed(3))}${c(prb(x.simP),'font-weight:700')}${c(prb(x.exP))}${c(x.z.toFixed(2),Math.abs(x.z)>2?'color:var(--red);font-weight:700':'')}${c(prb(x.geB))}${c(`${+x.p5.toFixed(2)} · ${+x.p50.toFixed(2)} · ${+x.p95.toFixed(2)}`)}${c(esc(money(x.npvM)),`font-weight:700;color:${x.npvM>=0?'var(--blue)':'var(--red)'}`)}${c(esc(money(x.npvE)))}${c(`${esc(money(x.npv5))} to ${esc(money(x.npv95))}`)}${c(isFinite(x.kL)?x.kL:'n/a')}${c(prb(x.pNeg),`font-weight:700;color:${x.pNeg>0.05?'var(--red)':'inherit'}`)}${c(prb(x.exNeg))}</tr>`).join('')+'</tbody>';
-  traceMC();drawMC()}
+  traceMC();drawMC();thEcon()}
 function traceMC(){if(!lastMC)return;const {R,n,A,T,mode}=lastMC,x=R[mcSel];if(!x)return;const f=v=>nf.format(Math.round(v));
   $('mcTraceTitle').textContent=`First trials for ${x.name}, step by step`;
   $('mcTrace').innerHTML=`<thead><tr><th class="n">Trial t</th><th class="n">u₁ ${mode==='r2'?'= frac(0.5 + t/ρ)':''}</th><th class="n">u₂ ${mode==='r2'?'= frac(0.5 + t/ρ²)':''}</th><th class="n">Entrants N</th><th class="n">p = s ÷ N</th><th class="n">Clients X = BINOM.INV(n, p, u₂)</th><th class="n">Covers k* = ${x.ok?x.ks:'n/a'}?</th><th class="n">NPV = X × margin × A − capital</th></tr></thead><tbody>`+
@@ -1246,6 +1445,188 @@ Spend shares are percent of household consumption spending; map the bureau's cat
   }catch(e){st.textContent=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Web lookups are not allowed in this view.':'The lookup did not finish. Try again, or type the figures in.'}
   finally{btn.disabled=false}};
 
+/* ---------- inner-centre harmonic orthocentre theory ---------- */
+const DEG=180/Math.PI,RAD=Math.PI/180;
+function pyr(h){const n=Math.sqrt(2*h*h+1),a=Math.acos(h/n)*DEG,g=Math.acos(1/n)*DEG,b=Math.acos(Math.SQRT1_2/Math.sqrt(1+h*h))*DEG;
+  return {h,n,a,g,d:a-g,b,ap:180-2*b,oh:h/n,H:[h*h/(n*n),h*h/(n*n),h/(n*n)],area:n/2,vol:2*h/3,u:Math.asinh(h)}}
+const pyrPsi=psi=>pyr(Math.tan(psi*RAD));
+const neb=(d,e)=>Math.exp(-d*d/(2*e*e));
+const fx=(v,d=4)=>isFinite(v)?v.toFixed(d):'n/a';
+let lastK=1;
+/* triad angles of a direction (x, y, z) from the core */
+function triad(x,y,z){const r=Math.hypot(x,y,z);if(!(r>0))return null;const a=Math.acos(x/r)*DEG,b=Math.acos(y/r)*DEG,g=Math.acos(z/r)*DEG;
+  const th=Math.acos(Math.max(-1,Math.min(1,(x+y+z)/(Math.sqrt(3)*r))))*DEG,h=z>0?(x+y)/2/z:Infinity,psi=Math.atan(h)*DEG;
+  return {x,y,z,r,a,b,g,pons:a-b,th,h,psi,dpsi:isFinite(h)&&h>0?pyr(h).d:NaN}}
+function thPanel(){const psi=+$('thPsi').value,eps=Math.max(0.01,+$('thEps').value||1.439),p=pyrPsi(psi);
+  $('thPsiV').textContent=psi.toFixed(1)+'°';
+  const sh=Math.abs(p.d)<0.005?'isometric: α = β = γ':p.d>0?'flattened: γ < α, the normal leans to the polar axis':'stretched: γ > α';
+  $('thTitle').textContent=`1. The pyramid family at ψ = ${psi.toFixed(1)}°: ${sh}`;
+  const R=[['h = tan ψ',fx(p.h,5)],['α = β (pons asinorum)',fx(p.a)+'°'],['γ',fx(p.g)+'°'],['Spread Δ = α − γ',fx(p.d)+'°'],['Face base angles',fx(p.b)+'° and '+fx(p.b)+'°'],['Face apex angle',fx(p.ap)+'°'],
+    ['H_F = (h², h², h) ÷ (2h² + 1)',`(${p.H.map(v=>fx(v)).join(', ')})`],['|OH_F| = h ÷ √(2h² + 1)',fx(p.oh,5)],['u = arsinh h (u* = 0.88137)',fx(p.u,5)],['Face area ½√(2h² + 1) = ½√cosh 2u',fx(p.area,5)],['P↑ volume 2h ÷ 3',fx(p.vol,5)],
+    [`Nebula weight N_ε, ε = ${eps}°`,fx(neb(p.d,eps),3)]];
+  $('thNow').innerHTML='<tbody>'+R.map(([l,v])=>`<tr><td>${l}</td><td class="n" style="font-weight:700">${v}</td></tr>`).join('')+'</tbody>';
+  const band=[46,45.5,45,44.5,44,43.5,43];
+  $('thBand').innerHTML=`<thead><tr><th class="n">ψ</th><th class="n">h</th><th class="n">α = β</th><th class="n">γ</th><th class="n">Spread α − γ</th><th class="n">Base angle</th><th class="n">Apex angle</th><th class="n">|OH_F|</th><th class="n">Face area</th><th class="n">P↑ volume</th><th class="n">N_ε</th></tr></thead><tbody>`+
+    band.map(s=>{const q=pyrPsi(s);return `<tr${s===45?' style="font-weight:700"':''}><td class="n">${s.toFixed(1)}°</td><td class="n">${fx(q.h,5)}</td><td class="n">${fx(q.a)}</td><td class="n">${fx(q.g)}</td><td class="n">${fx(q.d)}</td><td class="n">${fx(q.b)}</td><td class="n">${fx(q.ap)}</td><td class="n">${fx(q.oh,5)}</td><td class="n">${fx(q.area,5)}</td><td class="n">${fx(q.vol,5)}</td><td class="n">${fx(neb(q.d,eps),3)}</td></tr>`}).join('')+'</tbody>';
+  const e=1e-6,sl=(pyrPsi(45+e).d-pyrPsi(45-e).d)/(2*e),uS=Math.log(1+Math.SQRT2),slu=(pyr(Math.sinh(uS+e)).d-pyr(Math.sinh(uS-e)).d)/(2*e)*RAD;
+  const L=[`Theorem 2 check: the foot of the perpendicular from O to the plane x + y + z/h = 1 is (${p.H.map(v=>fx(v,5)).join(', ')}); its altitude test (H − C)·(B − A) = ${fx((p.H[0]-0)*(-1)+(p.H[1]-0)*1+(p.H[2]-p.h)*0,6)} and (H − A)·(C − B) = ${fx((p.H[0]-1)*0+(p.H[1])*(-1)+(p.H[2])*p.h,6)}, both 0, so it is the orthocentre.`,
+    `Slope of the spread at the centre, numerically: dΔ/dψ = <code>${fx(sl,5)}</code> (theory −√2 = −1.41421); in the hyperbolic coordinate dΔ/du = <code>${fx(slu,5)}</code> (theory −1).`,
+    `Angle sum check for P↑: apex 4(180° − 2b) = ${fx(4*(180-2*p.b),3)}°, base corners 4(90° + 2b) = ${fx(4*(90+2*p.b),3)}°, total <code>${fx(4*(180-2*p.b)+4*(90+2*p.b),3)}°</code> (always 1,080°).`,
+    `Dirac selector weight: δ(Δ(ψ)) = δ(ψ − π/4) ÷ √2, so ∫ f(ψ) δ(Δ) dψ samples f only at the isometric pyramid, with weight 0.70711.`];
+  $('thCheck').innerHTML=L.map(t=>`<li>${t}</li>`).join('');
+  thDraw(p);thNebDraw(psi,eps)}
+const prjT=(p,cx,cy,S,a=0.62,e=0.38)=>{const x1=p[0]*Math.cos(a)-p[1]*Math.sin(a),y1=p[0]*Math.sin(a)+p[1]*Math.cos(a);return [cx+x1*S,cy-(p[2]*Math.cos(e)-y1*Math.sin(e))*S,y1]};
+function thDraw(p){const svg=$('thSvg'),W=svg.clientWidth||460,Hh=W/1.1,h=p.h,S=W*0.27/Math.max(1,h*0.85);svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const P=v=>prjT(v,W/2,Hh/2,S);let o='';
+  const cube=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  for(const [a,b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){const u=P(cube[a]),v=P(cube[b]);o+=`<line x1="${u[0]}" y1="${u[1]}" x2="${v[0]}" y2="${v[1]}" stroke="var(--line)"/>`}
+  const Q=[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]],U=[0,0,h],D=[0,0,-h];
+  const faces=[];for(const [ap,col,up] of [[U,'var(--blue)',1],[D,'var(--red)',-1]])for(let i=0;i<4;i++){const A=Q[i],B=Q[(i+1)%4],s=[Math.sign(A[0]+B[0]),Math.sign(A[1]+B[1])];
+    const Hf=[s[0]*p.H[0],s[1]*p.H[1],up*p.H[2]],cz=(P(A)[2]+P(B)[2]+P(ap)[2])/3;faces.push({pts:[A,B,ap],col,Hf,cz,ref:up===1&&i===0})}
+  faces.sort((a,b)=>a.cz-b.cz);
+  for(const f of faces){o+=`<polygon points="${f.pts.map(v=>P(v)).map(q=>q[0]+','+q[1]).join(' ')}" fill="${f.col}" fill-opacity="${f.cz>0?0.10:0.18}" stroke="${f.col}" stroke-width="1.6" stroke-linejoin="round"/>`}
+  const O=P([0,0,0]);
+  for(const f of faces){const q=P(f.Hf);o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${f.ref?6:4.5}" fill="var(--acc)" stroke="#111" stroke-width="1"/>`;
+    if(f.ref){o+=`<line x1="${O[0]}" y1="${O[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-width="2"/><text x="${q[0]+8}" y="${q[1]-6}" font-size="13" font-weight="600" fill="var(--ink)">H_F</text>`}}
+  o+=`<circle cx="${O[0]}" cy="${O[1]}" r="4" fill="var(--ink)"/><text x="${O[0]-8}" y="${O[1]+16}" font-size="12" fill="var(--soft)" text-anchor="end">O</text>`;
+  const u=P(U),d=P(D);o+=`<text x="${u[0]+8}" y="${u[1]}" font-size="12.5" font-weight="600" fill="var(--blue)">U (0, 0, ${h.toFixed(3)})</text><text x="${d[0]+8}" y="${d[1]+12}" font-size="12.5" font-weight="600" fill="var(--red)">D (0, 0, −${h.toFixed(3)})</text>`;
+  svg.innerHTML=o}
+function thNebDraw(psi,eps){const svg=$('thNeb'),W=svg.clientWidth||460,nar=W<440,Hh=Math.max(200,Math.min(280,W*0.5));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
+  const L=nar?34:44,Rm=nar?38:48,T=12,B=30,lo=Math.min(40,psi-1),hi=Math.max(50,psi+1),X=s=>L+(s-lo)/(hi-lo)*(W-L-Rm);
+  const dmax=Math.max(Math.abs(pyrPsi(lo).d),Math.abs(pyrPsi(hi).d)),Y=v=>T+(1-v)*(Hh-T-B),Yd=v=>T+(1-(v/dmax+1)/2)*(Hh-T-B);
+  let o=`<line x1="${L}" y1="${Hh-B}" x2="${W-Rm}" y2="${Hh-B}" stroke="var(--line)"/><line x1="${L}" y1="${Yd(0)}" x2="${W-Rm}" y2="${Yd(0)}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+  for(let s=Math.ceil(lo);s<=hi;s+=(nar?2:1))o+=`<text x="${X(s)}" y="${Hh-B+16}" font-size="11" text-anchor="middle" fill="var(--soft)">${s}°</text>`;
+  for(const v of [0,0.5,1])o+=`<text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--soft)">${v}</text>`;
+  for(const v of [-1,1])o+=`<text x="${W-Rm+6}" y="${Yd(v*dmax)+4}" font-size="11" fill="#ff5800">${(v*dmax).toFixed(1)}°</text>`;
+  let a='',b='';for(let i=0;i<=200;i++){const s=lo+(hi-lo)*i/200,q=pyrPsi(s);a+=(i?'L':'M')+X(s).toFixed(1)+','+Y(neb(q.d,eps)).toFixed(1);b+=(i?'L':'M')+X(s).toFixed(1)+','+Yd(q.d).toFixed(1)}
+  o+=`<path d="${b}" fill="none" stroke="#ff5800" stroke-width="2"/><path d="${a}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  const q=pyrPsi(psi);o+=`<line x1="${X(psi)}" y1="${T}" x2="${X(psi)}" y2="${Hh-B}" stroke="var(--ink)" stroke-dasharray="2 3"/><circle cx="${X(psi)}" cy="${Y(neb(q.d,eps))}" r="5" fill="var(--blue)"/><circle cx="${X(psi)}" cy="${Yd(q.d)}" r="4" fill="#ff5800"/>`;
+  svg.innerHTML=o}
+$('thPsi').addEventListener('input',thPanel);$('thEps').addEventListener('input',thPanel);$('thIso').onclick=()=>{$('thPsi').value=45;thPanel()};
+
+/* ---------- economic triad, Monte Carlo of the triad, impact ---------- */
+let lastTri=null;
+function triMarket(x,k,rr,dm=0){const m=Math.max(0,Math.min(1,x.margin/100+dm)),s1=x.F*(1+lastPois.gg),R=x.lam*s1,pmt=PMT(rr,lastPois.hz,Math.max(0,x.cap??E.bizInst[x.i??0].cap));
+  return {m,s1,R,pmt,t:triad(R*m-pmt,R*(1-m),R*(k-1))}}
+function annuity(rr){let A=0;for(let t=1;t<=lastPois.hz;t++)A+=(1+lastPois.gg)**(t-1)/(1+rr)**t;return A}
+function thEcon(){if(!lastPois||!lastMC)return;const eps=Math.max(0.1,+$('trEps').value||10),k=lastK,rr=lastPois.rr,A=annuity(rr);
+  const T=lastPois.P.map((x,i)=>{const cap=Math.max(0,E.bizInst[i].cap),q=triMarket({...x,cap},k,rr),t=q.t;
+    const mb=q.R>0?(1+q.pmt/q.R)/2:NaN,npv=q.R*q.m*A-cap,npvB=q.R*mb*A-cap;
+    const mc=lastMC.R[i],X=mc.X,th=new Float64Array(X.length);let neg=0,inn=0,sN=0;
+    for(let j=0;j<X.length;j++){const Rj=X[j]*q.s1,tj=triad(Rj*q.m-q.pmt,Rj*(1-q.m),Rj*(k-1));th[j]=tj?tj.th:90;if(Rj*q.m-q.pmt<0)neg++;if(th[j]<eps)inn++;sN+=neb(th[j],eps)}
+    const n=th.length,mu=th.reduce((a,b)=>a+b,0)/n;let m2=0,m3=0,m4=0;for(const v of th){const d=v-mu;m2+=d*d;m3+=d*d*d;m4+=d*d*d*d}m2/=n;m3/=n;m4/=n;
+    const srt=Array.from(th).sort((a,b)=>a-b);
+    return {...x,cap,...q,mb,npv,npvB,mu,sd:Math.sqrt(m2),sk:m2>0?m3/m2**1.5:0,ku:m2>0?m4/m2**2:0,p5:pctInc(srt,.05),p95:pctInc(srt,.95),pNeg:neg/n,pIn:inn/n,mN:sN/n,T:n}});
+  lastTri={T,k,eps,A,rr};
+  const best=T.filter(x=>x.t).sort((a,b)=>a.t.th-b.t.th)[0];
+  $('trTitle').textContent=best?`3. Economic triad: ${best.short.toLowerCase()} come closest to an equal three-way split, θ = ${best.t.th.toFixed(1)}°`:'3. Economic triad of each B2B market';
+  const c=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${v}</td>`;
+  $('trTab').innerHTML=`<thead><tr><th>B2B market</th><th class="n">Entrant x</th><th class="n">Suppliers and workers y</th><th class="n">Community ripple z</th><th class="n">x + y + z</th><th class="n">α</th><th class="n">β</th><th class="n">γ</th><th class="n">Pons gap α − β</th><th class="n">Tilt h</th><th class="n">ψ</th><th class="n">Spread Δ(ψ)</th><th class="n">Equalization gap θ</th><th class="n">N_ε(θ)</th><th class="n">Pons-balance margin</th><th class="n">NPV now</th><th class="n">NPV at that margin</th></tr></thead><tbody>`+
+    T.map(x=>{const t=x.t;if(!t)return `<tr><td>${esc(x.short)}</td><td class="n" colspan="16">no clients expected</td></tr>`;
+      return `<tr><td>${esc(x.short)}</td>${c(esc(money(t.x)),`color:${t.x>=0?'var(--blue)':'var(--red)'}`)}${c(esc(money(t.y)))}${c(esc(money(t.z)))}${c(esc(money(t.x+t.y+t.z)))}${c(fx(t.a,2)+'°')}${c(fx(t.b,2)+'°')}${c(fx(t.g,2)+'°')}${c(fx(t.pons,2)+'°','font-weight:700')}${c(fx(t.h,3))}${c(fx(t.psi,2)+'°')}${c(fx(t.dpsi,2)+'°')}${c(fx(t.th,2)+'°','font-weight:700')}${c(fx(neb(t.th,eps),3))}${c(pct(x.mb))}${c(esc(money(x.npv)))}${c(esc(money(x.npvB)),'color:var(--blue)')}</tr>`}).join('')+'</tbody>';
+  $('trMc').innerHTML=`<thead><tr><th>B2B market</th><th class="n">Trials</th><th class="n">Mean θ</th><th class="n">θ 5% to 95%</th><th class="n">P(entrant x < 0)</th><th class="n">P(θ < ε)</th><th class="n">Mean N_ε</th><th class="n">Skewness of θ</th><th class="n">Kurtosis of θ</th></tr></thead><tbody>`+
+    T.map(x=>`<tr><td>${esc(x.short)}</td>${c(nf.format(x.T))}${c(fx(x.mu,2)+'°','font-weight:700')}${c(`${fx(x.p5,2)}° to ${fx(x.p95,2)}°`)}${c(prb(x.pNeg),x.pNeg>0.05?'color:var(--red);font-weight:700':'')}${c(prb(x.pIn))}${c(fx(x.mN,3))}${c(fx(x.sk,2))}${c(fx(x.ku,2))}</tr>`).join('')+'</tbody>';
+  const s=T[mcSel]||T[0],t=s.t,f=v=>nf.format(Math.round(v));
+  if(t)$('trCheck').innerHTML=[
+    `${esc(s.name)}: spend per client in year 1 = ${f(s.F)} × (1 + ${fx(lastPois.gg,4)}) = ${f(s.s1)}; expected clients λ = ${fx(s.lam,3)}, so revenue = ${f(s.R)}.`,
+    `x = ${f(s.R)} × ${pct(s.m)} − PMT ${f(s.pmt)} = <code>${f(t.x)}</code>; y = ${f(s.R)} × (1 − ${pct(s.m)}) = <code>${f(t.y)}</code>; z = ${f(s.R)} × (${k.toFixed(4)} − 1) = <code>${f(t.z)}</code>. Sum ${f(t.x+t.y+t.z)} = revenue × k − PMT = ${f(s.R*k-s.pmt)}.`,
+    `|v| = √(x² + y² + z²) = ${f(t.r)}; cos α = x/|v| = ${fx(t.x/t.r,5)}, cos β = ${fx(t.y/t.r,5)}, cos γ = ${fx(t.z/t.r,5)}; squares add to ${fx((t.x*t.x+t.y*t.y+t.z*t.z)/(t.r*t.r),6)}.`,
+    `θ = arccos((x + y + z) ÷ (√3 |v|)) = <code>${fx(t.th,3)}°</code>; tilt h = ((x + y) ÷ 2) ÷ z = ${fx(t.h,4)}, ψ = arctan h = ${fx(t.psi,3)}°: ${t.psi<45?'below 45°, a flattened pyramid, so the community ripple outweighs the market side':'above 45°, a stretched pyramid, so the market side outweighs the community ripple'}.`,
+    `Pons-balance margin, where x = y: m_b = (1 + PMT ÷ revenue) ÷ 2 = (1 + ${fx(s.pmt/s.R,4)}) ÷ 2 = <code>${pct(s.mb,2)}</code>. NPV at λ clients = revenue × m × A − capital, with A = ${fx(A,5)}: ${f(s.npv)} now, ${f(s.npvB)} at m_b.`,
+    `A Gaussian nebula has skewness 0 and kurtosis 3; ${esc(s.short.toLowerCase())}' simulated θ has ${fx(s.sk,2)} and ${fx(s.ku,2)}${Math.abs(s.sk)>0.5?', so the imbalance is skewed: risk sits on one side':''}.`].map(v=>`<li>${v}</li>`).join('');
+  imPanel();thNet();lgRender()}
+function imPanel(){if(!lastTri)return;const dr=+$('imRate').value/100,dk=+$('imK').value,dm=+$('imM').value/100,{T,k,rr}=lastTri,r1=Math.max(0,rr+dr),A0=annuity(rr),A1=annuity(r1);
+  $('imRateV').textContent=(dr>=0?'+':'')+(dr*100).toFixed(1)+' pp';$('imKV').textContent=(dk>=0?'+':'')+dk.toFixed(2);$('imMV').textContent=(dm>=0?'+':'')+(dm*100).toFixed(1)+' pp';
+  const Hp=h=>{const n=2*h*h+1;return [h*h/n,h*h/n,h/n]};
+  const I=T.map(x=>{const a=x.t,q=triMarket(x,k+dk,r1,dm),b=q.t;if(!a||!b)return null;
+    const loc=isFinite(a.h)&&isFinite(b.h)?Math.hypot(...Hp(a.h).map((v,i)=>v-Hp(b.h)[i])):NaN;
+    return {x,a,b,loc,npv0:x.R*x.m*A0-x.cap,npv1:q.R*q.m*A1-x.cap}}).filter(Boolean);
+  const c=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${v}</td>`,ar=(u,v,d=2,s='°')=>`${fx(u,d)}${s} → <b>${fx(v,d)}${s}</b>`;
+  $('imTab').innerHTML=`<thead><tr><th>B2B market</th><th class="n">ψ</th><th class="n">Equalization gap θ</th><th class="n">Pons gap α − β</th><th class="n">Orthocentre moves</th><th class="n">N_ε(θ)</th><th class="n">NPV per entrant</th></tr></thead><tbody>`+
+    I.map(r=>`<tr><td>${esc(r.x.short)}</td>${c(ar(r.a.psi,r.b.psi))}${c(ar(r.a.th,r.b.th),`color:${r.b.th<r.a.th-1e-9?'var(--blue)':r.b.th>r.a.th+1e-9?'var(--red)':'inherit'}`)}${c(ar(r.a.pons,r.b.pons))}${c(fx(r.loc,5))}${c(ar(neb(r.a.th,lastTri.eps),neb(r.b.th,lastTri.eps),3,''))}${c(`${esc(money(r.npv0))} → <b>${esc(money(r.npv1))}</b>`)}</tr>`).join('')+'</tbody>';
+  const moved=I.filter(r=>Math.abs(r.b.th-r.a.th)>1e-9);
+  $('imTitle').textContent=!moved.length?'Impact analysis: move a policy lever and watch the orthocentre':`Impact analysis: ${moved.filter(r=>r.b.th<r.a.th).length} of ${I.length} markets move toward balance`;
+  $('imNote').textContent=`The orthocentre of each market's pyramid sits at H_F = (h², h², h) ÷ (2h² + 1) on the unit insphere scale; "orthocentre moves" is how far it travels when the lever changes h. A lower lending rate cuts PMT, which raises the entrant's share x; a higher multiplier raises the community ripple z; a higher margin moves value from local suppliers to the entrant. Near the isometric point a 1° change in ψ changes the spread by about √2 = 1.414°.`}
+['imRate','imK','imM'].forEach(id=>$(id).addEventListener('input',imPanel));$('trEps').addEventListener('input',thEcon);
+
+/* ---------- octahedron network of the entrant and the five pillars ---------- */
+function thNet(){if(!lastBiz||!lastTri)return;const rows=lastBiz.sch,eps=lastTri.eps,w=rows.map(r=>Math.max(0,r.wOpen)),wE=w.reduce((a,b)=>a+b,0)/w.length;
+  const idx=[0,1,2,3,4].sort((a,b)=>w[b]-w[a]),low=idx[4],eq=[idx[0],idx[1],idx[3],idx[2]];
+  const N=[{n:'Entrant',w:wE,p:[0,0,1]},{n:rows[low].short,w:w[low],p:[0,0,-1]},...eq.map((j,i)=>({n:rows[j].short,w:w[j],p:[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]][i]}))];
+  const F=[];for(const [pole,lab] of [[0,0],[1,4]])for(let i=0;i<4;i++){const a=2+i,b=2+(i+1)%4,t=triad(N[pole].w,N[a].w,N[b].w);F.push({id:`H${lab+i+1}`,v:[pole,a,b],t,pons:t?Math.abs(Math.atan2(N[a].w,1)-Math.atan2(N[b].w,1)):0})}
+  const sc=F.map(f=>f.t?f.t.th:90),best=F.slice().sort((a,b)=>a.t.th-b.t.th)[0],worst=F.slice().sort((a,b)=>b.t.th-a.t.th)[0];
+  $('nwTitle').textContent=`4. Network economics: the ${N[best.v[1]].n.toLowerCase()}, ${N[best.v[2]].n.toLowerCase()} and ${best.v[0]?N[1].n.toLowerCase():'entrant'} triad is the most balanced`;
+  $('nwTab').innerHTML=`<thead><tr><th>Face</th><th>Triad</th><th class="n">θ</th><th class="n">N_ε(θ)</th></tr></thead><tbody>`+
+    F.map(f=>`<tr><td>${f.id} ${f.v[0]?'P↓':'P↑'}</td><td>${f.v.map(j=>esc(N[j].n)).join(' · ')}</td><td class="n" style="font-weight:700">${fx(f.t.th,2)}°</td><td class="n">${fx(neb(f.t.th,eps),3)}</td></tr>`).join('')+'</tbody>';
+  const eqT=triad(1,1,1).th,mean=sc.reduce((a,b)=>a+b,0)/8;
+  $('nwCheck').innerHTML=[
+    `Node weights a year: ${N.map(x=>`${esc(x.n)} ${esc(money(x.w))}`).join('; ')}.`,
+    `Opposite pairs, linked only through the core: entrant ↔ ${esc(N[1].n.toLowerCase())}, ${esc(N[2].n.toLowerCase())} ↔ ${esc(N[4].n.toLowerCase())}, ${esc(N[3].n.toLowerCase())} ↔ ${esc(N[5].n.toLowerCase())}. Every other pair shares one of the 12 edges.`,
+    `Fairness check: with all six weights equal, every face has θ = ${fx(eqT,6)}° (the regular octahedron), and all 48 symmetries of the cube leave that unchanged. With the real weights θ runs from ${fx(best.t.th,2)}° to ${fx(worst.t.th,2)}° (mean ${fx(mean,2)}°): that spread is the bias the location's markets carry.`,
+    `Euler check: 6 nodes − 12 edges + 8 triads = ${6-12+8}.`].map(v=>`<li>${v}</li>`).join('');
+  nwDraw(N,F,eps)}
+function nwDraw(N,F,eps){if(!N)return;const svg=$('nwSvg'),W=svg.clientWidth||460,Hh=W/1.1,nar=W<440,S=W*0.32;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const P=v=>prjT(v,W/2,Hh/2,S,0.5,0.32);let o='';
+  const fs=F.map(f=>({...f,cz:f.v.reduce((s,j)=>s+P(N[j].p)[2],0)/3})).sort((a,b)=>a.cz-b.cz);
+  const mix=t=>{const v=neb(t,eps);return `color-mix(in srgb, var(--blue) ${Math.round(v*100)}%, var(--red))`};
+  for(const f of fs)o+=`<polygon points="${f.v.map(j=>P(N[j].p)).map(q=>q[0]+','+q[1]).join(' ')}" fill="${mix(f.t.th)}" fill-opacity="${f.cz>0?0.16:0.32}" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.3" stroke-linejoin="round"/>`;
+  for(const [a,b] of [[0,1],[2,4],[3,5]]){const u=P(N[a].p),v=P(N[b].p);o+=`<line x1="${u[0]}" y1="${u[1]}" x2="${v[0]}" y2="${v[1]}" stroke="var(--soft)" stroke-dasharray="4 5"/>`}
+  const wm=Math.max(...N.map(x=>x.w),1);
+  for(const x of N){const q=P(x.p),r=(nar?4:5)+Math.sqrt(x.w/wm)*(nar?7:10),right=q[0]>=W/2-1;
+    o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="var(--acc)" stroke="#111"/><text x="${q[0]+(right?r+5:-r-5)}" y="${q[1]+(x.p[2]?(x.p[2]>0?-4:14):4)}" text-anchor="${right?'start':'end'}" font-size="${nar?11:13}" font-weight="600" fill="var(--ink)">${esc(x.n)}</text>`}
+  for(const f of fs){const c=[0,1,2].map(i=>f.v.reduce((s,j)=>s+N[j].p[i],0)/3),q=P(c);o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${nar?8:10}" fill="${mix(f.t.th)}" stroke="var(--card)" stroke-width="1.5"/><text x="${q[0]}" y="${q[1]+3.5}" font-size="${nar?8.5:10}" text-anchor="middle" font-weight="700" fill="#fff">${f.id}</text>`}
+  svg.innerHTML=o;nwDraw.last=[N,F,eps]}
+new ResizeObserver(()=>{thPanel();if(nwDraw.last)nwDraw(...nwDraw.last)}).observe($('thSvg'));
+new ResizeObserver(()=>{if(nwDraw.last)nwDraw(...nwDraw.last)}).observe($('nwSvg'));
+/* ---------- C(n,k)·k! ledger: hash chain, exact BigInt facts ---------- */
+const LG_PUB=JSON.parse(document.getElementById('ckkLedger').textContent).blocks;
+const canonJ=o=>Array.isArray(o)?'['+o.map(canonJ).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canonJ(o[k])).join(',')+'}':JSON.stringify(o);
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const bFact=k=>{let r=1n;for(let i=2n;i<=BigInt(k);i++)r*=i;return r};
+const bPerm=(n,k)=>{let r=1n;for(let i=0n;i<BigInt(k);i++)r*=BigInt(n)-i;return r};
+const bComb=(n,k)=>bPerm(n,k)/bFact(k);
+const fracV=s=>{const [a,b]=String(s).split('/');return +a/(b?+b:1)};
+let lgLocal=[];try{lgLocal=JSON.parse(localStorage.getItem('ckkLedgerLocal')||'[]')}catch(e){}
+const lgChain=()=>LG_PUB.concat(lgLocal);
+async function lgVerify(){const ch=lgChain(),out=[];let prev='0'.repeat(64),bad=0;
+  for(let i=0;i<ch.length;i++){const b=ch[i],{hash,...body}=b,h=await sha256(canonJ(body)),r={b,link:b.prev===prev&&b.index===i,hashOk:h===hash,local:i>=LG_PUB.length};
+    if(b.type==='ckk'){const {n,k,p}=b.inputs,f=b.facts,c=bComb(n,k),kf=bFact(k),pm=bPerm(n,k);
+      r.exact=f['C(n,k)']===c.toString()&&f['k!']===kf.toString()&&f['C(n,k)*k!']===(c*kf).toString()&&f['n!/(n-k)!']===pm.toString()&&c*kf===pm;
+      const pv=fracV(p),bi=Math.exp(binL(k,n,pv)),po=Math.exp(poisL(k,n*pv));r.prob=Math.abs(bi/+f['binomial P(X=k)']-1)<1e-9&&Math.abs(po/+f['poisson P(X=k)']-1)<1e-9;r.digits=pm.toString().length}
+    else{r.exact=true;r.prob=true}
+    if(!(r.link&&r.hashOk&&r.exact&&r.prob))bad++;out.push(r);prev=hash}
+  return {out,bad,head:prev}}
+async function lgBlocksFromInputs(){if(!lastPois)return [];const ch=lgChain();let prev=ch[ch.length-1].hash,idx=ch.length;const nb=[],day=new Date().toISOString().slice(0,10);
+  for(const x of lastPois.P){if(!x.ok)continue;const q=E.bizInst[lastPois.P.indexOf(x)],n=lastPois.n,k=x.ks;
+    const den=100*Math.max(1,q.ent),num=Math.round(Math.max(0,Math.min(100,q.tgt)-Math.max(0,Math.min(100,q.now)))),g=(a,b)=>b?g(b,a%b):a,d=g(num,den)||1;
+    const pS=den/d===1?String(num/d):`${num/d}/${den/d}`,lamN=n*num,lg=g(lamN,den)||1,lamS=den/lg===1?String(lamN/lg):`${lamN/lg}/${den/lg}`;
+    const c=bComb(n,k),kf=bFact(k),pm=bPerm(n,k),pv=num/den;
+    const body={index:idx++,type:'ckk',as_of:day,market:x.name,source:{sheet:'Poisson tab (browser inputs)',website:'#poisTab'},
+      inputs:{n,entrants:q.ent,local_share_now_pct:q.now,target_share_pct:q.tgt,p:pS,lambda:lamS,k},
+      facts:{'C(n,k)':c.toString(),'k!':kf.toString(),'C(n,k)*k!':(c*kf).toString(),'n!/(n-k)!':pm.toString(),'C(n,k)*k! == n!/(n-k)!':c*kf===pm,
+        'binomial P(X=k)':Math.exp(binL(k,n,pv)).toExponential(11),'poisson P(X=k)':Math.exp(poisL(k,n*pv)).toExponential(11),'nPk/n^k':Math.exp(lnF(n)-lnF(n-k)-k*Math.log(n)).toExponential(11),computed_in:'browser, double precision'},prev};
+    body.hash=await sha256(canonJ(body));prev=body.hash;nb.push(body)}
+  return nb}
+async function lgRender(){const {out,bad,head}=await lgVerify();const cur=lastPois?lastPois.P:[];
+  $('lgTitle').textContent=bad?`5. C(n,k)·k! ledger: ${bad} block${bad>1?'s':''} failed verification`:`5. C(n,k)·k! ledger: all ${out.length} blocks verify, head ${head.slice(0,12)}…`;
+  const yes='<span style="color:var(--blue);font-weight:700">✓</span>',no='<span style="color:var(--red);font-weight:700">✗</span>';
+  $('lgTab').innerHTML=`<thead><tr><th class="n">#</th><th>Block</th><th class="n">n</th><th class="n">k</th><th class="n">C(n,k)</th><th class="n">k!</th><th class="n">C·k! = n!/(n−k)!</th><th class="n">Link</th><th class="n">Hash</th><th class="n">Exact</th><th class="n">Probabilities</th><th>Hash (SHA-256)</th></tr></thead><tbody>`+
+    out.map(r=>{const b=r.b,f=b.facts||{},sh=s=>s?(s.length>14?`${s.slice(0,6)}…${s.slice(-4)} <span class="small">(${s.length})</span>`:s):'';
+      return `<tr${r.local?' style="background:color-mix(in srgb,var(--acc) 12%,transparent)"':''}><td class="n">${b.index}</td><td>${b.type==='ckk'?esc(b.market):'Genesis'}${r.local?' <span class="small">(yours)</span>':''}</td><td class="n">${b.inputs?b.inputs.n:''}</td><td class="n">${b.inputs?b.inputs.k:''}</td><td class="n">${sh(f['C(n,k)'])}</td><td class="n">${sh(f['k!'])}</td><td class="n">${sh(f['n!/(n-k)!'])}</td><td class="n">${r.link?yes:no}</td><td class="n">${r.hashOk?yes:no}</td><td class="n">${r.exact?yes:no}</td><td class="n">${r.prob?yes:no}</td><td><code style="font-size:12px">${b.hash.slice(0,16)}…</code></td></tr>`}).join('')+'</tbody>';
+  const pubCk=LG_PUB.filter(b=>b.type==='ckk'),diff=pubCk.filter((b,i)=>{const x=cur[i];return x&&(x.ks!==b.inputs.k||Math.abs(x.p-fracV(b.inputs.p))>1e-12||x.ne!==b.inputs.entrants)});
+  const b1=pubCk[0];
+  $('lgStatus').textContent=`Published head ${LG_PUB[LG_PUB.length-1].hash}. ${lgLocal.length?`You have appended ${lgLocal.length} block${lgLocal.length>1?'s':''} in this browser; download them to keep or share them.`:'No blocks appended in this browser.'} ${diff.length?`Your current inputs differ from the published blocks for ${diff.map(b=>b.market.split(' ')[0].toLowerCase()).join(', ')}: append blocks to record them.`:'Your current inputs match every published block.'}`;
+  if(b1)$('lgCheck').innerHTML=[
+    `Block 1 hash: SHA-256 of ${canonJ((({hash,...r})=>r)(b1)).length} characters of canonical JSON = <code>${b1.hash}</code>, recomputed here with the browser's crypto.subtle.`,
+    `C(${b1.inputs.n},${b1.inputs.k}) = ${b1.facts['C(n,k)']} and ${b1.inputs.k}! = ${b1.facts['k!']}, both recomputed exactly with BigInt.`,
+    `Their product = ${b1.facts['C(n,k)*k!']} = ${b1.inputs.n}!/(${b1.inputs.n}−${b1.inputs.k})! (${b1.facts['n!/(n-k)!'].length} digits), equal digit for digit; the sheet's PERMUT(${b1.inputs.n},${b1.inputs.k}) shows the same number rounded to 15 digits.`,
+    `Binomial P(X = ${b1.inputs.k}) = ${b1.facts['binomial P(X=k)']} and Poisson P(X = ${b1.inputs.k}) = ${b1.facts['poisson P(X=k)']}, computed exactly in Python with fractions and 80-digit decimals; this page agrees to within 1 part in a billion.`,
+    `To check outside the browser: download the chain and run <code>python3 ledger/verify.py ckk-ledger.jsonl</code> (exit code 0 means every hash, link and fact holds).`].map(v=>`<li>${v}</li>`).join('')}
+$('lgVerify').onclick=lgRender;
+$('lgAdd').onclick=async()=>{const nb=await lgBlocksFromInputs();lgLocal=lgLocal.concat(nb);try{localStorage.setItem('ckkLedgerLocal',JSON.stringify(lgLocal))}catch(e){}lgRender()};
+$('lgClear').onclick=()=>{lgLocal=[];try{localStorage.removeItem('ckkLedgerLocal')}catch(e){}lgRender()};
+$('lgDown').onclick=()=>{const blob=new Blob([lgChain().map(canonJ).join('\n')+'\n'],{type:'application/x-ndjson'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ckk-ledger.jsonl';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+thPanel();
 buildCats();fillFields();renderScens();update();
 }
 </script>
