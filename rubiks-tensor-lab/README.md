@@ -44,3 +44,7 @@ GitHub Actions runs the validator, the tests and an up-to-date check on every pu
 Run it with `uvicorn api.app:app` or the `Dockerfile`. Interactive docs are at `/docs`. See `api/README.md`.
 
 Model: each sticker is a 3D position plus outward normal; a move rotates one layer 90° about its axis, which yields a permutation of 54 indices. Mirror moves are derived geometrically by reflecting every sticker through the left–right plane.
+
+### Deploying to Google Cloud Run
+
+A manual GitHub Actions workflow (`.github/workflows/deploy-cloudrun.yml`) builds the image and deploys it to Cloud Run with keyless Workload Identity Federation. One-time setup and costs: [`deploy/README.md`](deploy/README.md).

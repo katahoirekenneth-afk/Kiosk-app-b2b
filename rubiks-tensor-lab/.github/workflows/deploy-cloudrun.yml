@@ -1,0 +1,77 @@
+# Deploys the data API to Google Cloud Run. Runs only when started by hand (Actions > Deploy API to Cloud Run > Run workflow).
+# Sign-in is keyless: Workload Identity Federation trusts this repository's main branch, so no Google key is stored in GitHub.
+# One-time setup: deploy/gcp-setup.sh, then set the repository variables it prints. See deploy/README.md.
+name: Deploy API to Cloud Run
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: deploy-cloudrun
+  cancel-in-progress: false
+env:
+  SERVICE: tensorlab-api
+  REPO: tensorlab
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 backend/tl.py validate
+      - run: python3 backend/tl.py build --check
+      - run: python3 ledger/verify.py
+      - run: pip install -r api/requirements.txt -r api/requirements-dev.txt
+      - run: python3 -m unittest discover -s api/tests -v
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check configuration
+        env:
+          P: ${{ vars.GCP_PROJECT_ID }}
+          R: ${{ vars.GCP_REGION }}
+          W: ${{ vars.GCP_WIF_PROVIDER }}
+          D: ${{ vars.GCP_DEPLOYER_SA }}
+          S: ${{ vars.GCP_RUNTIME_SA }}
+        run: |
+          for v in P R W D S; do
+            if [ -z "${!v}" ]; then echo "::error::Repository variables are missing. Run deploy/gcp-setup.sh and set the variables it prints."; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and push the image
+        env:
+          IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/tensorlab/tensorlab-api:${{ github.sha }}
+        run: |
+          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+      - name: Deploy
+        env:
+          PUBLIC: ${{ vars.API_PUBLIC }}
+        run: |
+          if [ "$PUBLIC" = "true" ]; then ACCESS=--allow-unauthenticated; else ACCESS=--no-allow-unauthenticated; fi
+          gcloud run deploy "$SERVICE" --project "${{ vars.GCP_PROJECT_ID }}" --region "${{ vars.GCP_REGION }}" \
+            --image "$IMAGE" --service-account "${{ vars.GCP_RUNTIME_SA }}" $ACCESS \
+            --port 8080 --cpu 1 --memory 512Mi --concurrency 80 --min-instances 0 --max-instances 3 \
+            --timeout 60 --labels app=tensorlab,commit="${GITHUB_SHA:0:12}" --quiet
+      - name: Smoke test
+        run: |
+          URL="$(gcloud run services describe "$SERVICE" --project "${{ vars.GCP_PROJECT_ID }}" --region "${{ vars.GCP_REGION }}" --format='value(status.url)')"
+          echo "Service URL: $URL" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ vars.API_PUBLIC }}" = "true" ]; then
+            curl -fsS "$URL/v1/health" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Private service: smoke test skipped (callers need an identity token)." >> "$GITHUB_STEP_SUMMARY"
+          fi
