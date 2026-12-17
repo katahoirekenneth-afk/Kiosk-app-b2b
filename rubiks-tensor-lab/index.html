@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubik's Tensor Lab</title>
-<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, and squeeze and stretch analysis of the five community institutions and of the five pillar institutions a business needs, with Schlegel diagrams, a six-goal enterprise hexagon, a C(n,k)·k! to Poisson client-density test of break-even, and sourced UBOS, Bank of Uganda and URA figures with verification checks.">
+<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, and squeeze and stretch analysis of the five community institutions and of the five pillar institutions a business needs, with Schlegel diagrams, a six-goal enterprise hexagon, a C(n,k)·k! to Poisson client-density test of break-even, a Monte Carlo simulation of entrant clients checked against the exact answer, and sourced UBOS, Bank of Uganda and URA figures with verification checks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -376,6 +376,20 @@ footer{background:var(--deep);color:#dbe5ff}
       <div class="legend"><span><i style="background:var(--blue)"></i>Poisson P(X = k), covers capital</span><span><i style="background:var(--blue);opacity:.35"></i>Poisson, short of k*</span><span><i style="background:#ff5800"></i>Binomial P(X = k)</span></div>
       <h4 id="traceTitle" style="margin:16px 0 0">Calculation trace</h4>
       <ol class="calc" id="poisTrace"></ol>
+      <h3 id="mcTitle" style="margin-top:26px;font-size:17px">Monte Carlo simulation of entrant clients</h3>
+      <p class="small" style="max-width:82ch">Each trial draws how many entrants share the market, N = 1 + rivals with rivals ~ Poisson(mean entrants − 1), then the clients the entrant wins, X ~ Binomial(n, s ÷ N), where s = target − now. Both draws are inverse CDFs of a uniform number. Clients won are kept for the horizon, so a trial's NPV = X × margin per client × annuity factor − capital. The exact columns are what the simulation should converge to; z is the gap in standard errors. With R₂ draws and 1,000 trials the results equal the spreadsheet's Monte Carlo tab exactly.</p>
+      <div class="row" style="margin:12px 0 8px;align-items:end;gap:12px;flex-wrap:wrap">
+        <div><label for="mcN">Trials</label><input id="mcN" type="number" min="100" max="20000" step="100" value="1000" style="width:110px"></div>
+        <div><label for="mcMode">Draws</label><select id="mcMode"><option value="r2">R₂ quasi-random (matches the sheet)</option><option value="prng">Pseudo-random, seeded</option></select></div>
+        <div><label for="mcSeed">Seed</label><input id="mcSeed" type="number" value="20261217" style="width:120px"></div>
+        <div><label for="mcMkt">Market to plot</label><select id="mcMkt"></select></div>
+      </div>
+      <div class="scroll"><table class="etab" id="mcTab"></table></div>
+      <svg id="mcSvg" class="chart" role="img" aria-label="Histogram of simulated clients won with the exact probability line and the break-even client count"></svg>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Simulated share, covers year-1 capital cost</span><span><i style="background:var(--blue);opacity:.35"></i>Simulated, short of k*</span><span><i style="background:#ff5800"></i>Exact probability</span></div>
+      <h4 id="mcTraceTitle" style="margin:16px 0 0">First trials, step by step</h4>
+      <div class="scroll"><table class="etab" id="mcTrace"></table></div>
+      <ol class="calc" id="mcCheck"></ol>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -997,7 +1011,7 @@ function poisPanel(rows,gg,rr,hz,n){
   const c=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${v}</td>`;
   $('poisTab').innerHTML=`<thead><tr><th>B2B market</th><th class="n">p</th><th class="n">λ = n·p</th><th class="n">Margin per client</th><th class="n">PMT</th><th class="n">k*</th><th class="n">C(n,k*)</th><th class="n">k*!</th><th class="n">C·k*! = nPk*</th><th class="n">Binomial P(X=k*)</th><th class="n">Poisson P(X=k*)</th><th class="n">P(X ≥ k*) Poisson</th><th class="n">P(X ≥ k*) binomial</th><th class="n">Break-even entrants</th><th class="n">P(entrants ≤ b)</th></tr></thead><tbody>`+
     P.map(x=>`<tr><td>${esc(x.short)}</td>${c(x.p.toFixed(3))}${c(x.lam.toFixed(2))}${c(esc(money(x.mpc)))}${c(esc(money(x.pmt)))}${c(x.ok?x.ks:'over n','font-weight:700')}${c(x.ok?sci(x.lnCk):'–')}${c(x.ok?sci(x.lnK):'–')}${c(x.ok?sci(x.lnCk+x.lnK):'–')}${c(x.ok?Math.exp(x.lnB).toPrecision(4):'–')}${c(x.ok?Math.exp(x.lnP).toPrecision(4):'–')}${c(prb(x.geP),`font-weight:700;color:${x.geP>=0.9?'var(--blue)':x.geP<0.5?'var(--red)':'inherit'}`)}${c(prb(x.geB))}${c(isFinite(x.be)?x.be.toFixed(2):'n/a')}${c(isFinite(x.crowd)?prb(x.crowd):'n/a')}</tr>`).join('')+'</tbody>';
-  traceP();drawPois()}
+  traceP();drawPois();mcPanel()}
 function traceP(){if(!lastPois)return;const {P,n,gg,rr,hz}=lastPois,x=P[poisSel];if(!x)return;const q=E.bizInst[poisSel];
   const f=v=>nf.format(Math.round(v)),cd=t=>`<code>${t}</code>`;
   $('traceTitle').textContent=`Calculation trace: ${x.name}`;
@@ -1035,6 +1049,67 @@ function drawPois(){if(!lastPois)return;const {P,n}=lastPois,x=P[poisSel],svg=$(
     `<text x="${right?kx+6:kx-6}" y="${T-12}" text-anchor="${right?'start':'end'}" font-size="13" font-weight="700" fill="currentColor">k* = ${x.ks} · P(X ≥ k*) ${prb(x.geP)}</text>`}
   svg.innerHTML=g;svg.style.color=ink()}
 $('poisMkt').onchange=e=>{poisSel=+e.target.value||0;traceP();drawPois()};
+
+/* ---------- Monte Carlo of entrant clients ---------- */
+const R2A=1/1.324717957244746,R2B=R2A*R2A;
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pctInc=(sorted,q)=>{const h=(sorted.length-1)*q,lo=Math.floor(h),hi=Math.min(sorted.length-1,lo+1);return sorted[lo]+(h-lo)*(sorted[hi]-sorted[lo])};
+const binCdf=(n,p)=>{const c=new Float64Array(n+1);let acc=0;for(let k=0;k<=n;k++){acc+=Math.exp(binL(k,n,p));c[k]=acc}return c};
+const binInv=(c,u)=>{let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi)>>1;if(c[m]>=u)hi=m;else lo=m+1}return lo};
+let lastMC=null,mcSel=0;
+function mcPanel(){if(!lastPois)return;const {P,n,gg,rr,hz}=lastPois;
+  const T=Math.max(100,Math.min(20000,Math.round(+$('mcN').value||1000))),mode=$('mcMode').value,seed=Math.round(+$('mcSeed').value||0);
+  let A=0;for(let t=1;t<=hz;t++)A+=(1+gg)**(t-1)/(1+rr)**t;
+  const R=P.map((x,i)=>{const q=E.bizInst[i],cap=Math.max(0,q.cap),s=x.tg-x.now,m=Math.max(0,x.ne-1),RM=10;
+    const pr=[...Array(RM)].map((_,r)=>m===0?(r===0?1:0):Math.exp(r*Math.log(m)-m-lnF(r))),Lb=[0];for(let r=1;r<RM;r++)Lb[r]=Lb[r-1]+pr[r-1];
+    const tabs={},X=new Int32Array(T),Ns=new Int32Array(T),U=[],rnd=mulberry(seed+i);
+    for(let t=1;t<=T;t++){const u1=mode==='r2'?(0.5+t*R2A)%1:rnd(),u2=mode==='r2'?(0.5+t*R2B)%1:rnd();
+      let N=1;for(let r=RM-1;r>=0;r--)if(u1>=Lb[r]){N=r+1;break}
+      const p=x.ne>0?s/N:0,key=N;if(!tabs[key])tabs[key]=binCdf(n,Math.min(1,p));const k=binInv(tabs[key],u2);X[t-1]=k;Ns[t-1]=N;if(t<=8)U.push([t,u1,u2,N,p,k])}
+    const mpc=x.mpc,kL=mpc>0&&A>0?Math.ceil(cap/(mpc*A)-1e-9):Infinity;
+    let sx=0,sn=0,ok=0,neg=0;for(let t=0;t<T;t++){sx+=X[t];sn+=Ns[t];if(X[t]>=x.ks)ok++;if(X[t]<kL)neg++}
+    const pr_p=pr.map((_,r)=>Math.min(1,s/(r+1)));
+    const exMean=pr.reduce((a,w,r)=>a+w*n*pr_p[r],0),exP=x.ok?pr.reduce((a,w,r)=>a+w*binGE(x.ks,n,pr_p[r]),0):0,
+      exNeg=isFinite(kL)?pr.reduce((a,w,r)=>a+w*(1-binGE(kL,n,pr_p[r])),0):1;
+    const srt=Array.from(X).sort((a,b)=>a-b),se=Math.sqrt(exP*(1-exP)/T),simP=ok/T,mX=sx/T;
+    const npv=v=>v*mpc*A-cap;
+    return {...x,cap,s,pr,pr_p,A,kL,T,mN:sn/T,mX,exMean,simP,exP,se,z:se>0?(simP-exP)/se:0,p5:pctInc(srt,.05),p50:pctInc(srt,.5),p95:pctInc(srt,.95),
+      npvM:npv(mX),npvE:npv(exMean),npv5:npv(pctInc(srt,.05)),npv95:npv(pctInc(srt,.95)),pNeg:neg/T,exNeg,X,U}});
+  lastMC={R,n,A,T,mode};
+  const sel=$('mcMkt');if(sel.options.length!==R.length)sel.innerHTML=R.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');sel.value=String(mcSel);
+  const risk=R.slice().sort((a,b)=>b.pNeg-a.pNeg)[0],safe=R.slice().sort((a,b)=>a.pNeg-b.pNeg)[0];
+  $('mcTitle').textContent=risk&&risk.pNeg>0?`Monte Carlo: ${risk.short.toLowerCase()} lose money in ${prb(risk.pNeg)} of ${nf.format(T)} trials, ${safe.short.toLowerCase()} in ${prb(safe.pNeg)}`:`Monte Carlo: no market loses money in any of ${nf.format(T)} trials`;
+  const c=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${v}</td>`;
+  $('mcTab').innerHTML=`<thead><tr><th>B2B market</th><th class="n">Mean entrants</th><th class="n">Mean clients, simulated</th><th class="n">Exact</th><th class="n">P(X ≥ k*), simulated</th><th class="n">Exact</th><th class="n">z</th><th class="n">Entrants fixed</th><th class="n">Clients 5% · 50% · 95%</th><th class="n">Mean NPV, simulated</th><th class="n">Exact</th><th class="n">NPV 5% to 95%</th><th class="n">Lifetime break-even clients</th><th class="n">P(NPV < 0), simulated</th><th class="n">Exact</th></tr></thead><tbody>`+
+    R.map(x=>`<tr><td>${esc(x.short)}</td>${c(x.mN.toFixed(3))}${c(x.mX.toFixed(3))}${c(x.exMean.toFixed(3))}${c(prb(x.simP),'font-weight:700')}${c(prb(x.exP))}${c(x.z.toFixed(2),Math.abs(x.z)>2?'color:var(--red);font-weight:700':'')}${c(prb(x.geB))}${c(`${+x.p5.toFixed(2)} · ${+x.p50.toFixed(2)} · ${+x.p95.toFixed(2)}`)}${c(esc(money(x.npvM)),`font-weight:700;color:${x.npvM>=0?'var(--blue)':'var(--red)'}`)}${c(esc(money(x.npvE)))}${c(`${esc(money(x.npv5))} to ${esc(money(x.npv95))}`)}${c(isFinite(x.kL)?x.kL:'n/a')}${c(prb(x.pNeg),`font-weight:700;color:${x.pNeg>0.05?'var(--red)':'inherit'}`)}${c(prb(x.exNeg))}</tr>`).join('')+'</tbody>';
+  traceMC();drawMC()}
+function traceMC(){if(!lastMC)return;const {R,n,A,T,mode}=lastMC,x=R[mcSel];if(!x)return;const f=v=>nf.format(Math.round(v));
+  $('mcTraceTitle').textContent=`First trials for ${x.name}, step by step`;
+  $('mcTrace').innerHTML=`<thead><tr><th class="n">Trial t</th><th class="n">u₁ ${mode==='r2'?'= frac(0.5 + t/ρ)':''}</th><th class="n">u₂ ${mode==='r2'?'= frac(0.5 + t/ρ²)':''}</th><th class="n">Entrants N</th><th class="n">p = s ÷ N</th><th class="n">Clients X = BINOM.INV(n, p, u₂)</th><th class="n">Covers k* = ${x.ok?x.ks:'n/a'}?</th><th class="n">NPV = X × margin × A − capital</th></tr></thead><tbody>`+
+    x.U.map(([t,u1,u2,N,p,k])=>{const v=k*x.mpc*A-x.cap;return `<tr><td class="n">${t}</td><td class="n">${u1.toFixed(6)}</td><td class="n">${u2.toFixed(6)}</td><td class="n">${N}</td><td class="n">${p.toFixed(4)}</td><td class="n" style="font-weight:700">${k}</td><td class="n">${x.ok&&k>=x.ks?'yes':'no'}</td><td class="n" style="color:${v>=0?'var(--blue)':'var(--red)'}">${esc(money(v))}</td></tr>`}).join('')+'</tbody>';
+  const L=[
+   `Rivals ~ Poisson(${Math.max(0,x.ne-1)}): ${x.pr.slice(0,4).map((w,r)=>`P(${r}) = ${w.toFixed(4)}`).join(', ')}; N is the rivals count whose CDF band holds u₁, plus 1.`,
+   `Annuity factor A = Σ (1+g)^(t−1) ÷ (1+r)^t over ${lastPois.hz} years = ${A.toFixed(5)}; lifetime break-even clients = ⌈${f(x.cap)} ÷ (${f(x.mpc)} × ${A.toFixed(4)})⌉ = <code>${isFinite(x.kL)?x.kL:'n/a'}</code>.`,
+   `Exact mean clients = Σ P(r)·n·s/(r+1) = <code>${x.exMean.toFixed(4)}</code>; simulated <code>${x.mX.toFixed(4)}</code>.`,
+   `Exact P(X ≥ k*) = Σ P(r)·P(Binomial(n, s/(r+1)) ≥ k*) = <code>${prb(x.exP)}</code>; simulated <code>${prb(x.simP)}</code>; SE = √(P(1−P)/${nf.format(T)}) = ${x.se.toFixed(4)}, z = ${x.z.toFixed(2)}${mode==='r2'?' (R₂ is quasi-random, so errors are usually well inside one SE)':''}.`,
+   `Exact mean NPV = ${x.exMean.toFixed(3)} × ${f(x.mpc)} × ${A.toFixed(4)} − ${f(x.cap)} = <code>${esc(money(x.npvE))}</code>${x.ne===1?', the same as the NPV table, because one entrant gives N = 1 in every trial':', above the NPV table\u2019s figure because E[1/N] > 1/E[N]: some trials have fewer rivals than the mean'}.`];
+  $('mcCheck').innerHTML=L.map(t=>`<li>${t}</li>`).join('')}
+function drawMC(){if(!lastMC)return;const {R,n,T}=lastMC,x=R[mcSel],svg=$('mcSvg');if(!x)return;
+  const W=svg.clientWidth||640,nar=W<520,Hh=Math.max(240,Math.min(360,W*0.48));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
+  let lo=Infinity,hi=-Infinity;for(const v of x.X){if(v<lo)lo=v;if(v>hi)hi=v}
+  const bw=Math.max(1,Math.ceil((hi-lo+1)/(nar?24:48))),nb=Math.ceil((hi-lo+1)/bw),cnt=new Array(nb).fill(0);for(const v of x.X)cnt[Math.floor((v-lo)/bw)]++;
+  const ex=[...Array(nb)].map((_,b)=>{let s=0;for(let k=lo+b*bw;k<lo+(b+1)*bw&&k<=n;k++)x.pr.forEach((w,r)=>{if(w>1e-12)s+=w*Math.exp(binL(k,n,x.pr_p[r]))});return s});
+  const sh=cnt.map(v=>v/T),mx=Math.max(1e-9,...sh,...ex)*1.1;
+  const L=nar?44:56,Rr=12,Tp=34,B=40,pw=W-L-Rr,ph=Hh-Tp-B,cw=pw/nb,X=b=>L+(b+0.5)*cw,Y=v=>Tp+ph*(1-v/mx);
+  let g='';[0,0.5,1].forEach(f=>{const y=Tp+ph*(1-f);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--soft)">${pct(mx*f,1)}</text>`});
+  sh.forEach((v,b)=>{const k0=lo+b*bw,on=x.ok&&k0>=x.ks;g+=`<rect x="${(X(b)-cw*0.42).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(cw*0.84).toFixed(1)}" height="${(Tp+ph-Y(v)).toFixed(1)}" fill="var(--blue)" fill-opacity="${on?0.9:0.35}"><title>${k0}${bw>1?'–'+(k0+bw-1):''} clients: simulated ${pct(v,2)}, exact ${pct(ex[b],2)}</title></rect>`});
+  g+=`<polyline points="${ex.map((v,b)=>X(b).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#ff5800" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const step=Math.max(1,Math.ceil(nb/(nar?6:12)));for(let b=0;b<nb;b+=step)g+=`<text x="${X(b)}" y="${Tp+ph+16}" text-anchor="middle" font-size="12" fill="var(--soft)">${lo+b*bw}</text>`;
+  g+=`<text x="${L+pw/2}" y="${Hh-6}" text-anchor="middle" font-size="12" fill="var(--soft)">Clients won in ${nf.format(T)} trials${bw>1?` (bins of ${bw})`:''}</text>`;
+  if(x.ok&&x.ks>=lo&&x.ks<=hi+1){const kx=L+(x.ks-lo)/bw*cw,right=kx<L+pw*(nar?0.45:0.6);g+=`<line x1="${kx}" x2="${kx}" y1="${Tp-6}" y2="${Tp+ph}" stroke="currentColor" stroke-width="2"/><text x="${right?kx+6:kx-6}" y="${Tp-12}" text-anchor="${right?'start':'end'}" font-size="13" font-weight="700" fill="currentColor">${nar?`k* = ${x.ks} · ${prb(x.simP)}`:`k* = ${x.ks} · simulated ${prb(x.simP)}, exact ${prb(x.exP)}`}</text>`}
+  svg.innerHTML=g;svg.style.color=ink()}
+$('mcMkt').onchange=e=>{mcSel=+e.target.value||0;traceMC();drawMC()};
+for(const id of ['mcN','mcMode','mcSeed'])$(id).addEventListener('change',()=>mcPanel());
 function drawBiz(){if(!lastBiz)return;drawSch('bizSvg',lastBiz,'Enterprise');drawGoals()}
 function drawGoals(){const {G}=lastBiz,svg=$('goalSvg'),W=svg.clientWidth||420,nar=W<440,Hh=Math.max(260,W*(nar?0.85:0.82));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
   const fs=nar?12:13,cx=W/2,cy=Hh/2+4,rad=Math.max(56,Math.min(nar?W/2-98:W/2-120,Hh/2-48));
@@ -1083,7 +1158,7 @@ function shockPanel(){const g=+$('eShock').value/100;$('eShockV').textContent=(g
    `<p class="small" style="margin-top:10px">Needs move by ℧ × the income change and wants by Ω × it, so a ${Math.round(Math.abs(g)*100)}% ${g<0?'fall':'rise'} in income changes needs by ${pct(MHO*g)} and wants by ${pct(OM*g)}. Γ index after the shock: ${A.idx.toFixed(3)}.</p>`}
 $('eShock').oninput=shockPanel;
 $('eUseLab').onclick=()=>{E.alg=$('alg').value.trim();$('eAlg').value=E.alg;persist();update()};
-const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP);drawSch();drawBiz();drawPois()}});ro2.observe($('hexSvg'));ro2.observe($('bizSvg'));ro2.observe($('goalSvg'));ro2.observe($('schSvg'));ro2.observe($('projSvg'));ro2.observe($('poisSvg'));
+const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP);drawSch();drawBiz();drawPois();drawMC()}});ro2.observe($('hexSvg'));ro2.observe($('bizSvg'));ro2.observe($('goalSvg'));ro2.observe($('schSvg'));ro2.observe($('projSvg'));ro2.observe($('poisSvg'));ro2.observe($('mcSvg'));
 
 /* ---------- scenarios ---------- */
 function renderScens(){$('eScens').innerHTML=scens.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button><button data-x="${i}" aria-label="Delete ${esc(s.name)}">×</button>`).join('')}
