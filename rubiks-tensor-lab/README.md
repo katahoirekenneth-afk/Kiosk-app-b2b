@@ -8,6 +8,8 @@ A single-page research and planning workbench for Rubik's cube algorithms.
 - **Reflex hexagamma economics**: needs × Ω(√5) = φ, wants × ℧(√5) = 1/φ, scored on a six-node Γ(√6) network mapped to the cube's faces; official figures by web search, finance functions (PMT, NPV, IRR, payback), macro projection and income shocks.
 - **Five essential institutions**: squeeze and stretch of household spending through community banks, schools, hospitals, retail and insurers, at the individual and group locus, with a Schlegel diagram of individuals' needs.
 - **Enterprise**: the same analysis for a business: five business needs served by banks, logistics and communication firms, insurers, media outlets and lawyers, a profit and loss, and six goals (profitability, operations continuity, growth, stability, balance, breakeven) scored on a Γ(√6) hexagon.
+- **Clients an entrant wins**: for each B2B market, p = (target − now) ÷ entrants and λ = n·p; break-even clients k* = ⌈PMT ÷ margin per client⌉; C(n,k*), k*! and their product nPk*; binomial and Poisson P(X = k*) and P(X ≥ k*), computed in log space; a density chart and a step-by-step calculation trace.
+- **Official figures**: UBOS census 2024, UNHS 2023/24, CPI, Census of Business Establishments, Bank of Uganda rates and URA tax, each linked, with checks that flag model inputs that do not reconcile.
 - **Notebook and planner** (self): private saved algorithms with notes, and a Question → Experiment → Verified → Shared board.
 - **Community**: a shared library of published algorithms (needs the claude.ai artifact runtime; falls back to browser storage elsewhere).
 

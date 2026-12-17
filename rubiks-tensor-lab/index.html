@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubik's Tensor Lab</title>
-<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, and squeeze and stretch analysis of the five community institutions and of the five pillar institutions a business needs, with Schlegel diagrams and a six-goal enterprise hexagon.">
+<meta name="claude:search" content="A workbench for Rubik's cube algorithms and community economics. Step through move sequences on an isometric cube and read their permutation tensor, then model a location's needs and wants as a six-node hexagamma network with official figures found by web search, entrant NPV and IRR, and squeeze and stretch analysis of the five community institutions and of the five pillar institutions a business needs, with Schlegel diagrams, a six-goal enterprise hexagon, a C(n,k)·k! to Poisson client-density test of break-even, and sourced UBOS, Bank of Uganda and URA figures with verification checks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -137,6 +137,12 @@ footer{background:var(--deep);color:#dbe5ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kpis b{color:#8fb0ff}}
 .kpis span{font-size:13px;color:var(--soft)}
 .chart{width:100%;display:block}
+.calc{margin:10px 0 0;padding-left:22px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.calc li{margin:3px 0}.calc code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:rgba(127,127,127,.12);padding:1px 4px;border-radius:4px}
+.off{display:block;max-width:100%;margin-top:12px}.off .scroll{overflow-x:auto}
+.off summary{cursor:pointer;font-weight:600;margin-top:10px}
+.off td a{color:var(--blue)}
+.flag-ok{color:#009b48;font-weight:600}.flag-no{color:var(--red);font-weight:600}
 .tmat{border-collapse:separate;border-spacing:3px;font:600 13px Inter,sans-serif;margin-top:8px}
 .tmat th{font-weight:600;color:var(--soft);padding:2px 4px;white-space:nowrap}
 .tmat td{width:46px;height:34px;text-align:center;border-radius:6px}
@@ -251,6 +257,13 @@ footer{background:var(--deep);color:#dbe5ff}
     </div>
     <p class="status" id="eStatus">Figures below are placeholders from the five-pillar model. Fetch official figures to fill them for your location from the national statistics bureau (UBOS for Uganda), the central bank and the World Bank.</p>
     <ul class="srcs" id="eSources"></ul>
+    <details class="off panel" id="offBox" open>
+      <summary style="margin:0">Official figures for Uganda and Kampala, with sources and checks</summary>
+      <p class="small" style="max-width:80ch">Defaults use these published figures: population growth 2.9% (UBOS census 2024), inflation 7.2% (UBOS CPI, November 2026), lending rate 17.4% (Bank of Uganda) and corporate tax 30% (URA). The checks below test the model's other inputs against them, so you can see where an input is assumed rather than published.</p>
+      <div class="scroll"><table class="etab" id="offTab"></table></div>
+      <h4 style="margin:14px 0 4px">Verification checks</h4>
+      <div class="scroll"><table class="etab" id="offChk"></table></div>
+    </details>
     <div class="chips" id="eScens" aria-label="Saved scenarios"></div>
 
     <div class="eco-grid">
@@ -355,6 +368,14 @@ footer{background:var(--deep);color:#dbe5ff}
       <h3 id="b2bNpvTitle" style="margin-top:22px;font-size:17px">B2B entry: NPV and IRR for each business market</h3>
       <div class="scroll"><table class="etab" id="b2bNpv"></table></div>
       <p class="small" style="max-width:80ch">The entrants in each market share its plus margin at target, which grows each year by population + ℧ × real income growth + inflation. Cash flows are discounted at the business lending rate over the horizon set in Macro inputs. PMT is the yearly cost of one entrant's capital; break-even entrants is how many entrants the market's year-1 margin can carry before each earns less than that cost.</p>
+      <h3 id="poisTitle" style="margin-top:26px;font-size:17px">Clients an entrant wins: C(n,k), k! and the Poisson density</h3>
+      <p class="small" style="max-width:82ch">Each of the n enterprises switches to a new local provider with probability p = (target − now) ÷ entrants, so an entrant's clients X follow a binomial law, P(X = k) = C(n,k)·p<sup>k</sup>·(1−p)<sup>n−k</sup>. The two operators meet in C(n,k)·k! = n!/(n−k)! = nPk, the ordered ways to win k clients. Divide by n<sup>k</sup> and let n grow with λ = n·p fixed: nPk ÷ n<sup>k</sup> → 1 and (1−p)<sup>n−k</sup> → e<sup>−λ</sup>, which leaves the Poisson density λ<sup>k</sup>e<sup>−λ</sup> ÷ k!. Break-even clients k* = ⌈PMT ÷ margin per client⌉; P(X ≥ k*) is the chance the entrant covers its capital in year 1.</p>
+      <div class="scroll"><table class="etab" id="poisTab"></table></div>
+      <div class="row" style="margin:16px 0 4px;align-items:center;gap:10px"><label for="poisMkt" style="margin:0">Market to plot and trace</label><select id="poisMkt" style="flex:0 1 280px"></select></div>
+      <svg id="poisSvg" class="chart" role="img" aria-label="Poisson and binomial density of clients won, with the break-even client count marked"></svg>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Poisson P(X = k), covers capital</span><span><i style="background:var(--blue);opacity:.35"></i>Poisson, short of k*</span><span><i style="background:#ff5800"></i>Binomial P(X = k)</span></div>
+      <h4 id="traceTitle" style="margin:16px 0 0">Calculation trace</h4>
+      <ol class="calc" id="poisTrace"></ol>
     </div>
 
     <div class="panel" style="margin-top:20px">
@@ -720,7 +741,7 @@ const FACES='URFDLB';
 const NODES=['Individuals','Entrepreneurs','Needs (Ω reflex)','Community groups','Enterprise','Wants (℧ reflect)'];
 const SHORT=['Individuals','Entrepreneurs','Needs Ω','Community','Enterprise','Wants ℧'];
 const DEF={country:'Uganda',area:'Kampala',cur:'UGX',
-  macro:{hh:10000,spend:600000,mpc:0.8,pop:3,real:3,inf:3.5,rate:18,horizon:5},
+  macro:{hh:10000,spend:600000,mpc:0.8,pop:2.9,real:3,inf:7.2,rate:17.4,horizon:5},
   split:{ind:25,ent:35,entp:25,com:15},
   entry:{nE:40,nP:4,capE:15000000,capP:250000000},
   cats:[
@@ -738,7 +759,7 @@ const DEF={country:'Uganda',area:'Kampala',cur:'UGX',
   ].map(([name,type,pillar,share,nec,cap,capture,margin])=>({name,type,pillar,share,nec,cap,capture,margin})),
   inst:{Finance:60,Education:70,Health:60,Retail:70,Insurance:60},
   instRates:{save:10,ltd:70,invest:60},
-  biz:{n:200,rev:120000000,gm:40,fixed:18000000,loan:30000000,rate:18,equity:40000000,ret:60,cash:8000000,ca:25000000,cl:15000000,tax:30},
+  biz:{n:200,rev:120000000,gm:40,fixed:18000000,loan:30000000,rate:17.4,equity:40000000,ret:60,cash:8000000,ca:25000000,cl:15000000,tax:30},
   bizInst:[[2,1,30,60,27.5,1,120000000],[8,1,35,65,6,2,25000000],[2,0.9,25,60,12.4,1,60000000],[3,0.7,40,70,10,2,20000000],[1.5,0.8,30,60,15,2,15000000]].map(([share,nec,now,tgt,margin,ent,cap])=>({share,nec,now,tgt,margin,ent,cap})),
   goalT:{prof:10,cont:3,grow:15,stab:3,bal:1.5,be:25},
   src:{},alg:"R U R' U'"};
@@ -948,7 +969,72 @@ function bizPanel(k){const b=E.biz,n=Math.max(0,b.n),rev=Math.max(0,b.rev),gt=E.
   $('b2bNpvTitle').textContent=npv[0]?`B2B entry: ${npv[0].short.toLowerCase()} give the highest NPV per entrant${bestI===npv[0]?' and the highest IRR':bestI?`, ${bestI.short.toLowerCase()} the highest IRR`:''}`:'B2B entry: NPV and IRR for each business market';
   $('b2bNpv').innerHTML=`<thead><tr><th>B2B market</th><th class="n">Entrants</th><th class="n">Capital each</th><th class="n">Margin each, year 1</th><th class="n">PMT of capital</th><th class="n">NPV at ${b.rate}%</th><th class="n">IRR</th><th class="n">Payback</th><th class="n">Break-even entrants</th></tr></thead><tbody>`+
     npv.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${nf.format(x.ne)}</td><td class="n">${esc(money(x.cap))}</td><td class="n">${esc(money(x.y1))}</td><td class="n">${esc(money(x.pmt))}</td><td class="n" style="color:${x.npv>=0?'var(--blue)':'var(--red)'};font-weight:700">${esc(money(x.npv))}</td><td class="n" style="font-weight:700">${x.irr===Infinity?'over 1000%':isFinite(x.irr)?pct(x.irr):'none'}</td><td class="n">${isFinite(x.pb)?x.pb.toFixed(1)+' yrs':'beyond horizon'}</td><td class="n">${isFinite(x.be)?x.be.toFixed(1):'n/a'}</td></tr>`).join('')+'</tbody>';
+  poisPanel(rows,gg,rr,hz,n);if(typeof offPanel==='function')try{offPanel()}catch(e){}
   drawBiz()}
+
+/* ---------- C(n,k), k! and the Poisson limit ---------- */
+const LF=[0];const lnF=k=>{k=Math.max(0,Math.floor(k));for(let i=LF.length;i<=k;i++)LF[i]=LF[i-1]+Math.log(i);return LF[k]};
+const lnC=(n,k)=>k<0||k>n?-Infinity:lnF(n)-lnF(k)-lnF(n-k);
+const poisL=(k,l)=>k<0?-Infinity:l<=0?(k===0?0:-Infinity):k*Math.log(l)-l-lnF(k);
+const binL=(k,n,p)=>k<0||k>n?-Infinity:p<=0?(k===0?0:-Infinity):p>=1?(k===n?0:-Infinity):lnC(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p);
+const poisGE=(k,l)=>{if(k<=0)return 1;let c=0;for(let i=0;i<k;i++)c+=Math.exp(poisL(i,l));return Math.max(0,1-c)};
+const poisLE=(k,l)=>{let c=0;for(let i=0;i<=k;i++)c+=Math.exp(poisL(i,l));return Math.min(1,c)};
+const binGE=(k,n,p)=>{if(k<=0)return 1;if(k>n)return 0;let c=0;for(let i=0;i<k;i++)c+=Math.exp(binL(i,n,p));return Math.max(0,1-c)};
+const sci=ln=>{if(!isFinite(ln))return ln<0?'0':'∞';const l10=ln/Math.LN10;if(Math.abs(l10)<6)return Number(Math.exp(ln).toPrecision(4)).toLocaleString('en-US',{maximumFractionDigits:6});const e=Math.floor(l10);return `${(10**(l10-e)).toFixed(3)} × 10^${e}`};
+const prb=v=>v>=0.9995&&v<1?'>99.9%':v<0.0005&&v>0?'<0.1%':pct(v);
+let lastPois=null,poisSel=0;
+function poisPanel(rows,gg,rr,hz,n){
+  const P=rows.map((r,i)=>{const q=E.bizInst[i],ne=Math.max(0,q.ent),now=Math.min(1,Math.max(0,q.now/100)),tg=Math.min(1,Math.max(now,q.tgt/100));
+    const p=ne>0?Math.min(1,(tg-now)/ne):0,lam=n*p,mpc=r.F*q.margin/100*(1+gg),pmt=PMT(rr,hz,Math.max(0,q.cap));
+    const ks=mpc>0?Math.ceil(pmt/mpc-1e-9):Infinity,ok=isFinite(ks)&&ks<=n;
+    const be=pmt>0?(r.plus*(1+gg))/pmt:Infinity,bF=isFinite(be)?Math.floor(be):0;
+    return {...r,ne,now,tg,p,lam,mpc,pmt,ks,ok,lnCk:ok?lnC(n,ks):NaN,lnK:ok?lnF(ks):NaN,lnB:ok?binL(ks,n,p):-Infinity,lnP:ok?poisL(ks,lam):-Infinity,
+      geP:ok?poisGE(ks,lam):0,geB:ok?binGE(ks,n,p):0,be,bF,crowd:ne>0?poisLE(bF,ne):NaN,margin:q.margin}});
+  lastPois={P,n,gg,rr,hz};
+  const sel=$('poisMkt');if(sel.options.length!==P.length){sel.innerHTML=P.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}sel.value=String(poisSel);
+  const best=P.filter(x=>x.ok).sort((a,b)=>b.geP-a.geP)[0],worst=P.filter(x=>x.ok).sort((a,b)=>a.geP-b.geP)[0];
+  $('poisTitle').textContent=worst?`Clients an entrant wins: ${worst.short.toLowerCase()} carry the most risk, ${prb(worst.geP)} chance of covering capital in year 1`:'Clients an entrant wins: C(n,k), k! and the Poisson density';
+  const c=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${v}</td>`;
+  $('poisTab').innerHTML=`<thead><tr><th>B2B market</th><th class="n">p</th><th class="n">λ = n·p</th><th class="n">Margin per client</th><th class="n">PMT</th><th class="n">k*</th><th class="n">C(n,k*)</th><th class="n">k*!</th><th class="n">C·k*! = nPk*</th><th class="n">Binomial P(X=k*)</th><th class="n">Poisson P(X=k*)</th><th class="n">P(X ≥ k*) Poisson</th><th class="n">P(X ≥ k*) binomial</th><th class="n">Break-even entrants</th><th class="n">P(entrants ≤ b)</th></tr></thead><tbody>`+
+    P.map(x=>`<tr><td>${esc(x.short)}</td>${c(x.p.toFixed(3))}${c(x.lam.toFixed(2))}${c(esc(money(x.mpc)))}${c(esc(money(x.pmt)))}${c(x.ok?x.ks:'over n','font-weight:700')}${c(x.ok?sci(x.lnCk):'–')}${c(x.ok?sci(x.lnK):'–')}${c(x.ok?sci(x.lnCk+x.lnK):'–')}${c(x.ok?Math.exp(x.lnB).toPrecision(4):'–')}${c(x.ok?Math.exp(x.lnP).toPrecision(4):'–')}${c(prb(x.geP),`font-weight:700;color:${x.geP>=0.9?'var(--blue)':x.geP<0.5?'var(--red)':'inherit'}`)}${c(prb(x.geB))}${c(isFinite(x.be)?x.be.toFixed(2):'n/a')}${c(isFinite(x.crowd)?prb(x.crowd):'n/a')}</tr>`).join('')+'</tbody>';
+  traceP();drawPois()}
+function traceP(){if(!lastPois)return;const {P,n,gg,rr,hz}=lastPois,x=P[poisSel];if(!x)return;const q=E.bizInst[poisSel];
+  const f=v=>nf.format(Math.round(v)),cd=t=>`<code>${t}</code>`;
+  $('traceTitle').textContent=`Calculation trace: ${x.name}`;
+  const L=[
+   `Spend per enterprise F = share × revenue = ${q.share}% × ${f(E.biz.rev)} = ${cd(f(x.F))}`,
+   `Switching probability p = (target − now) ÷ entrants = (${q.tgt}% − ${q.now}%) ÷ ${x.ne} = ${cd(x.p.toFixed(4))}`,
+   `Expected clients λ = n·p = ${f(n)} × ${x.p.toFixed(4)} = ${cd(x.lam.toFixed(3))}`,
+   `Growth g = population + ℧ × real income + inflation = ${E.macro.pop}% + 0.618 × ${E.macro.real}% + ${E.macro.inf}% = ${cd(pct(gg,2))}`,
+   `Margin per client, year 1 = F × margin × (1 + g) = ${f(x.F)} × ${x.margin}% × ${(1+gg).toFixed(4)} = ${cd(f(x.mpc))}`,
+   `PMT of capital = PMT(${E.biz.rate}%, ${hz} yrs, ${f(q.cap)}) = ${cd(f(x.pmt))} a year`]
+  if(x.ok){const rat=Math.exp(x.lnCk+x.lnK-x.ks*Math.log(n)),qq=(n-x.ks)*Math.log(1-x.p);
+   L.push(`Break-even clients k* = ⌈${f(x.pmt)} ÷ ${f(x.mpc)}⌉ = ⌈${(x.pmt/x.mpc).toFixed(3)}⌉ = ${cd(x.ks)}`,
+   `C(n,k*) = n! ÷ (k*!·(n−k*)!) = ${n}! ÷ (${x.ks}!·${n-x.ks}!) = ${cd(sci(x.lnCk))}`,
+   `k*! = ${x.ks}! = ${cd(sci(x.lnK))}`,
+   `Operator interaction: C(n,k*)·k*! = ${sci(x.lnCk)} × ${sci(x.lnK)} = ${cd(sci(x.lnCk+x.lnK))} = n!/(n−k*)! = nPk*, the ordered ways to win k* clients`,
+   `Binomial P(X = k*) = C(n,k*)·p^k*·(1−p)^(n−k*) = ${sci(x.lnCk)} × ${x.p.toFixed(4)}^${x.ks} × ${(1-x.p).toFixed(4)}^${n-x.ks} = ${cd(Math.exp(x.lnB).toPrecision(5))}`,
+   `Poisson P(X = k*) = λ^k*·e^−λ ÷ k*! = ${x.lam.toFixed(3)}^${x.ks} × e^−${x.lam.toFixed(3)} ÷ ${sci(x.lnK)} = ${cd(Math.exp(x.lnP).toPrecision(5))}`,
+   `Binomial ÷ Poisson = (nPk* ÷ n^k*) × (1−p)^(n−k*) ÷ e^−λ = ${rat.toPrecision(4)} × ${Math.exp(qq).toPrecision(4)} ÷ ${Math.exp(-x.lam).toPrecision(4)} = ${cd(Math.exp(x.lnB-x.lnP).toFixed(4))}. Both factors tend to 1 when n is large and p small; here k*/n = ${(x.ks/n).toFixed(3)}, so each is far from 1 but they largely cancel, which is why Poisson stays a close stand-in`,
+   `P(X ≥ k*) = 1 − Σ<sub>k=0..k*−1</sub> P(X = k): Poisson ${cd(prb(x.geP))}, binomial ${cd(prb(x.geB))}`)}
+  else L.push(`Break-even clients k* = ⌈PMT ÷ margin per client⌉ ${x.mpc>0?`= ${Math.ceil(x.pmt/x.mpc)}, more than the ${f(n)} enterprises in the market, so entry cannot cover capital in year 1`:'cannot be met: margin per client is zero'}`);
+  if(isFinite(x.be))L.push(`Over-crowding: break-even entrants b = year-1 plus margin ÷ PMT = ${x.be.toFixed(3)}; with entrants ~ Poisson(${x.ne}), P(entrants ≤ ${x.bF}) = Σ ${x.ne}^j·e^−${x.ne} ÷ j! = ${cd(prb(x.crowd))}`);
+  $('poisTrace').innerHTML=L.map(t=>`<li>${t}</li>`).join('')}
+function drawPois(){if(!lastPois)return;const {P,n}=lastPois,x=P[poisSel],svg=$('poisSvg');if(!x)return;
+  const W=svg.clientWidth||640,nar=W<520,Hh=Math.max(240,Math.min(360,W*0.48));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
+  const sd=Math.sqrt(Math.max(x.lam,1)),k0=Math.max(0,Math.floor(Math.min(x.lam-4.5*sd,x.ok?x.ks-2:Infinity))),k1=Math.min(n,Math.ceil(Math.max(x.lam+4.5*sd,x.ok?x.ks+2:0,k0+6)));
+  const ks=[];for(let k=k0;k<=k1;k++)ks.push(k);
+  const pv=ks.map(k=>Math.exp(poisL(k,x.lam))),bv=ks.map(k=>Math.exp(binL(k,n,x.p))),mx=Math.max(1e-12,...pv,...bv)*1.08;
+  const L=nar?44:56,R=12,T=34,B=40,pw=W-L-R,ph=Hh-T-B,bw=pw/ks.length,X=k=>L+(k-k0+0.5)*bw,Y=v=>T+ph*(1-v/mx);
+  let g='';[0,0.5,1].forEach(f=>{const y=T+ph*(1-f);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--soft)">${(mx*f).toFixed(3)}</text>`});
+  ks.forEach((k,i)=>{const on=x.ok&&k>=x.ks;g+=`<rect x="${(X(k)-bw*0.42).toFixed(1)}" y="${Y(pv[i]).toFixed(1)}" width="${(bw*0.84).toFixed(1)}" height="${(T+ph-Y(pv[i])).toFixed(1)}" fill="var(--blue)" fill-opacity="${on?0.9:0.35}"><title>k = ${k}: Poisson ${pv[i].toPrecision(4)}, binomial ${bv[i].toPrecision(4)}</title></rect>`});
+  g+=`<polyline points="${ks.map((k,i)=>X(k).toFixed(1)+','+Y(bv[i]).toFixed(1)).join(' ')}" fill="none" stroke="#ff5800" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const step=Math.max(1,Math.ceil(ks.length/(nar?7:12)));ks.forEach((k,i)=>{if(i%step===0)g+=`<text x="${X(k)}" y="${T+ph+16}" text-anchor="middle" font-size="12" fill="var(--soft)">${k}</text>`});
+  g+=`<text x="${L+pw/2}" y="${Hh-6}" text-anchor="middle" font-size="12" fill="var(--soft)">Clients won in year 1, k (n = ${n}, λ = ${x.lam.toFixed(1)})</text>`;
+  if(x.ok){const kx=X(x.ks)-bw/2,right=kx<L+pw*0.6;g+=`<line x1="${kx}" x2="${kx}" y1="${T-6}" y2="${T+ph}" stroke="currentColor" stroke-width="2"/>`+
+    `<text x="${right?kx+6:kx-6}" y="${T-12}" text-anchor="${right?'start':'end'}" font-size="13" font-weight="700" fill="currentColor">k* = ${x.ks} · P(X ≥ k*) ${prb(x.geP)}</text>`}
+  svg.innerHTML=g;svg.style.color=ink()}
+$('poisMkt').onchange=e=>{poisSel=+e.target.value||0;traceP();drawPois()};
 function drawBiz(){if(!lastBiz)return;drawSch('bizSvg',lastBiz,'Enterprise');drawGoals()}
 function drawGoals(){const {G}=lastBiz,svg=$('goalSvg'),W=svg.clientWidth||420,nar=W<440,Hh=Math.max(260,W*(nar?0.85:0.82));svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';
   const fs=nar?12:13,cx=W/2,cy=Hh/2+4,rad=Math.max(56,Math.min(nar?W/2-98:W/2-120,Hh/2-48));
@@ -997,7 +1083,7 @@ function shockPanel(){const g=+$('eShock').value/100;$('eShockV').textContent=(g
    `<p class="small" style="margin-top:10px">Needs move by ℧ × the income change and wants by Ω × it, so a ${Math.round(Math.abs(g)*100)}% ${g<0?'fall':'rise'} in income changes needs by ${pct(MHO*g)} and wants by ${pct(OM*g)}. Γ index after the shock: ${A.idx.toFixed(3)}.</p>`}
 $('eShock').oninput=shockPanel;
 $('eUseLab').onclick=()=>{E.alg=$('alg').value.trim();$('eAlg').value=E.alg;persist();update()};
-const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP);drawSch();drawBiz()}});ro2.observe($('hexSvg'));ro2.observe($('bizSvg'));ro2.observe($('goalSvg'));ro2.observe($('schSvg'));ro2.observe($('projSvg'));
+const ro2=new ResizeObserver(()=>{if(lastR){drawHex(lastR);drawProj(lastP);drawSch();drawBiz();drawPois()}});ro2.observe($('hexSvg'));ro2.observe($('bizSvg'));ro2.observe($('goalSvg'));ro2.observe($('schSvg'));ro2.observe($('projSvg'));ro2.observe($('poisSvg'));
 
 /* ---------- scenarios ---------- */
 function renderScens(){$('eScens').innerHTML=scens.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button><button data-x="${i}" aria-label="Delete ${esc(s.name)}">×</button>`).join('')}
@@ -1006,6 +1092,43 @@ $('eScens').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   try{localStorage.setItem(SKEY,JSON.stringify(scens))}catch(e){};renderScens()};
 $('eSaveScen').onclick=()=>{const name=[E.area,E.country].filter(Boolean).join(', ')||'Scenario';scens=scens.filter(s=>s.name!==name);scens.unshift({name,E:clone(E)});scens=scens.slice(0,12);
   try{localStorage.setItem(SKEY,JSON.stringify(scens))}catch(e){};renderScens();$('eStatus').textContent=`Saved “${name}” in this browser.`};
+
+
+/* ---------- official figures (UBOS, Bank of Uganda, URA) ---------- */
+const UNPHC='https://statistics.ubos.org/nphc/reports/National-Population-and-Housing-Census-2024-Final-Report-Volume-1-Main.pdf',UKLA='https://statistics.ubos.org/nphc/reports/Kampala-Capital-City-Census-2024-Profile-Report.pdf',UCOBE='https://www.ubos.org/wp-content/uploads/publications/2019_20-CENSUS-OF-BUSINESS-ESTABLISHMENTS-REPORT_FINAL.pdf',UHH='https://cparuganda.com/2025/08/19/uganda-national-household-survey-2023-24/',UINF='https://www.monitor.co.ug/uganda/news/national/high-food-prices-and-transport-charges-push-up-uganda-s-inflation-to-7-2-per-cent-5690896';
+const OFF=[
+ ['Uganda population',45905417,'n','May 2024','UBOS, National Population and Housing Census 2024',UNPHC,'Context'],
+ ['Population growth, 2014–2024 average',2.9,'%','2014–2024','UBOS, NPHC 2024 Final Report Vol. 1',UNPHC,'Used: population growth'],
+ ['Kampala population',1797722,'n','2024','UBOS, Kampala Capital City Census 2024 Profile (673,957 aged 0–17 + 1,123,765 aged 18+)',UKLA,'Context'],
+ ['Kampala households',529057,'n','2024','UBOS, Kampala Capital City Census 2024 Profile (from search summary; verify in the report)',UKLA,'Check'],
+ ['Kampala average household size',2.9,'x','2024','UBOS, Kampala Capital City Census 2024 Profile',UKLA,'Check'],
+ ['Average monthly household consumption, Uganda',566666,'u','2023/24','UBOS, Statistical Abstract 2024 (UNHS 2023/24)','https://www.ubos.org/wp-content/uploads/publications/The-Annual-Statistical-Abstract-2024.pdf','Check'],
+ ['Monthly consumption per adult equivalent, Kampala',302179,'u','2023/24','UNHS 2023/24 summary',UHH,'Context'],
+ ['Food share of household budget, Kampala',26.6,'%','2023/24','UNHS 2023/24 summary',UHH,'Check'],
+ ['Headline inflation, 12 months to November 2026',7.2,'%','Nov 2026','UBOS CPI, reported by the Daily Monitor',UINF,'Used: inflation'],
+ ['Core inflation, 12 months to November 2026',5.3,'%','Nov 2026','UBOS CPI, reported by the Daily Monitor',UINF,'Context'],
+ ['Central Bank Rate',12,'%','9 Nov 2026','Bank of Uganda MPC, reported by allAfrica','https://allafrica.com/stories/202611100498.html','Context'],
+ ['Weighted average lending rate, shilling loans',17.4,'%','Jul–Sep 2026','Bank of Uganda data, reported by the Daily Monitor','https://www.monitor.co.ug/uganda/business/finance/if-ugandans-repay-better-why-aren-t-loans-cheaper--5687516','Used: lending rate'],
+ ['Business establishments, Uganda',686700,'n','2019/20','UBOS, Census of Business Establishments 2019/20',UCOBE,'Check'],
+ ['Business establishments, Kampala',156225,'n','2019/20','UBOS COBE 2019/20 (22.8% of the total)',UCOBE,'Check'],
+ ['Kampala establishments with turnover above UGX 10M',77.1,'%','2019/20','UBOS COBE 2019/20, reported by SoftPower News','https://softpower.ug/ugandas-business-count-surges-nearly-50-in-ten-years-ubos-finds/','Context'],
+ ['Corporate income tax rate',30,'%','2026/27','URA; Income Tax Act','https://ura.go.ug/en/general-faqs/','Used: corporate tax'],
+ ['Presumptive tax turnover threshold',150000000,'u','2026/27','Income Tax Act, PwC Uganda tax data card 2026/27','https://www.pwc.com/ug/en/assets/pdf/tax-datacard-2026-2027.pdf','Check']];
+const offV=i=>OFF[i][1];
+function offPanel(){
+  const fv=(v,u)=>u==='%'?v.toFixed(1)+'%':u==='u'?'UGX '+nf.format(v):u==='x'?v.toFixed(2):nf.format(v);
+  $('offTab').innerHTML=`<thead><tr><th>Figure</th><th class="n">Value</th><th>Period</th><th>Source</th><th>Role in the model</th></tr></thead><tbody>`+
+    OFF.map(([l,v,u,y,s,url,r])=>`<tr><td>${esc(l)}</td><td class="n" style="font-weight:700">${esc(fv(v,u))}</td><td>${esc(y)}</td><td><a href="${esc(url)}" target="_blank" rel="noopener">${esc(s)}</a></td><td>${esc(r)}</td></tr>`).join('')+'</tbody>';
+  const m=E.macro,b=E.biz,pph=offV(2)/offV(3),sr=m.spend/offV(5),food=E.cats[0]?E.cats[0].share:0,dens=offV(13)/offV(3)*1e4,real=m.rate-m.inf;
+  const C=[
+   ['Persons per Kampala household = population ÷ households',`${nf.format(offV(2))} ÷ ${nf.format(offV(3))} = ${pph.toFixed(2)}`,`Report gives ${offV(4).toFixed(2)}`,Math.abs(pph-offV(4))<0.15,'Reconciles','Does not reconcile: check the household count in the report'],
+   ['Model spend per household ÷ UNHS national average',`${nf.format(m.spend)} ÷ ${nf.format(offV(5))} = ${sr.toFixed(2)}`,'Kampala sits above the national mean',sr>=0.8&&sr<=2,'Plausible','Outside 0.8–2×: review monthly spend'],
+   ['Model food and household goods share vs Kampala food share',`${food}% vs ${offV(7)}%`,'Model line also covers household goods',food>=offV(7),'Consistent','Below the published food share'],
+   ['Enterprises in the model ÷ Kampala establishments',`${nf.format(b.n)} ÷ ${nf.format(offV(13))} = ${pct(b.n/offV(13),3)}`,`${nf.format(dens)} establishments per 10,000 Kampala households`,b.n<=offV(13),'A sample of the market','More enterprises than Kampala has'],
+   ['Revenue per enterprise vs presumptive tax threshold',`${nf.format(b.rev)} vs ${nf.format(offV(16))}`,'Below the threshold, presumptive tax may apply instead of 30%',b.rev>=offV(16),'Corporate tax applies','Below threshold: presumptive regime may apply'],
+   ['Real lending rate = lending rate − inflation',`${m.rate}% − ${m.inf}% = ${real.toFixed(1)}%`,`Central Bank Rate ${offV(10)}% is the floor`,m.rate>=offV(10),'Above the policy rate','Below the policy rate']];
+  $('offChk').innerHTML=`<thead><tr><th>Check</th><th>Calculation</th><th>Note</th><th>Result</th></tr></thead><tbody>`+
+    C.map(([a,c,n,ok,y,no])=>`<tr><td>${esc(a)}</td><td><code>${esc(c)}</code></td><td>${esc(n)}</td><td class="${ok?'flag-ok':'flag-no'}">${esc(ok?y:no)}</td></tr>`).join('')+'</tbody>'}
 
 /* ---------- official figures by web search ---------- */
 const num=(v,lo,hi)=>{const n=typeof v==='object'&&v?v.value:v;const x=typeof n==='string'?parseFloat(n.replace(/,/g,'')):n;return typeof x==='number'&&isFinite(x)&&x>=lo&&x<=hi?x:null};
@@ -1016,7 +1139,7 @@ $('eFetch').onclick=async()=>{
   let lim=null;try{lim=await sample.limits()}catch(e){}
   if(!lim?.webSearch){st.textContent='Web search is not available in this view, so figures cannot be fetched with sources. Type them in from your statistics bureau.';return}
   const place=[E.area,E.country].filter(Boolean).join(', ');
-  const prompt=`You are filling an economic model of household needs and wants for ${place}. Search official sources first: the national statistics bureau (for Uganda this is the Uganda Bureau of Statistics, UBOS, ubos.org, including the Uganda National Household Survey), then the central bank and the World Bank. Use the most recent figures and the smallest area they are published for; if only national or regional figures exist, use those and say so.
+  const prompt=`You are filling an economic model of household needs and wants for ${place}. Search official sources first: the national statistics bureau (for Uganda this is the Uganda Bureau of Statistics, UBOS, ubos.org, including the Uganda National Household Survey), then government sites under gov.ug and go.ug (Bank of Uganda bou.or.ug for the central bank rate and lending rates, Ministry of Finance finance.go.ug, Uganda Revenue Authority ura.go.ug for tax rates, Kampala Capital City Authority kcca.go.ug, Uganda Investment Authority), then the World Bank. Prefer the UBOS National Population and Housing Census 2024, the Census of Business Establishments and the monthly CPI release. Use the most recent figures and the smallest area they are published for; if only national or regional figures exist, use those and say so.
 Return JSON only, no prose, in this shape (use null for anything you cannot find; numbers are plain numbers, no commas):
 {"currency":"ISO code","households":{"value":n,"year":"","source":""},"monthlySpendPerHousehold":{"value":n,"year":"","source":"","note":"nominal, local currency"},
 "inflationPct":{"value":n,"year":"","source":""},"businessEstablishments":{"value":n,"year":"","source":"","note":"number of business establishments in the area, e.g. UBOS Census of Business Establishments"},"corporateTaxPct":{"value":n,"year":"","source":""},"lendingRatePct":{"value":n,"year":"","source":""},"populationGrowthPct":{"value":n,"year":"","source":""},"realIncomeGrowthPct":{"value":n,"year":"","source":""},
