@@ -66,3 +66,7 @@ result. [`docs/compute-pipeline.md`](docs/compute-pipeline.md).
 ### ζ ladder and column matching
 
 `backend/zeta_ladder.py` rebuilds the ζ ladder (ξ(n) = ξ(n−1) + k(ζ(n) − 1) + σ²ω cos θ, steps 5–105) at 110 digits, solves k in closed form, and maps each step to the cube state (R U)ⁿ, a 105-step period. `backend/columns.py` finds which columns of a table are functions of which. Review and checks: `docs/zeta-ladder.md`. API: `GET /v1/ladder`, `POST /v1/compute` with `kind: "table"`.
+
+## The cube engine applied to the economy
+
+The economics section ends with seven live cards that apply the cube engine's tools to the hexagamma model: the multiplier as a series, two-sector circulation as a 2 × 2 matrix, the hexagon's Laplacian spectrum, entry sequencing by Lehmer numbering, Beatty rotations, a 27-scenario tensor and a column audit. See [docs/applied-maths.md](docs/applied-maths.md).

@@ -550,6 +550,12 @@ footer{background:var(--deep);color:#dbe5ff}
       <h3 id="catTitle">Where entry pays most: Ω-weighted open margin by category</h3>
       <div id="eBars"></div>
     </div>
+    <div class="panel" style="margin-top:20px" id="applied">
+      <h3>The cube engine at work on this economy</h3>
+      <p class="small" style="max-width:86ch">Each tool built for the cube, the ζ ladder and the compute pipeline, applied to the model above. Every card asks an economic question, names the tool, and computes the answer live from the current location, split and settings, with its own checks. Change anything above and the cards recompute.</p>
+      <div class="scroll"><table class="etab" id="apMap"></table></div>
+      <div id="apCards"></div>
+    </div>
   </div>
 </section>
 
@@ -1220,7 +1226,7 @@ function update(){
   $('catTitle').textContent=`Where entry pays most: ${srt[0]?.name||'none'} leads on Ω-weighted open margin`;
   $('eBars').innerHTML=srt.map(r=>`<div class="hb"><span>${esc(r.name)}</span><div class="bar ${r.need?'need':'want'}" style="width:${(r.w/mw*100).toFixed(1)}%"></div><span class="v">${esc(money(r.w))}</span></div>`).join('')+
     `<div class="legend"><span><i style="background:var(--blue)"></i>Need, × Ω 1.618</span><span><i style="background:#ff5800"></i>Want, × ℧ 0.618</span></div>`;
-  tensorPanel(R);shockPanel();instPanel(R)}
+  tensorPanel(R);shockPanel();instPanel(R);document.dispatchEvent(new Event('tl:econ'))}
 
 function instPanel(R){
   const hh=Math.max(1,E.macro.hh),ir=E.instRates;
@@ -1379,7 +1385,7 @@ function poisPanel(rows,gg,rr,hz,n){
   const c=(v,st='')=>`<td class="n"${st?` style="${st}"`:''}>${v}</td>`;
   $('poisTab').innerHTML=`<thead><tr><th>B2B market</th><th class="n">p</th><th class="n">λ = n·p</th><th class="n">Margin per client</th><th class="n">PMT</th><th class="n">k*</th><th class="n">C(n,k*)</th><th class="n">k*!</th><th class="n">C·k*! = nPk*</th><th class="n">Binomial P(X=k*)</th><th class="n">Poisson P(X=k*)</th><th class="n">P(X ≥ k*) Poisson</th><th class="n">P(X ≥ k*) binomial</th><th class="n">Break-even entrants</th><th class="n">P(entrants ≤ b)</th></tr></thead><tbody>`+
     P.map(x=>`<tr><td>${esc(x.short)}</td>${c(x.p.toFixed(3))}${c(x.lam.toFixed(2))}${c(esc(money(x.mpc)))}${c(esc(money(x.pmt)))}${c(x.ok?x.ks:'over n','font-weight:700')}${c(x.ok?sci(x.lnCk):'–')}${c(x.ok?sci(x.lnK):'–')}${c(x.ok?sci(x.lnCk+x.lnK):'–')}${c(x.ok?Math.exp(x.lnB).toPrecision(4):'–')}${c(x.ok?Math.exp(x.lnP).toPrecision(4):'–')}${c(prb(x.geP),`font-weight:700;color:${x.geP>=0.9?'var(--blue)':x.geP<0.5?'var(--red)':'inherit'}`)}${c(prb(x.geB))}${c(isFinite(x.be)?x.be.toFixed(2):'n/a')}${c(isFinite(x.crowd)?prb(x.crowd):'n/a')}</tr>`).join('')+'</tbody>';
-  traceP();drawPois();mcPanel()}
+  traceP();drawPois();mcPanel();document.dispatchEvent(new Event('tl:econ'))}
 function traceP(){if(!lastPois)return;const {P,n,gg,rr,hz}=lastPois,x=P[poisSel];if(!x)return;const q=E.bizInst[poisSel];
   const f=v=>nf.format(Math.round(v)),cd=t=>`<code>${t}</code>`;
   $('traceTitle').textContent=`Calculation trace: ${x.name}`;
@@ -1778,6 +1784,12 @@ $('lgAdd').onclick=async()=>{const nb=await lgBlocksFromInputs();lgLocal=lgLocal
 $('lgClear').onclick=()=>{lgLocal=[];try{localStorage.removeItem('ckkLedgerLocal')}catch(e){}lgRender()};
 $('lgDown').onclick=async()=>{const ch=lgChain(),txt=JSON.stringify({name:'C(n,k)·k! ledger',head:ch[ch.length-1].hash,length:ch.length,blocks:ch},null,1)+'\n',st=$('lgStatus');let dl=null;try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}if(dl){try{await dl.save({filename:'ckk-ledger.json',data:txt});st.textContent='Saved ckk-ledger.json ('+ch.length+' blocks). Check it with: python3 ledger/verify.py ckk-ledger.json'}catch(e){st.textContent='Download not saved ('+(e&&e.code||'unavailable')+').'}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='ckk-ledger.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 thPanel();
+/* read-only view of the live model for the applied-maths panel; scenario() reruns the model on a copy of the inputs */
+window.__tensorLabEcon={get R(){return lastR},get P(){return lastP},get pois(){return lastPois},get E(){return clone(E)},NODES,SHORT,NPV,PMT,IRR,money,
+  scenario(o){const save=E;E=clone(E);try{if(o.capture!=null)E.cats=E.cats.map(c=>({...c,capture:Math.min(100,c.capture*o.capture)}));
+    if(o.margin!=null)E.cats=E.cats.map(c=>({...c,margin:c.margin*o.margin}));if(o.rate!=null)E.macro.rate=Math.max(0,save.macro.rate+o.rate);
+    if(o.mpc!=null)E.macro.mpc=Math.min(0.99,Math.max(0,save.macro.mpc+o.mpc));
+    const R=calc(0),P=project(R),M=micro(P);return {k:R.k,l:R.l,income:R.captured*R.k,npvE:M[0].npv,npvP:M[1].npv}}finally{E=save}}};
 buildCats();fillFields();renderScens();update();
 }
 </script>
@@ -2232,6 +2244,158 @@ function draw(){let L;try{L=ladder(+$('zlSig').value,+$('zlTgt').value)}catch(e)
 window.__tensorLabLadder={ladder,tsv,zm1,cube,draw};
 window.__tensorLabColumns={analyse,render:renderTable,parse};
 ['zlSig','zlTgt'].forEach(id=>$(id).addEventListener('input',draw));draw();
+})();
+</script>
+<script>
+/* The cube engine at work on the economy: each tool of the cube engine applied to the live hexagamma model.
+   Reads window.__tensorLabEcon (the model), runs window.__tensorLabCompute (the same pipeline as POST /v1/compute). */
+(()=>{const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tick=p=>p?'<b style="color:#1a7f37">✓</b>':'<b style="color:#c62828">✗</b>';
+const chk=(check,pass,detail='')=>({check,pass:!!pass,detail});
+const g=(x,d=6)=>x==null||!isFinite(x)?'n/a':String(+(+x).toPrecision(d));
+const pc=(x,d=1)=>isFinite(x)?(100*x).toFixed(d)+'%':'n/a';
+const frac=s=>{const[a,b]=String(s).split('/');return Number(a)/(b?Number(b):1)};
+const D4=10000,r4=x=>Math.round(x*D4);                 // parameters as exact fractions p/10000 so the pipeline can match them exactly
+const list=cs=>`<ul class="calc" style="list-style:none;padding-left:0;margin-top:6px">${cs.map(c=>`<li>${tick(c.pass)} ${esc(c.check)}${c.detail?` <span class="small">(${esc(c.detail)})</span>`:''}</li>`).join('')}</ul>`;
+function card(no,title,q,tool,body,checks){const ok=checks.every(c=>c.pass);
+  return `<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px"><h3 style="font-size:16px">${no} · ${esc(title)} ${tick(ok)}</h3>
+  <p class="small" style="max-width:86ch"><b>Economic question.</b> ${q}<br><b>Cube-engine tool.</b> ${tool}</p>${body}${list(checks)}</div>`}
+
+/* 1 · the local multiplier is a geometric series: the regression pipeline recovers its ratio and companion matrix */
+function multiplier(EC,C){const R=EC.R,E=EC.E,c=E.macro.mpc,l=R.l,p=r4(c*l),X=BigInt(Math.max(1,Math.round(R.captured)));
+  const vals=[];for(let n=0;n<10;n++)vals.push(`${X*BigInt(p)**BigInt(n)}/${BigInt(D4)**BigInt(n)}`);
+  const res=C.compute({kind:'series',values:vals,predict:3}),m=(res.models||[])[0]||{},ratio=m.coefficients?frac(m.coefficients[0]):NaN;
+  const Xn=Number(X),sum=Xn/(1-p/D4),model=Xn*R.k;let s=0,t=Xn;for(let n=0;n<2000;n++){s+=t;t*=p/D4}
+  const ev=m.matrix&&m.matrix.eigenvalues?m.matrix.eigenvalues[0].re:NaN;
+  const checks=[...(res.checks||[]).slice(0,3),chk('the rule found is a(n) = r·a(n−1) with r = c·l exactly',m.order===1&&Math.abs(ratio-p/D4)<1e-15,`r = ${p}/${D4}`),
+    chk('1 × 1 companion matrix: its eigenvalue is r, and |r| < 1, so the rounds die out',Math.abs(ev-p/D4)<1e-12&&p<D4,`λ = ${g(ev)}`),
+    chk('Σ rounds = X ÷ (1 − r) = X·k, the model\'s multiplier (r rounded to 4 decimals)',Math.abs(sum-model)/model<1e-3&&Math.abs(s-sum)/sum<1e-9,`${EC.money(sum)} vs ${EC.money(model)}`)];
+  const body=`<p class="small">First-round local spending X = ${esc(EC.money(Xn))}; each round re-spends the share r = c·l = ${g(c,4)} × ${g(l,4)} ≈ ${p}/${D4} locally. Rounds given to the pipeline: <code>${esc(vals.slice(0,4).map(v=>EC.money(frac(v))).join(', '))}, …</code></p>
+   <p><b>Solution:</b> <code>${esc(res.solution?.rule||'none')}</code>; total local income = X ÷ (1 − r) = <b>${esc(EC.money(sum))}</b>, multiplier ${g(1/(1-p/D4),5)}× (model: ${g(R.k,5)}×). After three rounds ${pc(1-(p/D4)**3)} of the total has arrived.</p>`;
+  return card(1,'The local multiplier as a series',`How much local income does a shilling of local spending create, and how fast does it arrive?`,
+    `series regression and matrix-array matching (Compute → series). The re-spending rounds are a geometric series; the pipeline finds a(n) = r·a(n−1) from the rounds alone, as a 1 × 1 companion matrix whose eigenvalue r must be below 1.`,body,checks)}
+
+/* 2 · two-sector circulation: households <-> local enterprises as a 2 x 2 matrix (input-output) */
+function sectors(EC,C){const R=EC.R,E=EC.E,cl=r4(E.macro.mpc*R.l),w=r4((E.split.ind+E.split.com)/100*(R.captured?R.pool/R.captured:0)),
+  nowAvg=E.bizInst.reduce((s,q)=>s+q.now,0)/E.bizInst.length/100,b=r4((1-E.biz.gm/100)*nowAvg);
+  const M=[[0,w/D4],[cl/D4,b/D4]],res=C.compute({kind:'matrix2',matrix:[['0',`${w}/${D4}`],[`${cl}/${D4}`,`${b}/${D4}`]],seed:['1','0'],terms:12});
+  const tr=b/D4,det=-(w/D4)*(cl/D4),disc=tr*tr-4*det,rho=Math.max(Math.abs((tr+Math.sqrt(Math.max(0,disc)))/2),Math.abs((tr-Math.sqrt(Math.max(0,disc)))/2));
+  const dI=1-b/D4-(w/D4)*(cl/D4),Ht=(1-b/D4)/dI,Ft=(cl/D4)/dI;let x=[1,0],sH=0,sF=0;for(let n=0;n<3000;n++){sH+=x[0];sF+=x[1];x=[M[0][0]*x[0]+M[0][1]*x[1],M[1][0]*x[0]+M[1][1]*x[1]]}
+  const sol=res.solution||{},m=(res.models||[]).find(q=>q.matrix)||{};
+  const checks=[...(res.checks||[]).filter(c=>/Cayley|recovers|reproduces/i.test(c.check)).slice(0,3),
+    chk('dominant eigenvalue ρ(M) < 1: circulation converges (Hawkins–Simon condition for this 2 × 2 system)',rho<1,`ρ = ${g(rho)}`),
+    chk('Leontief inverse (I − M)⁻¹ equals the sum of all rounds Σ Mⁿ',Math.abs(sH-Ht)<1e-9*Ht&&Math.abs(sF-Ft)<1e-9*Math.max(1,Ft),`H ${g(Ht)}, F ${g(Ft)}`)];
+  const body=`<p class="small">Per round, households spend c·l = ${cl}/${D4} of what they receive at local enterprises; enterprises buy b = (1 − gross margin) × local share of B2B inputs = ${b}/${D4} from each other, and pay w = (individuals + community share) × margin rate = ${w}/${D4} back to households.</p>
+   <div class="scroll"><table class="etab"><tr><th>M</th><th class="n">from households</th><th class="n">from enterprises</th></tr><tr><td>to households</td><td class="n">0</td><td class="n">${g(w/D4,4)}</td></tr><tr><td>to enterprises</td><td class="n">${g(cl/D4,4)}</td><td class="n">${g(b/D4,4)}</td></tr></table></div>
+   <p><b>Solution:</b> household receipts follow <code>${esc(sol.rule||'none')}</code> (trace ${g(tr,4)}, determinant ${g(det,4)}). One new shilling of household income becomes <b>${g(Ht,5)}</b> shillings of household receipts (the first shilling included) and <b>${g(Ft,5)}</b> of local enterprise revenue in total; ρ(M) = ${g(rho,5)}, so each round keeps at most ${pc(rho)} of the last.</p>`;
+  return card(2,'Two-sector circulation: households and local enterprises',`When spending circulates between households and local firms, including firms buying from each other, where does it end up?`,
+    `the 2 × 2 matrix pipeline (Compute → 2 × 2 matrix): Cayley–Hamilton gives the recurrence a(n) = tr·a(n−1) − det·a(n−2), the eigenvalues give the decay rate, and (I − M)⁻¹ is the input–output (Leontief) total.`,body,checks)}
+
+/* 3 · the hexagamma ring as a graph: Laplacian spectrum, the Γ(√6) index, diffusion */
+function hexagon(EC){const v=EC.R.nodes.slice(),n=6,tot=v.reduce((a,b)=>a+b,0),q2=v.reduce((a,b)=>a+b*b,0);
+  const lam=k=>2-2*Math.cos(2*Math.PI*k/n),en={};for(let k=0;k<n;k++){let re=0,im=0;for(let j=0;j<n;j++){re+=v[j]*Math.cos(2*Math.PI*j*k/n);im-=v[j]*Math.sin(2*Math.PI*j*k/n)}
+    const L=+lam(k).toFixed(12);en[L]=(en[L]||0)+(re*re+im*im)/n}
+  const vLv=v.reduce((s,x,i)=>s+(x-v[(i+1)%n])**2,0),gam=tot/(Math.sqrt(6)*Math.sqrt(q2));
+  const h=0.25,mean=tot/n;let u=v.slice(),steps=0;const hist=[u];while(Math.max(...u.map(x=>Math.abs(x-mean)))>0.01*mean&&steps<500){u=u.map((x,i)=>x-h*(2*x-u[(i+5)%n]-u[(i+1)%n]));steps++;if(steps<=4)hist.push(u)}
+  const checks=[chk('Parseval: Σ energy over the eigenvalues = Σ v²',Math.abs(Object.values(en).reduce((a,b)=>a+b,0)-q2)<=1e-9*q2),
+    chk('Γ(√6)² = share of the energy in the λ = 0 (equal-shares) mode',Math.abs(gam*gam-en[0]/q2)<1e-12&&Math.abs(gam-EC.R.idx)<1e-12,`Γ = ${g(gam,6)}, Γ² = ${pc(gam*gam,2)}`),
+    chk('vᵀLv = Σ λ × energy = Σ over the six links of (difference)²',Math.abs(Object.entries(en).reduce((s,[l,e])=>s+l*e,0)-vLv)<=1e-9*Math.max(1,vLv)),
+    chk('diffusion keeps the total (money moves, it is not created): stable for h ≤ 2/λmax = 0.5',Math.abs(u.reduce((a,b)=>a+b,0)-tot)<=1e-9*tot&&h<=0.5)];
+  const body=`<div class="scroll"><table class="etab"><tr><th>λ (ring Laplacian)</th><th>Pattern on the hexagon</th><th class="n">Energy share</th></tr>${[[0,'equal value at every node'],[1,'a smooth tilt: one side of the hexagon richer than the other'],[3,'a three-fold pattern: alternate pairs'],[4,'neighbour against neighbour']].map(([l,t])=>`<tr><td>${l}</td><td>${t}</td><td class="n">${pc((en[l]||0)/q2,2)}</td></tr>`).join('')}</table></div>
+   <div class="scroll" style="margin-top:8px"><table class="etab"><tr><th>Node</th>${hist.map((_,i)=>`<th class="n">step ${i}</th>`).join('')}</tr>${v.map((_,j)=>`<tr><td>${esc(EC.SHORT[j])}</td>${hist.map(w=>`<td class="n">${pc(w[j]/tot)}</td>`).join('')}</tr>`).join('')}</table></div>
+   <p><b>Solution:</b> ${pc(gam*gam,1)} of the network's value-energy is evenly shared (this is Γ(√6)², the index on the hexagon above); the largest imbalance is the λ = ${Object.entries(en).filter(([l])=>+l>0).sort((a,b)=>b[1]-a[1])[0][0]} pattern. Transfers between neighbouring nodes at rate h = ${h} would bring every node within 1% of an equal share in ${steps} rounds; the slowest pattern (λ = 1) shrinks by 1 − h = ${1-h} a round.</p>`;
+  return card(3,'Hexagamma balance: the network\'s Laplacian spectrum',`How evenly is value spread over the six hexagamma nodes, and which imbalance dominates?`,
+    `the lattice Laplacian and diffusion, applied to the hexagon ring (each node linked to its two neighbours, as drawn). Its eigenvalues are 0, 1, 1, 3, 3, 4. The Γ(√6) symbiosis index turns out to be exactly the square root of the λ = 0 energy share.`,body,checks)}
+
+/* 4 · entry sequencing: numbering every order of the five B2B markets, as the cube engine numbers states */
+const fact=n=>n<2?1:n*fact(n-1);
+function rank(p){let r=0;const n=p.length;for(let i=0;i<n;i++){let d=0;for(let j=i+1;j<n;j++)if(p[j]<p[i])d++;r+=d*fact(n-1-i)}return r}
+function unrank(r,n){const pool=[...Array(n).keys()],out=[];for(let i=n-1;i>=0;i--){const f=fact(i),d=Math.floor(r/f);r%=f;out.push(pool.splice(d,1)[0])}return out}
+function sequencing(EC){const X=EC.pois;if(!X)return '';const{P,gg,rr,hz}=X,E=EC.E,n=P.length,cap=P.map((_,i)=>Math.max(0,E.bizInst[i].cap)),cf=P.map(x=>Math.max(0,x.lam*x.mpc));
+  const inp=$('apC0'),C0=inp&&inp.value!==''?Math.max(0,+inp.value):Math.max(...cap);
+  function sim(o){let cash=C0,npv=0,nx=0;const at=[];const enter=t=>{while(nx<n&&cash>=cap[o[nx]]){cash-=cap[o[nx]];npv-=cap[o[nx]]/(1+rr)**t;at.push([o[nx],t]);nx++}};enter(0);
+    for(let t=1;t<=hz;t++){let c=0;for(const[i,t0]of at)if(t>t0)c+=cf[i]*(1+gg)**(t-t0-1);cash+=c;npv+=c/(1+rr)**t;enter(t)}return {npv,entered:at.length,at}}
+  const all=[];for(let r=0;r<fact(n);r++){const o=unrank(r,n);all.push({r,o,...sim(o)})}
+  const best=all.slice().sort((a,b)=>b.npv-a.npv),solo=P.map((x,i)=>{let s=-cap[i];for(let t=1;t<=hz;t++)s+=cf[i]*(1+gg)**(t-1)/(1+rr)**t;return s});
+  const hNPV=[...Array(n).keys()].sort((a,b)=>solo[b]-solo[a]),hCheap=[...Array(n).keys()].sort((a,b)=>cap[a]-cap[b]);
+  const H1=all[rank(hNPV)],H2=all[rank(hCheap)],nm=o=>o.map(i=>P[i].short).join(' → ');
+  const pre=new Set(all.map(a=>a.o.slice(0,3).join())).size;
+  const checks=[chk(`${fact(n)} orders = ${n}! = C(${n},${n})·${n}!, each with its own number 0 … ${fact(n)-1}`,all.length===fact(n)&&new Set(all.map(a=>a.o.join())).size===fact(n)),
+    chk('numbering is one-to-one: rank(unrank(r)) = r for every r (the cube engine\'s Lehmer code)',all.every(a=>rank(a.o)===a.r)),
+    chk(`first three entries: ${pre} = C(${n},3)·3! = ${n}P3 ordered choices, as in the C(n,k)·k! ledger`,pre===fact(n)/fact(n-3)),
+    chk('the best order is at least as good as both rules of thumb',best[0].npv>=H1.npv-1e-6&&best[0].npv>=H2.npv-1e-6)];
+  const body=`<div class="fields" style="max-width:420px"><label for="apC0">Starting capital (default: the largest single market's capital)</label><input id="apC0" type="number" min="0" step="1000000" value="${inp?inp.value:''}" placeholder="${Math.round(C0)}"></div>
+   <p class="small">Each market needs its capital (${P.map((x,i)=>`${esc(x.short)} ${esc(EC.money(cap[i]))}`).join(', ')}) and earns expected clients λ × margin per client a year, growing ${pc(gg)}. The entrant enters the next market in its order as soon as cash allows; NPV at ${pc(rr)} over ${hz} years.</p>
+   <div class="scroll"><table class="etab"><tr><th class="n">Order number</th><th>Entry order</th><th class="n">NPV</th><th class="n">Markets entered</th></tr>${best.slice(0,5).map(a=>`<tr><td class="n">${a.r}</td><td>${esc(nm(a.o))}</td><td class="n">${esc(EC.money(a.npv))}</td><td class="n">${a.entered} of ${n}</td></tr>`).join('')}
+   <tr><td class="n">${H1.r}</td><td>Rule of thumb: highest stand-alone NPV first</td><td class="n">${esc(EC.money(H1.npv))}</td><td class="n">${H1.entered} of ${n}</td></tr><tr><td class="n">${H2.r}</td><td>Rule of thumb: cheapest first</td><td class="n">${esc(EC.money(H2.npv))}</td><td class="n">${H2.entered} of ${n}</td></tr>
+   <tr><td class="n">${best[best.length-1].r}</td><td>Worst order: ${esc(nm(best[best.length-1].o))}</td><td class="n">${esc(EC.money(best[best.length-1].npv))}</td><td class="n">${best[best.length-1].entered} of ${n}</td></tr></table></div>
+   <p><b>Solution:</b> enter in order number ${best[0].r}: ${esc(nm(best[0].o))}, NPV ${esc(EC.money(best[0].npv))}, ${best[0].npv-Math.max(H1.npv,H2.npv)<1?'the same as the better rule of thumb':esc(EC.money(best[0].npv-Math.max(H1.npv,H2.npv)))+' more than the better rule of thumb'} and ${esc(EC.money(best[0].npv-best[best.length-1].npv))} more than the worst order.</p>`;
+  return card(4,'Which B2B market to enter first',`With limited capital, in which order should an entrant take on the five B2B markets, so early cash funds later entries?`,
+    `state numbering: the cube engine gives every cube position a number by a mixed-radix (Lehmer) code; the same code numbers all ${fact(n)} entry orders, so each can be valued and compared. The ordered choices are counted by C(n,k)·k!.`,body,checks)}
+
+/* 5 · balanced rotation: Beatty sequences schedule two activities as evenly as possible */
+function rotation(EC){const R=EC.R,need=R.rows.filter(r=>r.need).reduce((s,r)=>s+r.open,0),p=R.open?need/R.open:0,N=365;
+  const A=d=>Math.floor((d+1)*p+1e-12)>Math.floor(d*p+1e-12);let cnt=0,dev=0,blk=0;const days=[];
+  for(let d=1;d<=N;d++){if(A(d))cnt++;dev=Math.max(dev,Math.abs(cnt-d*p));blk=Math.max(blk,Math.abs(Math.min(d,Math.round(N*p))-d*p));if(d<=42)days.push(A(d))}
+  const beta=window.__tensorLabCube?.constants?.beta||2.348796958151333,q=1/beta;const Bset=new Set();for(let n=1;n*beta<N+1;n++)Bset.add(Math.floor(n*beta));
+  const gam=window.__tensorLabCube?.constants?.gamma||beta/(beta-1),Gset=new Set();for(let n=1;n*gam<N+1;n++)Gset.add(Math.floor(n*gam));
+  let okB=Math.abs(1/beta+1/gam-1)<1e-12;for(let d=1;d<=N;d++){const a=Math.floor((d+1)*q)>Math.floor(d*q);if(a!==Bset.has(d)||a===Gset.has(d)){okB=false;break}}
+  const checks=[chk('every day goes to exactly one line, and after any number of days the Needs count is within 1 day of its share',dev<1,`largest gap ${g(dev,4)} days over ${N} days`),
+    chk(`with share 1/β (β = φ + κ from the cube engine) the Needs days are exactly the Beatty sequence ⌊nβ⌋, and the Wants days ⌊nγ⌋ (Rayleigh's theorem)`,okB),
+    chk('a block schedule (all Needs days first) drifts far from the share; the rotation does not',blk>dev,`block schedule gap ${g(blk,4)} days`)];
+  const body=`<p class="small">Needs lines hold ${pc(p)} of the open margin, so they get that share of restocking (or sales) days. Day d goes to Needs when ⌊(d + 1)·p⌋ steps up. First six weeks:</p>
+   <div style="display:flex;flex-wrap:wrap;gap:3px;max-width:640px">${days.map((a,i)=>`<span title="day ${i+1}: ${a?'Needs':'Wants'}" style="display:inline-block;width:13px;height:13px;border-radius:3px;background:${a?'var(--blue)':'#ff5800'}"></span>`).join('')}</div>
+   <div class="legend" style="margin-top:6px"><span><i style="background:var(--blue)"></i>Needs</span><span><i style="background:#ff5800"></i>Wants</span></div>
+   <p><b>Solution:</b> ${cnt} Needs days and ${N-cnt} Wants days a year, spread so that neither line ever falls more than one day behind its share. A block schedule falls ${g(blk,3)} days behind at its worst.</p>`;
+  return card(5,'A balanced rotation between Needs and Wants lines',`How should a shop or field agent split days between Needs and Wants product lines in proportion to their margin, without long gaps for either?`,
+    `Beatty sequences. The cube engine shows ⌊nβ⌋ and ⌊nγ⌋ partition the whole numbers when 1/β + 1/γ = 1; the same floor/ceiling rule with any share p gives the most even possible rotation (a balanced, or Sturmian, word).`,body,checks)}
+
+/* 6 · 27 scenarios as a 3 x 3 x 3 tensor: main effects, interactions, curvature */
+function scenarios(EC,C){const LV={capture:[0.9,1,1.1],margin:[0.8,1,1.2],rate:[-2,0,2]},vals=[],cells=[];
+  for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<3;z++){const s=EC.scenario({capture:LV.capture[x],margin:LV.margin[y],rate:LV.rate[z]});vals.push(String(Math.round(s.npvE)));cells.push(s.npvE)}
+  const res=C.compute({kind:'tensor',n:3,values:vals,turns:''}),L=res.linear,sp=res.spectral,tot=sp.energy_by_eigenvalue.reduce((s,e)=>s+e.energy,0);
+  const eL=l=>(sp.energy_by_eigenvalue.find(e=>Math.abs(e.eigenvalue-l)<1e-9)||{energy:0}).energy;
+  const base=EC.scenario({}).npvE,var_=tot-eL(0);
+  const eff=[['capture ×0.9 → ×1.1',L.slopes.x.value],['net margin ×0.8 → ×1.2',L.slopes.y.value],['lending rate −2 → +2 points',L.slopes.z.value]].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  const checks=[...(res.checks||[]).filter(c=>/Parseval|orthogonal|vᵀLv|rebuild/i.test(c.check)).slice(0,3),
+    chk('the centre cell is the model as it stands now',Math.abs(cells[13]-base)<=1e-9*Math.max(1,Math.abs(base)),EC.money(base))];
+  const body=`<p class="small">Entrepreneur NPV for every combination of three levels of capture (×0.9, ×1, ×1.1), net margin (×0.8, ×1, ×1.2) and lending rate (−2, 0, +2 points): a 3 × 3 × 3 full-factorial design. Cell (x, y, z) = (capture, margin, rate).</p>
+   <div class="scroll"><table class="etab"><tr><th>Factor (one level step)</th><th class="n">Main effect on NPV</th></tr>${eff.map(([n,s])=>`<tr><td>${n}</td><td class="n">${esc(EC.money(s))}</td></tr>`).join('')}</table></div>
+   <div class="scroll" style="margin-top:8px"><table class="etab"><tr><th>Lattice eigenvalue λ</th><th>What it measures in the design</th><th class="n">Share of the variation</th></tr>
+   ${[[1,'main effects: one factor moving linearly'],[2,'two-factor interactions (linear × linear)'],[3,'three-factor interaction, or one factor\'s curvature'],[4,'curvature × linear'],[5,'curvature × two linear'],[6,'two curvatures'],[7,'two curvatures × linear'],[9,'three curvatures']].map(([l,t])=>`<tr><td>${l}</td><td>${t}</td><td class="n">${pc(var_?eL(l)/var_:0,3)}</td></tr>`).join('')}</table></div>
+   <p><b>Solution:</b> ${esc(eff[0][0].split(' ')[0]==='lending'?'the lending rate':eff[0][0].split(' ')[0]==='net'?'net margin':'capture')} moves NPV most (${esc(EC.money(eff[0][1]))} a level step). The linear model explains ${pc(L.r2.value,2)} of the variation; ${pc(var_?eL(2)/var_:0,2)} is two-factor interaction (capture and margin multiply, so their effects reinforce each other).</p>`;
+  return card(6,'27 scenarios as a 3 × 3 × 3 tensor',`Which assumption matters most for an entrant's NPV, and do the assumptions interact?`,
+    `the n × n × n tensor pipeline (Compute → tensor). On a three-level design, the linear fit on centred x, y, z gives the main effects, and the 27-cell lattice's Laplacian modes split the rest: λ = 2 is exactly the two-factor interactions.`,body,checks)}
+
+/* 7 · column matching audits a published table */
+function audit(EC){const X=EC.pois;if(!X||!window.__tensorLabColumns)return '';const{P,n}=X;
+  const head='index\tp\tlambda\tmargin_per_client\tpmt\tk_star\tclients_needed_share';
+  const t=head+'\n'+P.map((x,i)=>[i+1,x.p,x.lam,x.mpc,x.pmt,x.ok?x.ks:'',x.ok?x.ks/n:''].join('\t')).join('\n');
+  const a=window.__tensorLabColumns.analyse(t);
+  const checks=[...a.checks,chk(`λ is found to be n·p with n = ${n}`,/lambda/.test(Object.keys(a.derived).join())&&String(a.derived.lambda||'').includes(String(n)))];
+  const body=`<p><b>Solution:</b> ${esc(a.summary)}. Derived: ${Object.entries(a.derived).map(([c,r])=>`<code>${esc(c)}</code> = <code>${esc(r)}</code>`).join('; ')||'none'}.</p>`;
+  return card(7,'Auditing the B2B client table',`Which numbers in the client table are inputs and which are computed, so a reader knows what to check?`,
+    `column matching (Compute → table of columns), built for the ζ ladder: every pair of columns is tested against a library of relations.`,body,checks)}
+
+const MAP=[['Series regression and companion matrix','The local multiplier: re-spending rounds as a geometric series','1'],
+ ['2 × 2 matrix: Cayley–Hamilton, eigenvalues, (I − M)⁻¹','Two-sector circulation between households and local firms (input–output)','2'],
+ ['Laplacian spectrum and diffusion','Balance of the hexagamma network; Γ(√6)² is the λ = 0 energy share','3'],
+ ['State numbering (Lehmer code), C(n,k)·k!','Ordering entry into the five B2B markets under a capital limit','4'],
+ ['Beatty sequences, β = φ + κ and γ','An even rotation of days between Needs and Wants lines','5'],
+ ['3 × 3 × 3 tensor regression and lattice spectrum','27-scenario sensitivity: main effects and interactions','6'],
+ ['Column matching','Audit of the B2B client table','7'],
+ ['ζ ladder','Method reused: when a result is linear in a parameter, solve it in closed form (as k is). The ζ-shaped curve itself has no economic basis yet, so it is not applied','—'],
+ ['Zeration, layer turns, God\'s number','No economic meaning found; not applied','—']];
+let busy=0;
+function render(){busy=0;const EC=window.__tensorLabEcon,C=window.__tensorLabCompute;if(!EC||!EC.R||!C)return;const out=[];
+  for(const f of [()=>multiplier(EC,C),()=>sectors(EC,C),()=>hexagon(EC),()=>sequencing(EC),()=>rotation(EC),()=>scenarios(EC,C),()=>audit(EC)]){try{out.push(f())}catch(e){out.push(`<p class="status">${esc(e.message)}</p>`)}}
+  const foc=document.activeElement&&document.activeElement.id==='apC0',val=$('apC0')?$('apC0').value:'';
+  $('apCards').innerHTML=out.join('');if($('apC0')){$('apC0').value=val;if(foc){$('apC0').focus()}}
+  window.__tensorLabApplied={html:out.length,checks:[...$('apCards').querySelectorAll('li')].map(li=>li.textContent)}}
+$('apMap').innerHTML=`<tr><th>Cube-engine tool</th><th>Use in this economy</th><th class="n">Card</th></tr>`+MAP.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td></tr>`).join('');
+document.addEventListener('tl:econ',()=>{if(!busy){busy=1;setTimeout(render,0)}});
+$('apCards').addEventListener('change',e=>{if(e.target.id==='apC0')render()});
+render();
 })();
 </script>
 </body>
