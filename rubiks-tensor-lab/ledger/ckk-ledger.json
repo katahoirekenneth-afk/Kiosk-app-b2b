@@ -1,0 +1,171 @@
+{
+ "name": "C(n,k)·k! ledger",
+ "head": "4140cdf2e84942d544af7b1b41b19b36c0481a1373d7116aad4f4630b8d4580f",
+ "length": 6,
+ "blocks": [
+  {
+   "index": 0,
+   "type": "genesis",
+   "as_of": "2026-12-17",
+   "statement": "Append-only ledger of exact C(n,k)·k! = n!/(n−k)! facts behind the Rubik's Tensor Lab B2B entry model. hash = SHA-256 of the block's canonical JSON (keys sorted, separators ',' and ':', UTF-8) without the hash field; prev = hash of the previous block. Integers are exact decimal strings; probabilities are exact values rounded to 12 significant digits.",
+   "verify": "python3 ledger/verify.py",
+   "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+   "hash": "9f33ca4a3f8570c8b151bf3ff72a635ebde2d5b5d7883e6101bc8c7921f144d6"
+  },
+  {
+   "index": 1,
+   "type": "ckk",
+   "as_of": "2026-12-17",
+   "market": "Banks and credit unions",
+   "source": {
+    "sheet": "Poisson!A10:N10",
+    "website": "#poisTab"
+   },
+   "inputs": {
+    "n": 200,
+    "entrants": 1,
+    "local_share_now_pct": 30,
+    "target_share_pct": 60,
+    "p": "3/10",
+    "lambda": "60",
+    "k": 52
+   },
+   "facts": {
+    "C(n,k)": "3824937687249075967140767372842158159023631245400",
+    "k!": "80658175170943878571660636856403766975289505440883277824000000000000",
+    "C(n,k)*k!": "308512493996080921499208776361503288371582877225571231489671867217884066559022585153263513947015322009600000000000000",
+    "n!/(n-k)!": "308512493996080921499208776361503288371582877225571231489671867217884066559022585153263513947015322009600000000000000",
+    "C(n,k)*k! == n!/(n-k)!": true,
+    "binomial P(X=k)": "2.93386098548e-2",
+    "poisson P(X=k)": "3.15898608981e-2",
+    "nPk/n^k": "6.85035348438e-4"
+   },
+   "prev": "9f33ca4a3f8570c8b151bf3ff72a635ebde2d5b5d7883e6101bc8c7921f144d6",
+   "hash": "ded0f42fc88bef29a28f6164708cc5d2c305d608af3832abe857573fb936ee10"
+  },
+  {
+   "index": 2,
+   "type": "ckk",
+   "as_of": "2026-12-17",
+   "market": "Logistics and communication firms",
+   "source": {
+    "sheet": "Poisson!A11:N11",
+    "website": "#poisTab"
+   },
+   "inputs": {
+    "n": 200,
+    "entrants": 2,
+    "local_share_now_pct": 35,
+    "target_share_pct": 65,
+    "p": "3/20",
+    "lambda": "30",
+    "k": 13
+   },
+   "facts": {
+    "C(n,k)": "88326646952501966400",
+    "k!": "6227020800",
+    "C(n,k)*k!": "550011867767486356813701120000",
+    "n!/(n-k)!": "550011867767486356813701120000",
+    "C(n,k)*k! == n!/(n-k)!": true,
+    "binomial P(X=k)": "1.08797075214e-4",
+    "poisson P(X=k)": "2.39586055736e-4",
+    "nPk/n^k": "6.71401205771e-1"
+   },
+   "prev": "ded0f42fc88bef29a28f6164708cc5d2c305d608af3832abe857573fb936ee10",
+   "hash": "7b9fea27167580bbef36fa9e6e39eeec047e535c4a67c5ee8f671da6a3412aad"
+  },
+  {
+   "index": 3,
+   "type": "ckk",
+   "as_of": "2026-12-17",
+   "market": "Insurance companies",
+   "source": {
+    "sheet": "Poisson!A12:N12",
+    "website": "#poisTab"
+   },
+   "inputs": {
+    "n": 200,
+    "entrants": 1,
+    "local_share_now_pct": 25,
+    "target_share_pct": 60,
+    "p": "7/20",
+    "lambda": "70",
+    "k": 57
+   },
+   "facts": {
+    "C(n,k)": "504883947815408528184209725336336275180917596881600",
+    "k!": "40526919504877216755680601905432322134980384796226602145184481280000000000000",
+    "C(n,k)*k!": "20461391112419690731294429807558088186903524605847641840359688748998819269434062550961779589231023780879241576448000000000000000",
+    "n!/(n-k)!": "20461391112419690731294429807558088186903524605847641840359688748998819269434062550961779589231023780879241576448000000000000000",
+    "C(n,k)*k! == n!/(n-k)!": true,
+    "binomial P(X=k)": "9.15545834267e-3",
+    "poisson P(X=k)": "1.45288404246e-2",
+    "nPk/n^k": "1.41979422055e-4"
+   },
+   "prev": "7b9fea27167580bbef36fa9e6e39eeec047e535c4a67c5ee8f671da6a3412aad",
+   "hash": "96b3a4931d26ba9b547de80b288e98cfb484c921b19d81504af4e506f6dc78f0"
+  },
+  {
+   "index": 4,
+   "type": "ckk",
+   "as_of": "2026-12-17",
+   "market": "Media outlets",
+   "source": {
+    "sheet": "Poisson!A13:N13",
+    "website": "#poisTab"
+   },
+   "inputs": {
+    "n": 200,
+    "entrants": 2,
+    "local_share_now_pct": 40,
+    "target_share_pct": 70,
+    "p": "3/20",
+    "lambda": "30",
+    "k": 16
+   },
+   "facts": {
+    "C(n,k)": "169152626591028520278300",
+    "k!": "20922789888000",
+    "C(n,k)*k!": "3539144865167411435598418185830400000",
+    "n!/(n-k)!": "3539144865167411435598418185830400000",
+    "C(n,k)*k! == n!/(n-k)!": true,
+    "binomial P(X=k)": "1.14504148681e-3",
+    "poisson P(X=k)": "1.92524509073e-3",
+    "nPk/n^k": "5.40030649592e-1"
+   },
+   "prev": "96b3a4931d26ba9b547de80b288e98cfb484c921b19d81504af4e506f6dc78f0",
+   "hash": "98bd94f3365994cca3561ac22a41a18d61c4100f73435d3357dc87b43673fcbd"
+  },
+  {
+   "index": 5,
+   "type": "ckk",
+   "as_of": "2026-12-17",
+   "market": "Lawyers and legal firms",
+   "source": {
+    "sheet": "Poisson!A14:N14",
+    "website": "#poisTab"
+   },
+   "inputs": {
+    "n": 200,
+    "entrants": 2,
+    "local_share_now_pct": 30,
+    "target_share_pct": 60,
+    "p": "3/20",
+    "lambda": "30",
+    "k": 16
+   },
+   "facts": {
+    "C(n,k)": "169152626591028520278300",
+    "k!": "20922789888000",
+    "C(n,k)*k!": "3539144865167411435598418185830400000",
+    "n!/(n-k)!": "3539144865167411435598418185830400000",
+    "C(n,k)*k! == n!/(n-k)!": true,
+    "binomial P(X=k)": "1.14504148681e-3",
+    "poisson P(X=k)": "1.92524509073e-3",
+    "nPk/n^k": "5.40030649592e-1"
+   },
+   "prev": "98bd94f3365994cca3561ac22a41a18d61c4100f73435d3357dc87b43673fcbd",
+   "hash": "4140cdf2e84942d544af7b1b41b19b36c0481a1373d7116aad4f4630b8d4580f"
+  }
+ ]
+}

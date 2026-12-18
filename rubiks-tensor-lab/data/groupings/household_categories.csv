@@ -1,0 +1,12 @@
+id,name,type,institution_id
+HC01,Food and household goods,Need,Retail
+HC02,Health care,Need,Health
+HC03,Education,Need,Education
+HC04,"Credit, savings and housing finance",Need,Finance
+HC05,"Risk protection (life, health, property cover)",Need,Insurance
+HC06,Transport and mobility,Want,Finance
+HC07,"Phone, data and communication",Want,Retail
+HC08,Clothing and personal care,Want,Retail
+HC09,Home comfort and appliances,Want,Insurance
+HC10,Recreation and entertainment,Want,Retail
+HC11,Social events and celebration,Want,Insurance

@@ -1,0 +1,20 @@
+id,label,unit,definition
+population,Population,COUNT,Usual residents enumerated or estimated
+population_growth_rate,Population growth rate,PCT,Average annual growth of the population
+households,Households,COUNT,Number of private households
+household_size,Average household size,PERSONS_PER_HH,Persons per private household
+hh_consumption_monthly,Household consumption per month,UGX,Average monthly consumption expenditure per household
+consumption_per_adult_equivalent_monthly,Consumption per adult equivalent per month,UGX,Average monthly consumption per adult equivalent
+food_budget_share,Food share of household budget,PCT,Food expenditure as a share of household consumption
+inflation_headline,"Headline inflation, 12-month",PCT,Annual change in the all-items consumer price index
+inflation_core,"Core inflation, 12-month",PCT,Annual change in the core consumer price index
+policy_rate,Central Bank Rate,PCT,Monetary policy rate set by the Bank of Uganda
+lending_rate_ugx,"Weighted average lending rate, shilling loans",PCT,Commercial bank lending rate on shilling-denominated loans
+business_establishments,Business establishments,COUNT,Establishments enumerated in the census of business establishments
+establishments_turnover_over_10m_share,Establishments with turnover above UGX 10M,PCT,Share of establishments with annual turnover above UGX 10 million
+corporate_income_tax_rate,Corporate income tax rate,PCT,Statutory rate on company income
+presumptive_tax_threshold,Presumptive tax turnover threshold,UGX,Annual turnover below which the presumptive regime applies
+manufacturing_va_gdp_share,"Manufacturing value added, share of GDP",PCT,ISIC Section C value added as a share of GDP
+merchandise_imports,Merchandise imports,USD,Value of goods imported in the period
+imports_hs84,Imports of HS chapter 84,USD,"Nuclear reactors, boilers, machinery and mechanical appliances"
+imports_hs87,Imports of HS chapter 87,USD,"Vehicles other than railway or tramway rolling stock, and parts"

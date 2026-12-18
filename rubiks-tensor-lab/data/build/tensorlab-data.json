@@ -1,0 +1,2414 @@
+{
+ "name": "rubiks-tensor-lab-data",
+ "version": "1.0.0",
+ "manifest_sha256": "247a3619734775a4fd5830cf0f657a4f6537ad364ab3a0a4d1a7e5767c8f0bd0",
+ "page": {
+  "defaults": {
+   "country": "Uganda",
+   "area": "Kampala",
+   "cur": "UGX",
+   "macro": {
+    "hh": 10000,
+    "spend": 600000,
+    "mpc": 0.8,
+    "pop": 2.9,
+    "real": 3,
+    "inf": 7.2,
+    "rate": 17.4,
+    "horizon": 5
+   },
+   "split": {
+    "ind": 25,
+    "ent": 35,
+    "entp": 25,
+    "com": 15
+   },
+   "entry": {
+    "nE": 40,
+    "nP": 4,
+    "capE": 15000000,
+    "capP": 250000000
+   },
+   "cats": [
+    {
+     "name": "Food and household goods",
+     "type": "Need",
+     "pillar": "Retail",
+     "share": 40,
+     "nec": 1,
+     "cap": 30,
+     "capture": 50,
+     "margin": 1.5
+    },
+    {
+     "name": "Health care",
+     "type": "Need",
+     "pillar": "Health",
+     "share": 6,
+     "nec": 1,
+     "cap": 20,
+     "capture": 40,
+     "margin": 6.3
+    },
+    {
+     "name": "Education",
+     "type": "Need",
+     "pillar": "Education",
+     "share": 10,
+     "nec": 0.9,
+     "cap": 30,
+     "capture": 50,
+     "margin": 8
+    },
+    {
+     "name": "Credit, savings and housing finance",
+     "type": "Need",
+     "pillar": "Finance",
+     "share": 8,
+     "nec": 0.9,
+     "cap": 20,
+     "capture": 30,
+     "margin": 27.5
+    },
+    {
+     "name": "Risk protection (life, health, property cover)",
+     "type": "Need",
+     "pillar": "Insurance",
+     "share": 3,
+     "nec": 0.8,
+     "cap": 10,
+     "capture": 30,
+     "margin": 12.4
+    },
+    {
+     "name": "Transport and mobility",
+     "type": "Want",
+     "pillar": "Finance",
+     "share": 8,
+     "nec": 0.6,
+     "cap": 30,
+     "capture": 30,
+     "margin": 5
+    },
+    {
+     "name": "Phone, data and communication",
+     "type": "Want",
+     "pillar": "Retail",
+     "share": 5,
+     "nec": 0.6,
+     "cap": 20,
+     "capture": 30,
+     "margin": 8
+    },
+    {
+     "name": "Clothing and personal care",
+     "type": "Want",
+     "pillar": "Retail",
+     "share": 5,
+     "nec": 0.5,
+     "cap": 30,
+     "capture": 40,
+     "margin": 6
+    },
+    {
+     "name": "Home comfort and appliances",
+     "type": "Want",
+     "pillar": "Insurance",
+     "share": 3,
+     "nec": 0.4,
+     "cap": 20,
+     "capture": 30,
+     "margin": 6
+    },
+    {
+     "name": "Recreation and entertainment",
+     "type": "Want",
+     "pillar": "Retail",
+     "share": 3,
+     "nec": 0.3,
+     "cap": 20,
+     "capture": 30,
+     "margin": 10
+    },
+    {
+     "name": "Social events and celebration",
+     "type": "Want",
+     "pillar": "Insurance",
+     "share": 2,
+     "nec": 0.3,
+     "cap": 30,
+     "capture": 40,
+     "margin": 10
+    }
+   ],
+   "inst": {
+    "Finance": 60,
+    "Education": 70,
+    "Health": 60,
+    "Retail": 70,
+    "Insurance": 60
+   },
+   "instRates": {
+    "save": 10,
+    "ltd": 70,
+    "invest": 60
+   },
+   "biz": {
+    "n": 200,
+    "rev": 120000000,
+    "gm": 40,
+    "fixed": 18000000,
+    "loan": 30000000,
+    "rate": 17.4,
+    "equity": 40000000,
+    "ret": 60,
+    "cash": 8000000,
+    "ca": 25000000,
+    "cl": 15000000,
+    "tax": 30
+   },
+   "bizInst": [
+    {
+     "share": 2,
+     "nec": 1,
+     "now": 30,
+     "tgt": 60,
+     "margin": 27.5,
+     "ent": 1,
+     "cap": 120000000
+    },
+    {
+     "share": 8,
+     "nec": 1,
+     "now": 35,
+     "tgt": 65,
+     "margin": 6,
+     "ent": 2,
+     "cap": 25000000
+    },
+    {
+     "share": 2,
+     "nec": 0.9,
+     "now": 25,
+     "tgt": 60,
+     "margin": 12.4,
+     "ent": 1,
+     "cap": 60000000
+    },
+    {
+     "share": 3,
+     "nec": 0.7,
+     "now": 40,
+     "tgt": 70,
+     "margin": 10,
+     "ent": 2,
+     "cap": 20000000
+    },
+    {
+     "share": 1.5,
+     "nec": 0.8,
+     "now": 30,
+     "tgt": 60,
+     "margin": 15,
+     "ent": 2,
+     "cap": 15000000
+    }
+   ],
+   "mf": {
+    "hh": 529057,
+    "ent": 120450,
+    "rev": 60000000,
+    "life": 10
+   },
+   "mfP": [
+    {
+     "hh": 1.5,
+     "ent": 4,
+     "nec": 0.8,
+     "now": 10,
+     "tgt": 35,
+     "va": 30,
+     "margin": 12,
+     "plants": 6,
+     "cap": 8000000000,
+     "jobs": 60
+    },
+    {
+     "hh": 12,
+     "ent": 3,
+     "nec": 1,
+     "now": 45,
+     "tgt": 70,
+     "va": 30,
+     "margin": 10,
+     "plants": 8,
+     "cap": 12000000000,
+     "jobs": 80
+    },
+    {
+     "hh": 4,
+     "ent": 6,
+     "nec": 0.8,
+     "now": 15,
+     "tgt": 30,
+     "va": 25,
+     "margin": 14,
+     "plants": 3,
+     "cap": 30000000000,
+     "jobs": 70
+    },
+    {
+     "hh": 18,
+     "ent": 2,
+     "nec": 1,
+     "now": 60,
+     "tgt": 80,
+     "va": 35,
+     "margin": 9,
+     "plants": 10,
+     "cap": 10000000000,
+     "jobs": 120
+    },
+    {
+     "hh": 4,
+     "ent": 3,
+     "nec": 0.5,
+     "now": 5,
+     "tgt": 25,
+     "va": 15,
+     "margin": 8,
+     "plants": 3,
+     "cap": 20000000000,
+     "jobs": 90
+    }
+   ],
+   "goalT": {
+    "prof": 10,
+    "cont": 3,
+    "grow": 15,
+    "stab": 3,
+    "bal": 1.5,
+    "be": 25
+   },
+   "cube": {
+    "base": 54,
+    "price": 100,
+    "years": 10,
+    "rate": 17.4
+   }
+  },
+  "official": [
+   {
+    "id": "ug_population",
+    "label": "Uganda population",
+    "value": 45905417,
+    "unit": "n",
+    "period": "May 2024",
+    "source": "UBOS, National Population and Housing Census 2024",
+    "url": "https://statistics.ubos.org/nphc/reports/National-Population-and-Housing-Census-2024-Final-Report-Volume-1-Main.pdf",
+    "role": "Context"
+   },
+   {
+    "id": "ug_population_growth",
+    "label": "Population growth, 2014–2024 average",
+    "value": 2.9,
+    "unit": "%",
+    "period": "2014–2024",
+    "source": "UBOS, NPHC 2024 Final Report Vol. 1",
+    "url": "https://statistics.ubos.org/nphc/reports/National-Population-and-Housing-Census-2024-Final-Report-Volume-1-Main.pdf",
+    "role": "Used: population growth"
+   },
+   {
+    "id": "kla_population",
+    "label": "Kampala population",
+    "value": 1797722,
+    "unit": "n",
+    "period": "2024",
+    "source": "UBOS, Kampala Capital City Census 2024 Profile (673,957 aged 0–17 + 1,123,765 aged 18+)",
+    "url": "https://statistics.ubos.org/nphc/reports/Kampala-Capital-City-Census-2024-Profile-Report.pdf",
+    "role": "Context"
+   },
+   {
+    "id": "kla_households",
+    "label": "Kampala households",
+    "value": 529057,
+    "unit": "n",
+    "period": "2024",
+    "source": "UBOS, Kampala Capital City Census 2024 Profile (from search summary; verify in the report)",
+    "url": "https://statistics.ubos.org/nphc/reports/Kampala-Capital-City-Census-2024-Profile-Report.pdf",
+    "role": "Check"
+   },
+   {
+    "id": "kla_household_size",
+    "label": "Kampala average household size",
+    "value": 2.9,
+    "unit": "x",
+    "period": "2024",
+    "source": "UBOS, Kampala Capital City Census 2024 Profile",
+    "url": "https://statistics.ubos.org/nphc/reports/Kampala-Capital-City-Census-2024-Profile-Report.pdf",
+    "role": "Check"
+   },
+   {
+    "id": "ug_hh_consumption_monthly",
+    "label": "Average monthly household consumption, Uganda",
+    "value": 566666,
+    "unit": "u",
+    "period": "2023/24",
+    "source": "UBOS, Statistical Abstract 2024 (UNHS 2023/24)",
+    "url": "https://www.ubos.org/wp-content/uploads/publications/The-Annual-Statistical-Abstract-2024.pdf",
+    "role": "Check"
+   },
+   {
+    "id": "kla_consumption_per_ae_monthly",
+    "label": "Monthly consumption per adult equivalent, Kampala",
+    "value": 302179,
+    "unit": "u",
+    "period": "2023/24",
+    "source": "UNHS 2023/24 summary",
+    "url": "https://cparuganda.com/2025/08/19/uganda-national-household-survey-2023-24/",
+    "role": "Context"
+   },
+   {
+    "id": "kla_food_share",
+    "label": "Food share of household budget, Kampala",
+    "value": 26.6,
+    "unit": "%",
+    "period": "2023/24",
+    "source": "UNHS 2023/24 summary",
+    "url": "https://cparuganda.com/2025/08/19/uganda-national-household-survey-2023-24/",
+    "role": "Check"
+   },
+   {
+    "id": "ug_inflation_headline",
+    "label": "Headline inflation, 12 months to November 2026",
+    "value": 7.2,
+    "unit": "%",
+    "period": "Nov 2026",
+    "source": "UBOS CPI, reported by the Daily Monitor",
+    "url": "https://www.monitor.co.ug/uganda/news/national/high-food-prices-and-transport-charges-push-up-uganda-s-inflation-to-7-2-per-cent-5690896",
+    "role": "Used: inflation"
+   },
+   {
+    "id": "ug_inflation_core",
+    "label": "Core inflation, 12 months to November 2026",
+    "value": 5.3,
+    "unit": "%",
+    "period": "Nov 2026",
+    "source": "UBOS CPI, reported by the Daily Monitor",
+    "url": "https://www.monitor.co.ug/uganda/news/national/high-food-prices-and-transport-charges-push-up-uganda-s-inflation-to-7-2-per-cent-5690896",
+    "role": "Context"
+   },
+   {
+    "id": "ug_central_bank_rate",
+    "label": "Central Bank Rate",
+    "value": 12,
+    "unit": "%",
+    "period": "9 Nov 2026",
+    "source": "Bank of Uganda MPC, reported by allAfrica",
+    "url": "https://allafrica.com/stories/202611100498.html",
+    "role": "Context"
+   },
+   {
+    "id": "ug_lending_rate_ugx",
+    "label": "Weighted average lending rate, shilling loans",
+    "value": 17.4,
+    "unit": "%",
+    "period": "Jul–Sep 2026",
+    "source": "Bank of Uganda data, reported by the Daily Monitor",
+    "url": "https://www.monitor.co.ug/uganda/business/finance/if-ugandans-repay-better-why-aren-t-loans-cheaper--5687516",
+    "role": "Used: lending rate"
+   },
+   {
+    "id": "ug_establishments",
+    "label": "Business establishments, Uganda",
+    "value": 686700,
+    "unit": "n",
+    "period": "2019/20",
+    "source": "UBOS, Census of Business Establishments 2019/20",
+    "url": "https://www.ubos.org/wp-content/uploads/publications/2019_20-CENSUS-OF-BUSINESS-ESTABLISHMENTS-REPORT_FINAL.pdf",
+    "role": "Check"
+   },
+   {
+    "id": "kla_establishments",
+    "label": "Business establishments, Kampala",
+    "value": 156225,
+    "unit": "n",
+    "period": "2019/20",
+    "source": "UBOS COBE 2019/20 (22.8% of the total)",
+    "url": "https://www.ubos.org/wp-content/uploads/publications/2019_20-CENSUS-OF-BUSINESS-ESTABLISHMENTS-REPORT_FINAL.pdf",
+    "role": "Check"
+   },
+   {
+    "id": "kla_establishments_turnover_10m_share",
+    "label": "Kampala establishments with turnover above UGX 10M",
+    "value": 77.1,
+    "unit": "%",
+    "period": "2019/20",
+    "source": "UBOS COBE 2019/20, reported by SoftPower News",
+    "url": "https://softpower.ug/ugandas-business-count-surges-nearly-50-in-ten-years-ubos-finds/",
+    "role": "Context"
+   },
+   {
+    "id": "ug_corporate_tax_rate",
+    "label": "Corporate income tax rate",
+    "value": 30,
+    "unit": "%",
+    "period": "2026/27",
+    "source": "URA; Income Tax Act",
+    "url": "https://ura.go.ug/en/general-faqs/",
+    "role": "Used: corporate tax"
+   },
+   {
+    "id": "ug_presumptive_tax_threshold",
+    "label": "Presumptive tax turnover threshold",
+    "value": 150000000,
+    "unit": "u",
+    "period": "2026/27",
+    "source": "Income Tax Act, PwC Uganda tax data card 2026/27",
+    "url": "https://www.pwc.com/ug/en/assets/pdf/tax-datacard-2026-2027.pdf",
+    "role": "Check"
+   },
+   {
+    "id": "ug_manufacturing_va_gdp_share",
+    "label": "Manufacturing value added, % of GDP",
+    "value": 14.47,
+    "unit": "%",
+    "period": "2025",
+    "source": "World Bank WDI NV.IND.MANF.ZS (national accounts, UBOS)",
+    "url": "https://data.worldbank.org/indicator/NV.IND.MANF.ZS?locations=UG",
+    "role": "Context: manufacturing pillars"
+   },
+   {
+    "id": "ug_imports_goods_2024",
+    "label": "Merchandise imports, calendar year",
+    "value": 13830000000,
+    "unit": "usd",
+    "period": "2024",
+    "source": "UN Comtrade, via Trading Economics (includes $3.27B precious stones and metals)",
+    "url": "https://tradingeconomics.com/uganda/imports-by-category",
+    "role": "Context: manufacturing pillars"
+   },
+   {
+    "id": "ug_imports_hs84_2024",
+    "label": "Imports of machinery (HS 84)",
+    "value": 1130000000,
+    "unit": "usd",
+    "period": "2024",
+    "source": "UN Comtrade, via Trading Economics",
+    "url": "https://tradingeconomics.com/uganda/imports-by-category",
+    "role": "Context: pillars 1 and 5"
+   },
+   {
+    "id": "ug_imports_hs87_2024",
+    "label": "Imports of vehicles and parts (HS 87)",
+    "value": 858020000,
+    "unit": "usd",
+    "period": "2024",
+    "source": "UN Comtrade, via Trading Economics",
+    "url": "https://tradingeconomics.com/uganda/imports-by-category",
+    "role": "Context: pillars 1 and 5"
+   },
+   {
+    "id": "ug_imports_goods_2025_09",
+    "label": "Merchandise imports, one month",
+    "value": 1458500000,
+    "unit": "usd",
+    "period": "Sep 2025",
+    "source": "MoFPED Performance of the Economy, Sep 2025 (+43.6% a year; machinery, vehicles, base metals lead)",
+    "url": "https://mepd.finance.go.ug/documents/POE/2025/POE-2025-09-SEP.html",
+    "role": "Context: manufacturing pillars"
+   }
+  ],
+  "inst": [
+   [
+    "Finance",
+    "Banks and credit unions",
+    "Hold deposits and lend to local businesses and homes, so capital is not denied from outside."
+   ],
+   [
+    "Education",
+    "Schools",
+    "Community-controlled schools that educate children on terms the community sets."
+   ],
+   [
+    "Health",
+    "Hospitals and clinics",
+    "Community-owned medical centres that control care and keep medical spending local."
+   ],
+   [
+    "Retail",
+    "Supermarkets, pharmacies and essential retail",
+    "Everyday household spending circulates locally instead of flowing straight out."
+   ],
+   [
+    "Insurance",
+    "Insurance companies",
+    "Life, health and property insurers whose premiums pool into investment capital, as in Greenwood, Tulsa."
+   ]
+  ],
+  "biz": [
+   [
+    "Banks and credit unions",
+    "Capital, credit and payments",
+    "Banks"
+   ],
+   [
+    "Logistics and communication firms",
+    "Supply chain, logistics and communication",
+    "Logistics"
+   ],
+   [
+    "Insurance companies",
+    "Risk cover",
+    "Insurers"
+   ],
+   [
+    "Media outlets",
+    "Market reach and reputation",
+    "Media"
+   ],
+   [
+    "Lawyers and legal firms",
+    "Contracts, compliance and rights",
+    "Lawyers"
+   ]
+  ],
+  "isic": {
+   "25": "Fabricated metal products (incl. tools)",
+   "28": "Machinery and equipment n.e.c.",
+   "2930": "Parts and accessories for motor vehicles",
+   "33": "Repair and installation of machinery and equipment",
+   "16": "Wood and wood products",
+   "17": "Paper and paper products",
+   "18": "Printing and reproduction of recorded media",
+   "2023": "Soap and detergents, cleaning, polishing and toilet preparations",
+   "23": "Other non-metallic mineral products",
+   "31": "Furniture",
+   "32": "Other manufacturing",
+   "19": "Coke and refined petroleum products",
+   "2011": "Basic chemicals",
+   "2012": "Fertilizers and nitrogen compounds",
+   "2013": "Plastics and synthetic rubber in primary forms",
+   "2021": "Pesticides and other agrochemical products",
+   "2022": "Paints, varnishes, printing ink and mastics",
+   "2029": "Other chemical products n.e.c.",
+   "2030": "Man-made fibres",
+   "21": "Basic pharmaceutical products and preparations",
+   "22": "Rubber and plastics products",
+   "24": "Basic metals",
+   "10": "Food products",
+   "11": "Beverages",
+   "12": "Tobacco products",
+   "13": "Textiles",
+   "14": "Wearing apparel",
+   "15": "Leather and related products",
+   "26": "Computer, electronic and optical products",
+   "27": "Electrical equipment",
+   "2910": "Motor vehicles",
+   "2920": "Bodies, trailers and semi-trailers",
+   "30": "Other transport equipment"
+  },
+  "isicC": [
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
+   "2011",
+   "2012",
+   "2013",
+   "2021",
+   "2022",
+   "2023",
+   "2029",
+   "2030",
+   "21",
+   "22",
+   "23",
+   "24",
+   "25",
+   "26",
+   "27",
+   "28",
+   "2910",
+   "2920",
+   "2930",
+   "30",
+   "31",
+   "32",
+   "33"
+  ],
+  "mfp": [
+   [
+    "Spare parts and repair tools factories",
+    "Spare parts and tools",
+    "Machine shop, foundry and tool works; parts remanufacturing",
+    [
+     "25",
+     "28",
+     "2930",
+     "33"
+    ],
+    "73, 82, 83, 84 (parts), 8708"
+   ],
+   [
+    "Essentials and staple goods for households and enterprise manufacturers",
+    "Essentials and staples",
+    "Consumer and intermediate goods plant: soap, packaging, paper, cement and blocks, furniture",
+    [
+     "16",
+     "17",
+     "18",
+     "2023",
+     "23",
+     "31",
+     "32"
+    ],
+    "34.01–34.02, 44, 48, 49, 68–70, 94, 96"
+   ],
+   [
+    "Chemical refiners and processors",
+    "Chemicals",
+    "Refining, blending and compounding plant; toll processing",
+    [
+     "19",
+     "2011",
+     "2012",
+     "2013",
+     "2021",
+     "2022",
+     "2029",
+     "2030",
+     "21",
+     "22",
+     "24"
+    ],
+    "27 (refined), 28–33, 35–40, 72–81"
+   ],
+   [
+    "Textile and food processing and manufacturing refiners",
+    "Textiles and food",
+    "Agro-processing mill, dairy and oil refinery; ginnery-to-garment line",
+    [
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "02–24 (processed), 41–43, 50–64"
+   ],
+   [
+    "Private label, outsourced manufacturing, assembly and refinement",
+    "Private label and assembly",
+    "SKD/CKD assembly line; contract manufacturing under client brands",
+    [
+     "26",
+     "27",
+     "2910",
+     "2920",
+     "30"
+    ],
+    "85, 86, 87 (ex 8708), 88, 89"
+   ]
+  ]
+ },
+ "checks": {
+  "groupings": [
+   {
+    "name": "manufacturing_pillars",
+    "rule": "partition",
+    "groups": [
+     "MP1",
+     "MP2",
+     "MP3",
+     "MP4",
+     "MP5"
+    ],
+    "sum_of_sizes": 33,
+    "union_size": 33,
+    "pairwise_disjoint": true,
+    "uncovered": [],
+    "partition": true
+   },
+   {
+    "name": "b2b_pillars",
+    "rule": "disjoint",
+    "groups": [
+     "BP1",
+     "BP2",
+     "BP3",
+     "BP4",
+     "BP5"
+    ],
+    "sum_of_sizes": 13,
+    "union_size": 13,
+    "pairwise_disjoint": true
+   },
+   {
+    "name": "institutions",
+    "rule": "disjoint",
+    "groups": [
+     "Finance",
+     "Education",
+     "Health",
+     "Retail",
+     "Insurance"
+    ],
+    "sum_of_sizes": 5,
+    "union_size": 5,
+    "pairwise_disjoint": true
+   },
+   {
+    "name": "household_categories",
+    "rule": "disjoint",
+    "groups": [
+     "HC01",
+     "HC02",
+     "HC03",
+     "HC04",
+     "HC05",
+     "HC06",
+     "HC07",
+     "HC08",
+     "HC09",
+     "HC10",
+     "HC11"
+    ],
+    "sum_of_sizes": 17,
+    "union_size": 17,
+    "pairwise_disjoint": true,
+    "uncovered": [
+     "02",
+     "04",
+     "13.2",
+     "13.3",
+     "13.9"
+    ]
+   }
+  ],
+  "facts": [
+   "grouping manufacturing_pillars: partition of C: ∪ = U, pairwise disjoint, Σ|Pᵢ| = 33 = |U|",
+   "grouping b2b_pillars: pairwise disjoint over 13 leaf codes",
+   "grouping institutions: pairwise disjoint over 5 leaf codes",
+   "grouping household_categories: disjoint; not modelled: 02, 04, 13.2, 13.3, 13.9",
+   "model_defaults: 7 inputs equal their official figure, 1 equal their derivation, 182 are assumptions",
+   "sum split: Σ = 100",
+   "sum cats.share: Σ = 93",
+   "worldbank: NV.IND.MANF.ZS 2025 = 14.4736 vs ug_manufacturing_va_gdp_share = 14.47 (0.02% apart)"
+  ],
+  "warnings": []
+ },
+ "tensors": {
+  "official": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "Official figures",
+   "source": "data/observations/official.csv",
+   "id": [
+    "measure",
+    "ref_area",
+    "period"
+   ],
+   "size": [
+    19,
+    2,
+    11
+   ],
+   "dimension": {
+    "measure": {
+     "label": "Measure",
+     "category": {
+      "index": [
+       "population",
+       "population_growth_rate",
+       "households",
+       "household_size",
+       "hh_consumption_monthly",
+       "consumption_per_adult_equivalent_monthly",
+       "food_budget_share",
+       "inflation_headline",
+       "inflation_core",
+       "policy_rate",
+       "lending_rate_ugx",
+       "business_establishments",
+       "establishments_turnover_over_10m_share",
+       "corporate_income_tax_rate",
+       "presumptive_tax_threshold",
+       "manufacturing_va_gdp_share",
+       "merchandise_imports",
+       "imports_hs84",
+       "imports_hs87"
+      ],
+      "label": {
+       "population": "Population",
+       "population_growth_rate": "Population growth rate",
+       "households": "Households",
+       "household_size": "Average household size",
+       "hh_consumption_monthly": "Household consumption per month",
+       "consumption_per_adult_equivalent_monthly": "Consumption per adult equivalent per month",
+       "food_budget_share": "Food share of household budget",
+       "inflation_headline": "Headline inflation, 12-month",
+       "inflation_core": "Core inflation, 12-month",
+       "policy_rate": "Central Bank Rate",
+       "lending_rate_ugx": "Weighted average lending rate, shilling loans",
+       "business_establishments": "Business establishments",
+       "establishments_turnover_over_10m_share": "Establishments with turnover above UGX 10M",
+       "corporate_income_tax_rate": "Corporate income tax rate",
+       "presumptive_tax_threshold": "Presumptive tax turnover threshold",
+       "manufacturing_va_gdp_share": "Manufacturing value added, share of GDP",
+       "merchandise_imports": "Merchandise imports",
+       "imports_hs84": "Imports of HS chapter 84",
+       "imports_hs87": "Imports of HS chapter 87"
+      },
+      "unit": {
+       "population": {
+        "label": "Count",
+        "symbol": "{count}"
+       },
+       "population_growth_rate": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "households": {
+        "label": "Count",
+        "symbol": "{count}"
+       },
+       "household_size": {
+        "label": "Persons per household",
+        "symbol": "{persons}/{household}"
+       },
+       "hh_consumption_monthly": {
+        "label": "Uganda shilling",
+        "symbol": "UGX"
+       },
+       "consumption_per_adult_equivalent_monthly": {
+        "label": "Uganda shilling",
+        "symbol": "UGX"
+       },
+       "food_budget_share": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "inflation_headline": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "inflation_core": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "policy_rate": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "lending_rate_ugx": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "business_establishments": {
+        "label": "Count",
+        "symbol": "{count}"
+       },
+       "establishments_turnover_over_10m_share": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "corporate_income_tax_rate": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "presumptive_tax_threshold": {
+        "label": "Uganda shilling",
+        "symbol": "UGX"
+       },
+       "manufacturing_va_gdp_share": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "merchandise_imports": {
+        "label": "US dollar",
+        "symbol": "USD"
+       },
+       "imports_hs84": {
+        "label": "US dollar",
+        "symbol": "USD"
+       },
+       "imports_hs87": {
+        "label": "US dollar",
+        "symbol": "USD"
+       }
+      }
+     }
+    },
+    "ref_area": {
+     "label": "Reference area (ISO 3166)",
+     "category": {
+      "index": [
+       "UG",
+       "UG-102"
+      ],
+      "label": {
+       "UG": "Uganda",
+       "UG-102": "Kampala"
+      }
+     }
+    },
+    "period": {
+     "label": "Period (ISO 8601)",
+     "category": {
+      "index": [
+       "2014/2024",
+       "2019-07/2020-06",
+       "2023-07/2024-06",
+       "2024",
+       "2024-05",
+       "2025",
+       "2025-09",
+       "2026-07/2026-09",
+       "2026-07/2027-06",
+       "2026-11",
+       "2026-11-09"
+      ],
+      "label": {
+       "2014/2024": "2014/2024",
+       "2019-07/2020-06": "2019-07/2020-06",
+       "2023-07/2024-06": "2023-07/2024-06",
+       "2024": "2024",
+       "2024-05": "2024-05",
+       "2025": "2025",
+       "2025-09": "2025-09",
+       "2026-07/2026-09": "2026-07/2026-09",
+       "2026-07/2027-06": "2026-07/2027-06",
+       "2026-11": "2026-11",
+       "2026-11-09": "2026-11-09"
+      }
+     }
+    }
+   },
+   "value": {
+    "4": 45905417,
+    "22": 2.9,
+    "14": 1797722,
+    "58": 529057,
+    "80": 2.9,
+    "90": 566666,
+    "123": 302179,
+    "145": 26.6,
+    "163": 7.2,
+    "185": 5.3,
+    "208": 12,
+    "227": 17.4,
+    "243": 686700,
+    "254": 156225,
+    "276": 77.1,
+    "294": 30,
+    "316": 150000000,
+    "335": 14.47,
+    "355": 13830000000,
+    "377": 1130000000,
+    "399": 858020000,
+    "358": 1458500000
+   },
+   "role": {
+    "metric": [
+     "measure"
+    ],
+    "geo": [
+     "ref_area"
+    ],
+    "time": [
+     "period"
+    ]
+   }
+  },
+  "manufacturing_pillars_incidence": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "manufacturing_pillars: incidence of groups on isic_rev4 leaf codes",
+   "source": "data/manufacturing_isic.csv",
+   "id": [
+    "group",
+    "isic_rev4"
+   ],
+   "size": [
+    5,
+    33
+   ],
+   "dimension": {
+    "group": {
+     "label": "Group",
+     "category": {
+      "index": [
+       "MP1",
+       "MP2",
+       "MP3",
+       "MP4",
+       "MP5"
+      ],
+      "label": {
+       "MP1": "Spare parts and tools",
+       "MP2": "Essentials and staples",
+       "MP3": "Chemicals",
+       "MP4": "Textiles and food",
+       "MP5": "Private label and assembly"
+      }
+     }
+    },
+    "isic_rev4": {
+     "label": "isic_rev4",
+     "category": {
+      "index": [
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "19",
+       "2011",
+       "2012",
+       "2013",
+       "2021",
+       "2022",
+       "2023",
+       "2029",
+       "2030",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "2910",
+       "2920",
+       "2930",
+       "30",
+       "31",
+       "32",
+       "33"
+      ],
+      "label": {
+       "10": "Food products",
+       "11": "Beverages",
+       "12": "Tobacco products",
+       "13": "Textiles",
+       "14": "Wearing apparel",
+       "15": "Leather and related products",
+       "16": "Wood and wood products",
+       "17": "Paper and paper products",
+       "18": "Printing and reproduction of recorded media",
+       "19": "Coke and refined petroleum products",
+       "2011": "Basic chemicals",
+       "2012": "Fertilizers and nitrogen compounds",
+       "2013": "Plastics and synthetic rubber in primary forms",
+       "2021": "Pesticides and other agrochemical products",
+       "2022": "Paints, varnishes, printing ink and mastics",
+       "2023": "Soap and detergents, cleaning, polishing and toilet preparations",
+       "2029": "Other chemical products n.e.c.",
+       "2030": "Man-made fibres",
+       "21": "Basic pharmaceutical products and preparations",
+       "22": "Rubber and plastics products",
+       "23": "Other non-metallic mineral products",
+       "24": "Basic metals",
+       "25": "Fabricated metal products (incl. tools)",
+       "26": "Computer, electronic and optical products",
+       "27": "Electrical equipment",
+       "28": "Machinery and equipment n.e.c.",
+       "2910": "Motor vehicles",
+       "2920": "Bodies, trailers and semi-trailers",
+       "2930": "Parts and accessories for motor vehicles",
+       "30": "Other transport equipment",
+       "31": "Furniture",
+       "32": "Other manufacturing",
+       "33": "Repair and installation of machinery and equipment"
+      }
+     }
+    }
+   },
+   "value": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "note": [
+    "rule: partition; a column sum of 1 everywhere means a partition of the columns"
+   ]
+  },
+  "b2b_pillars_incidence": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "b2b_pillars: incidence of groups on isic_rev4 leaf codes",
+   "source": "data/b2b_isic.csv",
+   "id": [
+    "group",
+    "isic_rev4"
+   ],
+   "size": [
+    5,
+    13
+   ],
+   "dimension": {
+    "group": {
+     "label": "Group",
+     "category": {
+      "index": [
+       "BP1",
+       "BP2",
+       "BP3",
+       "BP4",
+       "BP5"
+      ],
+      "label": {
+       "BP1": "Banks",
+       "BP2": "Logistics",
+       "BP3": "Insurers",
+       "BP4": "Media",
+       "BP5": "Lawyers"
+      }
+     }
+    },
+    "isic_rev4": {
+     "label": "isic_rev4",
+     "category": {
+      "index": [
+       "49",
+       "50",
+       "51",
+       "52",
+       "53",
+       "58",
+       "59",
+       "60",
+       "61",
+       "64",
+       "65",
+       "73",
+       "6910"
+      ],
+      "label": {
+       "49": "Land transport",
+       "50": "Water transport",
+       "51": "Air transport",
+       "52": "Warehousing",
+       "53": "Postal and courier",
+       "58": "Publishing",
+       "59": "Film, video and sound",
+       "60": "Broadcasting",
+       "61": "Telecommunications",
+       "64": "Financial services",
+       "65": "Insurance and pensions",
+       "73": "Advertising and market research",
+       "6910": "Legal activities"
+      }
+     }
+    }
+   },
+   "value": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "note": [
+    "rule: disjoint; a column sum of 1 everywhere means a partition of the columns"
+   ]
+  },
+  "institutions_incidence": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "institutions: incidence of groups on isic_rev4 leaf codes",
+   "source": "data/institution_isic.csv",
+   "id": [
+    "group",
+    "isic_rev4"
+   ],
+   "size": [
+    5,
+    5
+   ],
+   "dimension": {
+    "group": {
+     "label": "Group",
+     "category": {
+      "index": [
+       "Finance",
+       "Education",
+       "Health",
+       "Retail",
+       "Insurance"
+      ],
+      "label": {
+       "Finance": "Banks and credit unions",
+       "Education": "Schools",
+       "Health": "Hospitals and clinics",
+       "Retail": "Supermarkets, pharmacies and essential retail",
+       "Insurance": "Insurance companies"
+      }
+     }
+    },
+    "isic_rev4": {
+     "label": "isic_rev4",
+     "category": {
+      "index": [
+       "47",
+       "64",
+       "65",
+       "85",
+       "86"
+      ],
+      "label": {
+       "47": "Retail trade",
+       "64": "Financial services",
+       "65": "Insurance and pensions",
+       "85": "Education",
+       "86": "Human health"
+      }
+     }
+    }
+   },
+   "value": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "note": [
+    "rule: disjoint; a column sum of 1 everywhere means a partition of the columns"
+   ]
+  },
+  "household_categories_incidence": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "household_categories: incidence of groups on coicop_2018 leaf codes",
+   "source": "data/household_coicop.csv",
+   "id": [
+    "group",
+    "coicop_2018"
+   ],
+   "size": [
+    11,
+    22
+   ],
+   "dimension": {
+    "group": {
+     "label": "Group",
+     "category": {
+      "index": [
+       "HC01",
+       "HC02",
+       "HC03",
+       "HC04",
+       "HC05",
+       "HC06",
+       "HC07",
+       "HC08",
+       "HC09",
+       "HC10",
+       "HC11"
+      ],
+      "label": {
+       "HC01": "Food and household goods",
+       "HC02": "Health care",
+       "HC03": "Education",
+       "HC04": "Credit, savings and housing finance",
+       "HC05": "Risk protection (life, health, property cover)",
+       "HC06": "Transport and mobility",
+       "HC07": "Phone, data and communication",
+       "HC08": "Clothing and personal care",
+       "HC09": "Home comfort and appliances",
+       "HC10": "Recreation and entertainment",
+       "HC11": "Social events and celebration"
+      }
+     }
+    },
+    "coicop_2018": {
+     "label": "coicop_2018",
+     "category": {
+      "index": [
+       "01",
+       "02",
+       "03",
+       "04",
+       "05.1",
+       "05.2",
+       "05.3",
+       "05.4",
+       "05.5",
+       "05.6",
+       "06",
+       "07",
+       "08",
+       "09",
+       "10",
+       "11",
+       "12.1",
+       "12.2",
+       "13.1",
+       "13.2",
+       "13.3",
+       "13.9"
+      ],
+      "label": {
+       "01": "Food and non-alcoholic beverages",
+       "02": "Alcoholic beverages, tobacco and narcotics",
+       "03": "Clothing and footwear",
+       "04": "Housing, water, electricity, gas and other fuels",
+       "05.1": "Furniture, furnishings, and loose carpets",
+       "05.2": "Household textiles",
+       "05.3": "Household appliances",
+       "05.4": "Glassware, tableware and household utensils",
+       "05.5": "Tools and equipment for house and garden",
+       "05.6": "Goods and services for routine household maintenance",
+       "06": "Health",
+       "07": "Transport",
+       "08": "Information and communication",
+       "09": "Recreation, sport and culture",
+       "10": "Education services",
+       "11": "Restaurants and accommodation services",
+       "12.1": "Insurance",
+       "12.2": "Financial services",
+       "13.1": "Personal care",
+       "13.2": "Other personal effects",
+       "13.3": "Social protection",
+       "13.9": "Other services n.e.c."
+      }
+     }
+    }
+   },
+   "value": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": [
+    "rule: disjoint; a column sum of 1 everywhere means a partition of the columns"
+   ]
+  },
+  "defaults_inst": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "Model defaults: inst",
+   "source": "data/inputs/model_defaults.csv",
+   "id": [
+    "entity",
+    "variable"
+   ],
+   "size": [
+    5,
+    1
+   ],
+   "dimension": {
+    "entity": {
+     "label": "institutions",
+     "category": {
+      "index": [
+       "Finance",
+       "Education",
+       "Health",
+       "Retail",
+       "Insurance"
+      ],
+      "label": {
+       "Finance": "Banks and credit unions",
+       "Education": "Schools",
+       "Health": "Hospitals and clinics",
+       "Retail": "Supermarkets, pharmacies and essential retail",
+       "Insurance": "Insurance companies"
+      }
+     }
+    },
+    "variable": {
+     "label": "Variable",
+     "category": {
+      "index": [
+       "target"
+      ],
+      "label": {
+       "target": "target"
+      },
+      "unit": {
+       "target": {
+        "label": "Percent",
+        "symbol": "%"
+       }
+      }
+     }
+    }
+   },
+   "value": [
+    60,
+    70,
+    60,
+    70,
+    60
+   ],
+   "role": {
+    "metric": [
+     "variable"
+    ]
+   }
+  },
+  "defaults_cats": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "Model defaults: cats",
+   "source": "data/inputs/model_defaults.csv",
+   "id": [
+    "entity",
+    "variable"
+   ],
+   "size": [
+    11,
+    5
+   ],
+   "dimension": {
+    "entity": {
+     "label": "household_categories",
+     "category": {
+      "index": [
+       "HC01",
+       "HC02",
+       "HC03",
+       "HC04",
+       "HC05",
+       "HC06",
+       "HC07",
+       "HC08",
+       "HC09",
+       "HC10",
+       "HC11"
+      ],
+      "label": {
+       "HC01": "Food and household goods",
+       "HC02": "Health care",
+       "HC03": "Education",
+       "HC04": "Credit, savings and housing finance",
+       "HC05": "Risk protection (life, health, property cover)",
+       "HC06": "Transport and mobility",
+       "HC07": "Phone, data and communication",
+       "HC08": "Clothing and personal care",
+       "HC09": "Home comfort and appliances",
+       "HC10": "Recreation and entertainment",
+       "HC11": "Social events and celebration"
+      }
+     }
+    },
+    "variable": {
+     "label": "Variable",
+     "category": {
+      "index": [
+       "share",
+       "nec",
+       "cap",
+       "capture",
+       "margin"
+      ],
+      "label": {
+       "share": "share",
+       "nec": "nec",
+       "cap": "cap",
+       "capture": "capture",
+       "margin": "margin"
+      },
+      "unit": {
+       "share": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "nec": {
+        "label": "Dimensionless ratio",
+        "symbol": "1"
+       },
+       "cap": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "capture": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "margin": {
+        "label": "Percent",
+        "symbol": "%"
+       }
+      }
+     }
+    }
+   },
+   "value": [
+    40,
+    1,
+    30,
+    50,
+    1.5,
+    6,
+    1,
+    20,
+    40,
+    6.3,
+    10,
+    0.9,
+    30,
+    50,
+    8,
+    8,
+    0.9,
+    20,
+    30,
+    27.5,
+    3,
+    0.8,
+    10,
+    30,
+    12.4,
+    8,
+    0.6,
+    30,
+    30,
+    5,
+    5,
+    0.6,
+    20,
+    30,
+    8,
+    5,
+    0.5,
+    30,
+    40,
+    6,
+    3,
+    0.4,
+    20,
+    30,
+    6,
+    3,
+    0.3,
+    20,
+    30,
+    10,
+    2,
+    0.3,
+    30,
+    40,
+    10
+   ],
+   "role": {
+    "metric": [
+     "variable"
+    ]
+   }
+  },
+  "defaults_bizInst": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "Model defaults: bizInst",
+   "source": "data/inputs/model_defaults.csv",
+   "id": [
+    "entity",
+    "variable"
+   ],
+   "size": [
+    5,
+    7
+   ],
+   "dimension": {
+    "entity": {
+     "label": "b2b_pillars",
+     "category": {
+      "index": [
+       "BP1",
+       "BP2",
+       "BP3",
+       "BP4",
+       "BP5"
+      ],
+      "label": {
+       "BP1": "Banks",
+       "BP2": "Logistics",
+       "BP3": "Insurers",
+       "BP4": "Media",
+       "BP5": "Lawyers"
+      }
+     }
+    },
+    "variable": {
+     "label": "Variable",
+     "category": {
+      "index": [
+       "share",
+       "nec",
+       "now",
+       "tgt",
+       "margin",
+       "ent",
+       "cap"
+      ],
+      "label": {
+       "share": "share",
+       "nec": "nec",
+       "now": "now",
+       "tgt": "tgt",
+       "margin": "margin",
+       "ent": "ent",
+       "cap": "cap"
+      },
+      "unit": {
+       "share": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "nec": {
+        "label": "Dimensionless ratio",
+        "symbol": "1"
+       },
+       "now": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "tgt": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "margin": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "ent": {
+        "label": "Count",
+        "symbol": "{count}"
+       },
+       "cap": {
+        "label": "Uganda shilling",
+        "symbol": "UGX"
+       }
+      }
+     }
+    }
+   },
+   "value": [
+    2,
+    1,
+    30,
+    60,
+    27.5,
+    1,
+    120000000,
+    8,
+    1,
+    35,
+    65,
+    6,
+    2,
+    25000000,
+    2,
+    0.9,
+    25,
+    60,
+    12.4,
+    1,
+    60000000,
+    3,
+    0.7,
+    40,
+    70,
+    10,
+    2,
+    20000000,
+    1.5,
+    0.8,
+    30,
+    60,
+    15,
+    2,
+    15000000
+   ],
+   "role": {
+    "metric": [
+     "variable"
+    ]
+   }
+  },
+  "defaults_mfP": {
+   "version": "2.0",
+   "class": "dataset",
+   "label": "Model defaults: mfP",
+   "source": "data/inputs/model_defaults.csv",
+   "id": [
+    "entity",
+    "variable"
+   ],
+   "size": [
+    5,
+    10
+   ],
+   "dimension": {
+    "entity": {
+     "label": "manufacturing_pillars",
+     "category": {
+      "index": [
+       "MP1",
+       "MP2",
+       "MP3",
+       "MP4",
+       "MP5"
+      ],
+      "label": {
+       "MP1": "Spare parts and tools",
+       "MP2": "Essentials and staples",
+       "MP3": "Chemicals",
+       "MP4": "Textiles and food",
+       "MP5": "Private label and assembly"
+      }
+     }
+    },
+    "variable": {
+     "label": "Variable",
+     "category": {
+      "index": [
+       "hh",
+       "ent",
+       "nec",
+       "now",
+       "tgt",
+       "va",
+       "margin",
+       "plants",
+       "cap",
+       "jobs"
+      ],
+      "label": {
+       "hh": "hh",
+       "ent": "ent",
+       "nec": "nec",
+       "now": "now",
+       "tgt": "tgt",
+       "va": "va",
+       "margin": "margin",
+       "plants": "plants",
+       "cap": "cap",
+       "jobs": "jobs"
+      },
+      "unit": {
+       "hh": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "ent": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "nec": {
+        "label": "Dimensionless ratio",
+        "symbol": "1"
+       },
+       "now": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "tgt": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "va": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "margin": {
+        "label": "Percent",
+        "symbol": "%"
+       },
+       "plants": {
+        "label": "Count",
+        "symbol": "{count}"
+       },
+       "cap": {
+        "label": "Uganda shilling",
+        "symbol": "UGX"
+       },
+       "jobs": {
+        "label": "Count",
+        "symbol": "{count}"
+       }
+      }
+     }
+    }
+   },
+   "value": [
+    1.5,
+    4,
+    0.8,
+    10,
+    35,
+    30,
+    12,
+    6,
+    8000000000,
+    60,
+    12,
+    3,
+    1,
+    45,
+    70,
+    30,
+    10,
+    8,
+    12000000000,
+    80,
+    4,
+    6,
+    0.8,
+    15,
+    30,
+    25,
+    14,
+    3,
+    30000000000,
+    70,
+    18,
+    2,
+    1,
+    60,
+    80,
+    35,
+    9,
+    10,
+    10000000000,
+    120,
+    4,
+    3,
+    0.5,
+    5,
+    25,
+    15,
+    8,
+    3,
+    20000000000,
+    90
+   ],
+   "role": {
+    "metric": [
+     "variable"
+    ]
+   }
+  }
+ },
+ "manifest": {
+  "files": {
+   "data/codelists/coicop_2018.csv": "f3c8dd8c66d1949ab4f30ab26872e70afd755219ba89f62346a4e6e204056828",
+   "data/codelists/isic_rev4.csv": "57726b1a659f0563ebe4f3ffb1418baf44dd21d6805293210b2378b04d5f821c",
+   "data/codelists/measures.csv": "9bb3282317fc729204be6750361de8a91e4a0e5f623ea01be9eac460f9310c65",
+   "data/codelists/ref_areas.csv": "e78855c45c29a9dc7d3c1bcb2696ba2acc0231afdb938296af8334474ffe07f1",
+   "data/codelists/units.csv": "6d9ffd81968ed0a1b1f634be59d05c05ac55fb0a706198681564d6b337ac55a1",
+   "data/datapackage.json": "34f82a0b7382afe0296eae20cd441286ac4d1d6da37c8935b7ffcdf55d27e9e0",
+   "data/groupings/b2b_isic.csv": "1daa1bca1358d2257d834c84da994a61e5c3e8d49e7ce274e55f8d7108614df1",
+   "data/groupings/b2b_pillars.csv": "c8fc11fb3b8b9b63fdffcd2c3016087651231601c4ef42e42324a703427642b5",
+   "data/groupings/household_categories.csv": "8128e84f6a6cba354d6e04ae369136d7c09a2ad441b4de9a7fa5f0c2469a8134",
+   "data/groupings/household_coicop.csv": "4bfe48a8f33230de5fffb931c463813a6f1bab19bda3c4b508a95b29abc2bd58",
+   "data/groupings/institution_isic.csv": "2aeeb2b40a94dd9df23a2432b5f9c7413e38e4fe215256843a68edec52a8cfed",
+   "data/groupings/institutions.csv": "c0bf7b947e11bfc864dda64a2d0636bda1d51e3c69898b10cdabf1b1c20a7fd1",
+   "data/groupings/manufacturing_isic.csv": "bcc5d89256166c47b150aebf94cb8b6af84176c691053caacd1a2c85d752a904",
+   "data/groupings/manufacturing_pillars.csv": "9a4523f3826bfd7fd749728c83220fb2526ac1a17fd507b90348768f3960c9a3",
+   "data/inputs/location.csv": "86be92b459cb993bec6033abbf45436e634b6c78a42c05fcd5619e32961f88e1",
+   "data/inputs/model_defaults.csv": "b62dce6b2c83e126237daffbfed163ba957ca361cb405880c42169438bf5700d",
+   "data/observations/official.csv": "8e11fdd93d9b965070780743f730ae56376aa90799eafcd09a150be27a7ed8e1",
+   "data/observations/worldbank.csv": "a9d5d0d7bca7bbd7ce53b7e93e9aff00465de62861b12e9b023094cad403ead6",
+   "data/sources/worldbank_map.csv": "fa4a7e9e9d17d4cc9b752f8167fa604b8735e1a6f0098827bce5af4a951d800c"
+  },
+  "sha256": "247a3619734775a4fd5830cf0f657a4f6537ad364ab3a0a4d1a7e5767c8f0bd0"
+ }
+}

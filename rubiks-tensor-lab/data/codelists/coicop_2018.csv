@@ -1,0 +1,26 @@
+code,level,parent,title
+01,division,,Food and non-alcoholic beverages
+02,division,,"Alcoholic beverages, tobacco and narcotics"
+03,division,,Clothing and footwear
+04,division,,"Housing, water, electricity, gas and other fuels"
+05,division,,"Furnishings, household equipment and routine household maintenance"
+05.1,group,05,"Furniture, furnishings, and loose carpets"
+05.2,group,05,Household textiles
+05.3,group,05,Household appliances
+05.4,group,05,"Glassware, tableware and household utensils"
+05.5,group,05,Tools and equipment for house and garden
+05.6,group,05,Goods and services for routine household maintenance
+06,division,,Health
+07,division,,Transport
+08,division,,Information and communication
+09,division,,"Recreation, sport and culture"
+10,division,,Education services
+11,division,,Restaurants and accommodation services
+12,division,,Insurance and financial services
+12.1,group,12,Insurance
+12.2,group,12,Financial services
+13,division,,"Personal care, social protection and miscellaneous goods and services"
+13.1,group,13,Personal care
+13.2,group,13,Other personal effects
+13.3,group,13,Social protection
+13.9,group,13,Other services n.e.c.
