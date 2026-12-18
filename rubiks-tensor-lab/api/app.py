@@ -20,8 +20,9 @@ import tl  # noqa: E402
 import models  # noqa: E402
 import cube_engine as cube  # noqa: E402
 import regression  # noqa: E402
+import zeta_ladder  # noqa: E402
 
-API_VERSION = "2.2.0"
+API_VERSION = "2.3.0"
 MAX_LIMIT = 1000
 
 
@@ -99,7 +100,7 @@ def index():
             "endpoints": ["/v1/health", "/v1/meta", "/v1/tables/{resource}", "/v1/observations", "/v1/codelists/{name}",
                           "/v1/codelists/{name}/{code}", "/v1/classify", "/v1/groupings", "/v1/groupings/{name}", "/v1/tensors",
                           "/v1/tensors/{name}", "/v1/models/household", "/v1/models/manufacturing", "/v1/models/cube",
-                          "/v1/cube/lattice", "/v1/cube/moves", "/v1/cube/state/{index}", "/v1/cube/index", "/v1/compute", "/v1/releases"]}
+                          "/v1/cube/lattice", "/v1/cube/moves", "/v1/cube/state/{index}", "/v1/cube/index", "/v1/compute", "/v1/ladder", "/v1/releases"]}
 
 
 @app.get("/v1/health", summary="Is the API up, and which data does it serve?")
@@ -503,8 +504,9 @@ Num = Union[int, float, str]
 class ComputeIn(BaseModel):
     """kind 'series': values (3-200 numbers; fractions like "1/3" allowed), predict.
     kind 'matrix2': matrix [[a, b], [c, d]], seed [x0, x1], terms.
-    kind 'tensor': n (1-7) and values (n³ numbers) or fill (a series whose rule fills the cells), turns, cutoff."""
-    kind: str = Field(..., pattern="^(series|matrix2|tensor)$")
+    kind 'tensor': n (1-7) and values (n³ numbers) or fill (a series whose rule fills the cells), turns, cutoff.
+    kind 'table': table (tab- or comma-separated text with a header row): which columns are functions of which."""
+    kind: str = Field(..., pattern="^(series|matrix2|tensor|table)$")
     values: Optional[List[Num]] = Field(None, max_length=343)
     predict: int = Field(5, ge=0, le=50)
     matrix: Optional[List[List[Num]]] = None
@@ -514,16 +516,32 @@ class ComputeIn(BaseModel):
     fill: Optional[List[Num]] = Field(None, max_length=200)
     turns: str = Field("", max_length=1000)
     cutoff: Optional[float] = Field(None, ge=0, le=100)
+    table: Optional[str] = Field(None, max_length=400000)
 
 
 @app.post("/v1/compute", summary="Input -> computation -> output: find a series' rule, match it to a matrix, regress a tensor, and verify every result")
 def compute(body: ComputeIn):
     """Examples: `{"kind": "series", "values": [0, 1, 1, 2, 3, 5, 8]}`; `{"kind": "matrix2", "matrix": [[1, 1], [1, 0]]}`;
-    `{"kind": "tensor", "n": 3, "fill": [0, 1, 1, 2, 3], "turns": "x0 y2'"}`. Every result carries `checks`; a failed check
+    `{"kind": "tensor", "n": 3, "fill": [0, 1, 1, 2, 3], "turns": "x0 y2'"}`; `{"kind": "table", "table": "step\tx\tminus_x\n1\t2\t-2\n..."}`. Every result carries `checks`; a failed check
     means the result must not be used."""
     try:
         return models.finite(regression.compute(body.model_dump()))
     except (ValueError, ZeroDivisionError, OverflowError) as e:
+        raise HTTPException(422, str(e))
+
+
+@app.get("/v1/ladder", summary="The zeta ladder xi(n) rebuilt at 110 digits: closed-form k, every column, the cube state (R U)^n of each step, and checks")
+def ladder(sigma2: str = Query(zeta_ladder.SIGMA2, max_length=40, description="sigma squared in the cosine term"),
+           csch_target: str = Query(zeta_ladder.CSCH_TARGET, max_length=40, description="csch(xi(105)) that fixes k"),
+           k: Optional[str] = Query(None, max_length=60, description="give k instead of solving it from the target"),
+           digits: int = Query(20, ge=1, le=40, description="significant digits in the output")):
+    """xi(4) = 0; xi(n) = xi(n-1) + k (zeta(n) - 1) + sigma² omega(n) cos theta(n), n = 5..105. k solves
+    csch(xi(105)) = target in closed form. A failed check means the table must not be used."""
+    try:
+        for v in (sigma2, csch_target) + ((k,) if k else ()):
+            float(v)
+        return zeta_ladder.ladder(sigma2=sigma2, csch_target=csch_target, k=k, digits=digits)
+    except (ValueError, ArithmeticError) as e:
         raise HTTPException(422, str(e))
 
 

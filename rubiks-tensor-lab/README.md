@@ -63,3 +63,6 @@ its generating rule (polynomial, linear recurrence matched to a companion matrix
 recurrence, Beatty), regresses tensors on x, y, z and the lattice spectrum, applies Rubik's layer turns, and verifies every
 result. [`docs/compute-pipeline.md`](docs/compute-pipeline.md).
 
+### ζ ladder and column matching
+
+`backend/zeta_ladder.py` rebuilds the ζ ladder (ξ(n) = ξ(n−1) + k(ζ(n) − 1) + σ²ω cos θ, steps 5–105) at 110 digits, solves k in closed form, and maps each step to the cube state (R U)ⁿ, a 105-step period. `backend/columns.py` finds which columns of a table are functions of which. Review and checks: `docs/zeta-ladder.md`. API: `GET /v1/ladder`, `POST /v1/compute` with `kind: "table"`.

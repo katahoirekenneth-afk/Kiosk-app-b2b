@@ -14,6 +14,8 @@ Three kinds of input, one pipeline:
            4. output: the best rule, the next terms, every check
   matrix2  a 2 x 2 matrix M and a seed vector: generates the series (M^n s)[0], then runs the series pipeline on it
            and checks that it recovers the Cayley-Hamilton recurrence a(n) = tr M a(n-1) - det M a(n-2)
+  table    columns of numbers: which columns are functions of which (columns.py), and, for a zeta-ladder table,
+           a column-by-column comparison with its exact rebuild (zeta_ladder.py)
   tensor   an n x n x n array of values (or a series filled into the cells in index order)
            1. linear regression v ~ c0 + cx x + cy y + cz z (exact least squares)
            2. spectral regression: coefficients on the Laplacian eigenbasis, energy per eigenvalue, low-pass fit
@@ -485,7 +487,7 @@ def tensor(n=3, values=None, fill=None, turns="", cutoff=None):
 
 
 def compute(req):
-    """One entry point: {'kind': 'series' | 'matrix2' | 'tensor', ...}."""
+    """One entry point: {'kind': 'series' | 'matrix2' | 'tensor' | 'table', ...}."""
     k = req.get("kind")
     if k == "series":
         return series(req.get("values") or [], req.get("predict", 5))
@@ -493,4 +495,7 @@ def compute(req):
         return matrix2(req.get("matrix"), req.get("seed", [1, 0]), req.get("terms", 12))
     if k == "tensor":
         return tensor(req.get("n", 3), req.get("values"), req.get("fill"), req.get("turns", ""), req.get("cutoff"))
-    raise ValueError("kind must be series, matrix2 or tensor")
+    if k == "table":
+        import columns
+        return columns.analyse(req.get("table") or "")
+    raise ValueError("kind must be series, matrix2, tensor or table")

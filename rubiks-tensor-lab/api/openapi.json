@@ -2,7 +2,7 @@
  "components": {
   "schemas": {
    "ComputeIn": {
-    "description": "kind 'series': values (3-200 numbers; fractions like \"1/3\" allowed), predict.\nkind 'matrix2': matrix [[a, b], [c, d]], seed [x0, x1], terms.\nkind 'tensor': n (1-7) and values (n³ numbers) or fill (a series whose rule fills the cells), turns, cutoff.",
+    "description": "kind 'series': values (3-200 numbers; fractions like \"1/3\" allowed), predict.\nkind 'matrix2': matrix [[a, b], [c, d]], seed [x0, x1], terms.\nkind 'tensor': n (1-7) and values (n³ numbers) or fill (a series whose rule fills the cells), turns, cutoff.\nkind 'table': table (tab- or comma-separated text with a header row): which columns are functions of which.",
     "properties": {
      "cutoff": {
       "anyOf": [
@@ -43,7 +43,7 @@
       "title": "Fill"
      },
      "kind": {
-      "pattern": "^(series|matrix2|tensor)$",
+      "pattern": "^(series|matrix2|tensor|table)$",
       "title": "Kind",
       "type": "string"
      },
@@ -106,6 +106,18 @@
       "minItems": 2,
       "title": "Seed",
       "type": "array"
+     },
+     "table": {
+      "anyOf": [
+       {
+        "maxLength": 400000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Table"
      },
      "terms": {
       "default": 12,
@@ -316,7 +328,7 @@
  "info": {
   "description": "Read-only access to the Tensor Lab data package (UN ISIC Rev.4, UN COICOP 2018, ISO 3166, ISO 4217, UCUM, ISO 8601) and its JSON-stat 2.0 tensors, set-membership queries over the classifications, and the manufacturing model run on the server. Numbers that are infinite or undefined are returned as null.",
   "title": "Rubik's Tensor Lab data API",
-  "version": "2.2.0"
+  "version": "2.3.0"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -501,7 +513,7 @@
   },
   "/v1/compute": {
    "post": {
-    "description": "Examples: `{\"kind\": \"series\", \"values\": [0, 1, 1, 2, 3, 5, 8]}`; `{\"kind\": \"matrix2\", \"matrix\": [[1, 1], [1, 0]]}`;\n`{\"kind\": \"tensor\", \"n\": 3, \"fill\": [0, 1, 1, 2, 3], \"turns\": \"x0 y2'\"}`. Every result carries `checks`; a failed check\nmeans the result must not be used.",
+    "description": "Examples: `{\"kind\": \"series\", \"values\": [0, 1, 1, 2, 3, 5, 8]}`; `{\"kind\": \"matrix2\", \"matrix\": [[1, 1], [1, 0]]}`;\n    `{\"kind\": \"tensor\", \"n\": 3, \"fill\": [0, 1, 1, 2, 3], \"turns\": \"x0 y2'\"}`; `{\"kind\": \"table\", \"table\": \"step x       minus_x\n1       2       -2\n...\"}`. Every result carries `checks`; a failed check\n    means the result must not be used.",
     "operationId": "compute_v1_compute_post",
     "requestBody": {
      "content": {
@@ -800,6 +812,94 @@
      }
     },
     "summary": "Is the API up, and which data does it serve?"
+   }
+  },
+  "/v1/ladder": {
+   "get": {
+    "description": "xi(4) = 0; xi(n) = xi(n-1) + k (zeta(n) - 1) + sigma² omega(n) cos theta(n), n = 5..105. k solves\ncsch(xi(105)) = target in closed form. A failed check means the table must not be used.",
+    "operationId": "ladder_v1_ladder_get",
+    "parameters": [
+     {
+      "description": "sigma squared in the cosine term",
+      "in": "query",
+      "name": "sigma2",
+      "required": false,
+      "schema": {
+       "default": "0.0025",
+       "description": "sigma squared in the cosine term",
+       "maxLength": 40,
+       "title": "Sigma2",
+       "type": "string"
+      }
+     },
+     {
+      "description": "csch(xi(105)) that fixes k",
+      "in": "query",
+      "name": "csch_target",
+      "required": false,
+      "schema": {
+       "default": "0.52790",
+       "description": "csch(xi(105)) that fixes k",
+       "maxLength": 40,
+       "title": "Csch Target",
+       "type": "string"
+      }
+     },
+     {
+      "description": "give k instead of solving it from the target",
+      "in": "query",
+      "name": "k",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "give k instead of solving it from the target",
+       "title": "K"
+      }
+     },
+     {
+      "description": "significant digits in the output",
+      "in": "query",
+      "name": "digits",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "description": "significant digits in the output",
+       "maximum": 40,
+       "minimum": 1,
+       "title": "Digits",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "The zeta ladder xi(n) rebuilt at 110 digits: closed-form k, every column, the cube state (R U)^n of each step, and checks"
    }
   },
   "/v1/meta": {

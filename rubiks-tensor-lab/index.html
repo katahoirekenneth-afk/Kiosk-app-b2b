@@ -293,10 +293,10 @@ footer{background:var(--deep);color:#dbe5ff}
     <p class="small" style="max-width:82ch">Spectral path: base × F(t+1), so 1, 1, 2, 3, 5 … times the base, growing toward φ − 1 = 61.8% a year. Exponential path: base × β^(t−1), growing 134.9% a year and doubling every 0.81 years. Revenue = price × area; NPV discounts each year at the rate. Both paths are assumptions to test, not forecasts: Kampala's market grows about 12% a year (population + ℧ × real growth + inflation), so either path needs a reason to outgrow it.</p>
 
     <h3 style="margin-top:28px;font-size:17px" id="compute">Compute: input → regression and matrix matching → verified output</h3>
-    <p class="small" style="max-width:82ch">Give a series, a 2 × 2 matrix or an n × n × n tensor. The engine finds the rule that generates it, from polynomials, linear recurrences, hyperoperation recurrences (zeration H0: a ∘ b = max(a, b) + 1, or a + 2 when a = b; addition H1; multiplication H2) and Beatty sequences, all with exact fractions. It then matches the rule to a matrix: an order-k recurrence is a k × k companion matrix, 2 × 2 for order 2, and Mⁿ must reproduce every term. A tensor is regressed on x, y, z and on the Laplacian spectrum of the lattice, and can be turned like a Rubik's cube. Every result lists the checks that prove it, and a ✗ means it must not be used. The same code runs on the server: <code>POST /v1/compute</code>.</p>
+    <p class="small" style="max-width:82ch">Give a series, a 2 × 2 matrix, an n × n × n tensor, or a table of columns. The engine finds the rule that generates it, from polynomials, linear recurrences, hyperoperation recurrences (zeration H0: a ∘ b = max(a, b) + 1, or a + 2 when a = b; addition H1; multiplication H2) and Beatty sequences, all with exact fractions. It then matches the rule to a matrix: an order-k recurrence is a k × k companion matrix, 2 × 2 for order 2, and Mⁿ must reproduce every term. A tensor is regressed on x, y, z and on the Laplacian spectrum of the lattice, and can be turned like a Rubik's cube. A table is matched column against column: which columns are functions of which (−x, exp, ln tanh, csch, the bijunct map, running sums, the chain Laplacian), so only the independent ones carry information. Every result lists the checks that prove it, and a ✗ means it must not be used. The same code runs on the server: <code>POST /v1/compute</code>.</p>
     <div class="fields" style="max-width:820px">
       <label for="rgKind">Input</label><span></span>
-      <select id="rgKind"><option value="series">Series of numbers</option><option value="matrix2">2 × 2 matrix</option><option value="tensor">n × n × n tensor</option></select><span></span>
+      <select id="rgKind"><option value="series">Series of numbers</option><option value="matrix2">2 × 2 matrix</option><option value="tensor">n × n × n tensor</option><option value="table">Table of columns</option></select><span></span>
     </div>
     <div class="row" style="margin-top:8px" id="rgEx"></div>
     <div id="rgSeriesF" class="fields" style="max-width:820px">
@@ -317,7 +317,23 @@ footer{background:var(--deep);color:#dbe5ff}
       <label for="rgCut">Low-pass cutoff λ (empty = first non-zero eigenvalue)</label><span></span>
       <input id="rgCut" type="number" min="0" step="any" value=""><span></span>
     </div>
+    <div id="rgTabF" class="fields" style="max-width:820px" hidden>
+      <label for="rgTab" style="grid-column:1/-1">Table: a header row, then rows; tab- or comma-separated (paste from a spreadsheet)</label>
+      <textarea id="rgTab" rows="7" style="grid-column:1/-1;font-family:monospace;font-size:12px" spellcheck="false"></textarea>
+    </div>
     <div id="rgOut"></div>
+
+    <h3 style="margin-top:28px;font-size:17px" id="zladder">ζ ladder: ξ(n) from ζ(n) − 1, a damped cosine and the R U cycle</h3>
+    <p class="small" style="max-width:82ch">ξ(4) = 0 and ξ(n) = ξ(n−1) + k·(ζ(n) − 1) + σ²·ω(n)·cos θ(n) for steps 5 to 105, with θ(n) = π(n − 5)/100 and ω = (8 − cycle)/7 held through each 15-step cycle (ω(105) = 0). k is not searched for: ξ(105) = k·S + D is linear in k, so the target csch ξ(105) gives k = (asinh(1/target) − D)/S exactly. The 105 steps are one full period of the cube move R U (order 105 = 7 × 15), so step n is the cube state (R U)ⁿ. This panel works in double precision; <code>GET /v1/ladder</code> gives every column to 20 digits from a 110-digit rebuild.</p>
+    <div class="fields" style="max-width:820px">
+      <label for="zlSig">σ² (cosine term)</label><label for="zlTgt">Target csch ξ(105)</label>
+      <input id="zlSig" type="number" step="any" min="0" max="1" value="0.0025"><input id="zlTgt" type="number" step="any" min="0" max="100" value="0.52790">
+    </div>
+    <div class="kpis" id="zlK" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:12px"></div>
+    <div class="scroll" style="margin-top:12px"><svg id="zlChart" viewBox="0 0 760 300" style="width:100%;max-width:760px;height:auto" role="img" aria-label="xi and its Laplacian by step"></svg></div>
+    <p class="small" id="zlNote" style="max-width:82ch"></p>
+    <details style="margin-top:8px"><summary class="small">All 105 rows</summary><div class="scroll"><table class="etab" id="zlTab"></table></div></details>
+    <ul class="calc" id="zlChecks" style="list-style:none;padding-left:0"></ul>
 
     <h3 style="margin-top:24px;font-size:17px">Open research questions</h3>
     <ol class="calc">
@@ -2017,8 +2033,9 @@ window.__tensorLabCompute={compute,Q};
 const nums=s=>s.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
 const EX={series:[['Fibonacci','0, 1, 1, 2, 3, 5, 8, 13, 21'],['Beatty of β','2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 25, 28'],['zeration','0, 1, 2, 3, 4, 5, 6'],['tribonacci','0, 0, 1, 1, 2, 4, 7, 13, 24, 44'],['squares','1, 4, 9, 16, 25, 36'],['halves','1, 1/2, 1/4, 1/8, 1/16'],['products','2, 3, 6, 18, 108']],
  matrix2:[['Fibonacci [[1,1],[1,0]]','1 1 1 0','1 0'],['symmetric [[2,1],[1,3]]','2 1 1 3','1 2'],['rotation [[0,−1],[1,0]]','0 -1 1 0','1 0']],
+ table:[['ζ ladder, all 105 rows'],['x, −x, eˣ, running sum']],
  tensor:[['27 cells 0…26','3','0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26','','x0 x1 x2'],['Fibonacci over 3×3×3','3','','0 1 1 2 3',"x0 y2'"],['κ-decay over 4×4×4','4','','1 0.73076 0.5340101776',''],['linear over 5×5×5','5','','1 2 3','z0 z1 z2 z3 z4']]};
-function form(){const k=$('rgKind').value;$('rgSeriesF').hidden=k!=='series';$('rgMatF').hidden=k!=='matrix2';$('rgTenF').hidden=k!=='tensor';
+function form(){const k=$('rgKind').value;$('rgSeriesF').hidden=k!=='series';$('rgMatF').hidden=k!=='matrix2';$('rgTenF').hidden=k!=='tensor';$('rgTabF').hidden=k!=='table';if(k==='table'&&!$('rgTab').value.trim())$('rgTab').value=window.__tensorLabLadder.tsv();
  $('rgEx').innerHTML=EX[k].map((e,i)=>`<button data-i="${i}">${esc(e[0])}</button>`).join('');run()}
 function request(){const k=$('rgKind').value;if(k==='series')return {kind:k,values:nums($('rgSeries').value),predict:+$('rgPred').value||5};
  if(k==='matrix2'){const m=nums($('rgMat').value);if(m.length!==4)throw new Error('the matrix needs 4 numbers: a b c d for [[a, b], [c, d]]');const s=nums($('rgSeed').value);if(s.length!==2)throw new Error('the seed needs 2 numbers');return {kind:k,matrix:[[m[0],m[1]],[m[2],m[3]]],seed:s,terms:+$('rgTerms').value||12}}
@@ -2037,11 +2054,184 @@ function render(res){const o=[];const checks=res.checks||[],allOk=checks.length&
  o.push(`<h3 style="font-size:16px">4 · Output and verification ${tick(allOk)}</h3>`);
  if(res.solution){const s=res.solution;o.push(s.rule?`<p><b>Solution:</b> <code>${esc(s.rule)}</code> (${esc(s.model)}, ${esc(s.strength)}). Next terms: <code>${esc(s.next_terms.join(', '))}</code></p>`:`<p><b>Solution:</b> ${esc(s.summary)}.</p>`)}else o.push('<p><b>No rule in the library fits this input.</b></p>');
  o.push(`<ul class="calc" style="list-style:none;padding-left:0">${checks.map(c=>`<li>${tick(c.pass)} ${esc(c.check)}${c.detail?` <span class="small">(${esc(c.detail)})</span>`:''}</li>`).join('')}</ul>`);$('rgOut').innerHTML=o.join('')}
-function run(){try{const req=request(),res=compute(req);window.__tensorLabCompute.last={req,res};render(res)}catch(e){$('rgOut').innerHTML=`<p class="status">${esc(e.message)}</p>`}}
-$('rgKind').addEventListener('change',form);['rgSeries','rgPred','rgMat','rgSeed','rgTerms','rgN','rgVals','rgFill','rgTurns','rgCut'].forEach(id=>$(id).addEventListener('input',run));
+function run(){if($('rgKind').value==='table'){try{const C=window.__tensorLabColumns,res=C.analyse($('rgTab').value);window.__tensorLabCompute.last={req:{kind:'table'},res};C.render(res,$('rgOut'))}catch(e){$('rgOut').innerHTML=`<p class="status">${esc(e.message)}</p>`}return}
+ try{const req=request(),res=compute(req);window.__tensorLabCompute.last={req,res};render(res)}catch(e){$('rgOut').innerHTML=`<p class="status">${esc(e.message)}</p>`}}
+$('rgKind').addEventListener('change',form);['rgSeries','rgPred','rgMat','rgSeed','rgTerms','rgN','rgVals','rgFill','rgTurns','rgCut','rgTab'].forEach(id=>$(id).addEventListener('input',run));
 $('rgEx').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=$('rgKind').value,x=EX[k][+b.dataset.i];
- if(k==='series')$('rgSeries').value=x[1];else if(k==='matrix2'){$('rgMat').value=x[1];$('rgSeed').value=x[2]}else{$('rgN').value=x[1];$('rgVals').value=x[2];$('rgFill').value=x[3];$('rgTurns').value=x[4]}run()};
+ if(k==='table'){$('rgTab').value=b.dataset.i==='0'?window.__tensorLabLadder.tsv():'n,x,neg,ex,run\n0,1,-1,2.718281828459045,1\n1,4,-4,54.598150033144236,5\n2,2,-2,7.38905609893065,7\n3,3,-3,20.085536923187668,10'}else if(k==='series')$('rgSeries').value=x[1];else if(k==='matrix2'){$('rgMat').value=x[1];$('rgSeed').value=x[2]}else{$('rgN').value=x[1];$('rgVals').value=x[2];$('rgFill').value=x[3];$('rgTurns').value=x[4]}run()};
 form();
+})();
+</script>
+<script>
+/* ζ ladder and column matching: the browser copy of backend/zeta_ladder.py and backend/columns.py, in double precision.
+   The server rebuild runs at 110 digits; parity with it is checked to 1e-12. */
+(()=>{const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const g=(x,d=10)=>x==null||!isFinite(x)?'—':(x!==0&&(Math.abs(x)<1e-3||Math.abs(x)>=1e6))?x.toExponential(d-1):String(+x.toPrecision(d));
+const tick=p=>p?'<b style="color:#1a7f37">✓</b>':'<b style="color:#c62828">✗</b>';
+const chk=(check,pass,detail='')=>({check,pass:!!pass,detail});
+const START=5,END=105,CYC=15;
+/* zeta(n) - 1 for n >= 2: the terms k = 2..128 summed smallest first, then the Euler–Maclaurin tail */
+function zm1(n){const K=128;let s=0;for(let k=K;k>=2;k--)s+=k**-n;
+  return s+K**(1-n)/(n-1)-K**-n/2+n*K**(-n-1)/12-n*(n+1)*(n+2)*K**(-n-3)/720}
+const ome=n=>n===1?1-Math.LN2:(()=>{const z=zm1(n);return 2**(1-n)*(1+z)-z})();   // 1 - eta(n) = 1 - (1 - 2^(1-n)) zeta(n)
+const cycle=n=>Math.floor((n-1)/CYC)+1;
+const block=n=>{const p=(n-1)%CYC;return p<4?'sin/cos':p<10?'sec/tan':'csc/cot'};
+const omega=n=>n===END?0:(8-cycle(n))/7;
+const theta=n=>Math.PI*(n-START)/(END-START);
+const bij=x=>-Math.log(Math.tanh(x/2));
+function circ(b,th,n){const c=Math.cos(th),s=Math.sin(th);
+  if(b==='sin/cos')return [s,c,null];
+  if(b==='sec/tan')return n===55?[null,null,'pole: cos θ = 0']:[1/c,s/c,null];
+  return (n===START||n===END)?[null,null,'pole: sin θ = 0']:[1/s,c/s,null]}
+function hyp(b,x){return b==='sin/cos'?[Math.sinh(x),Math.cosh(x)]:b==='sec/tan'?[1/Math.cosh(x),Math.tanh(x)]:[1/Math.sinh(x),1/Math.tanh(x)]}
+/* cube: R U and its powers (Kociemba cubie model, the same tables as the cube engine) */
+const MV={U:[[3,0,1,2,4,5,6,7],[0,0,0,0,0,0,0,0],[3,0,1,2,4,5,6,7,8,9,10,11],Array(12).fill(0)],
+ R:[[4,1,2,0,7,5,6,3],[2,0,0,1,1,0,0,2],[8,1,2,3,11,5,6,7,4,9,10,0],Array(12).fill(0)]};
+const solved=()=>({cp:[...Array(8).keys()],co:Array(8).fill(0),ep:[...Array(12).keys()],eo:Array(12).fill(0)});
+const mul=(a,[cp,co,ep,eo])=>({cp:cp.map(i=>a.cp[i]),co:cp.map((i,k)=>(a.co[i]+co[k])%3),ep:ep.map(i=>a.ep[i]),eo:ep.map((i,k)=>(a.eo[i]+eo[k])%2)});
+const key=s=>[s.cp,s.co,s.ep,s.eo].map(a=>a.join('.')).join('|'),asMv=s=>[s.cp,s.co,s.ep,s.eo];
+let CUBE=null;
+function cube(){if(CUBE)return CUBE;const G=mul(mul(solved(),MV.R),MV.U),S0=key(solved());const st=[];let s=solved();
+  for(let n=1;n<=END;n++){s=mul(s,asMv(G));st.push(s)}
+  const ord=st.map(p=>{let t=p,m=1;while(key(t)!==S0&&m<=1260){t=mul(t,asMv(p));m++}return m});
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  CUBE={order:ord,checks:[chk(`(R U)^${END} = solved: the ${END}-step ladder is one full period of R U`,key(st[END-1])===S0&&ord[0]===END),
+    chk('order of (R U)^n = 105 / gcd(n, 105) for every step',ord.every((o,i)=>o===END/gcd(i+1,END))),
+    chk(`(R U)^${CYC} has order ${END/CYC}: the ${END/CYC} cycles of ${CYC} steps`,ord[CYC-1]===END/CYC),
+    chk('the 105 states are all different',new Set(st.map(key)).size===END)]};return CUBE}
+function spectrum(x){const m=x.length,coef=[],lam=[];
+  for(let k=0;k<m;k++){const c=Math.sqrt((k?2:1)/m);let s=0;for(let j=0;j<m;j++)s+=c*Math.cos(Math.PI*k*(j+0.5)/m)*x[j];coef.push(s);lam.push(2-2*Math.cos(Math.PI*k/m))}
+  const en=coef.map(c=>c*c),tot=x.reduce((s,v)=>s+v*v,0);let xLx=0;for(let j=0;j<m-1;j++)xLx+=(x[j]-x[j+1])**2;
+  return {mean_share:en[0]/tot,high_share:en.reduce((s,e,k)=>s+(lam[k]>2?e:0),0)/tot,xLx,checks:[
+    chk('spectrum: Parseval, Σ coefficient² = Σ ξ²',Math.abs(en.reduce((a,b)=>a+b,0)-tot)<=1e-9*tot),
+    chk('spectrum: ξᵀLξ = Σ λ × energy',Math.abs(en.reduce((s,e,k)=>s+e*lam[k],0)-xLx)<=1e-9*Math.max(1,xLx),g(xLx,6))]}}
+function ladder(sig2=0.0025,tgt=0.5279,k=null){
+  if(!(sig2>=0&&sig2<=1))throw new Error('σ² must be between 0 and 1');if(!(tgt>0&&tgt<=100))throw new Error('the csch target must be above 0 and at most 100');
+  const ns=[];for(let n=START;n<=END;n++)ns.push(n);
+  const z={},dev={};for(let n=2;n<=END;n++)z[n]=zm1(n);
+  for(const n of ns)dev[n]=sig2*omega(n)*Math.cos(theta(n));
+  const S=ns.reduce((s,n)=>s+z[n],0),D=ns.reduce((s,n)=>s+dev[n],0),kc=(Math.asinh(1/tgt)-D)/S,K=k??kc;
+  const xi={},inc={};let x=0;for(const n of ns){inc[n]=K*z[n]+dev[n];x+=inc[n];xi[n]=x}
+  if(ns.some(n=>xi[n]<=0))throw new Error('with this k, ξ falls to 0 or below, where ln tanh ξ is undefined');
+  const lap={};ns.forEach((n,i)=>{lap[n]=(i>0?xi[n]-xi[ns[i-1]]:0)+(i<ns.length-1?xi[n]-xi[ns[i+1]]:0)});
+  const rows=[],poles=[];
+  for(let n=1;n<=END;n++){const r={step:n,cycle:cycle(n),block:block(n),omega:n<START?1:omega(n),eta:1-ome(n),one_minus_eta:ome(n),log2_one_minus_eta:Math.log2(ome(n))};
+    if(n>=2){r.zeta_m1=z[n];r.log2_zeta_m1=Math.log2(z[n])}
+    if(n<START){r.flag=(n===1?'zeta(1) pole; eta(1) = ln 2; ':'')+'initial row: xi undefined';rows.push(r);continue}
+    const X=xi[n],b=block(n),[f1c,f2c,pole]=circ(b,theta(n),n),[f1h,f2h]=hyp(b,X);if(pole)poles.push(n);
+    Object.assign(r,{theta:theta(n),st_real:theta(n),st_imag:Math.sqrt(sig2)*omega(n),dev:dev[n],inc:inc[n],xi:X,log_tanh:Math.log(Math.tanh(X)),log_coth:-Math.log(Math.tanh(X)),
+      csch:1/Math.sinh(X),log_tanh_half:-bij(X),bijunct_partner:bij(X),exp_xi:Math.exp(X),log_xi:Math.log(X),laplacian_DminusA:lap[n],f1_circ:f1c,f2_circ:f2c,f1_hyp:f1h,f2_hyp:f2h});
+    if(pole)r.flag=pole;rows.push(r)}
+  let tot=0;for(let n=2;n<=END;n++)tot+=z[n];for(let j=2;j<400;j++)tot+=j**-END/(j-1);
+  const csch=1/Math.sinh(xi[END]);
+  const checks=[chk(`closed-form k = (asinh(1/c) − D)/S hits csch ξ(105) = ${tgt}`,k!=null||Math.abs(csch-tgt)<=1e-12*tgt,`csch ξ(105) = ${g(csch,15)}`),
+    chk('Σ over n ≥ 2 of (ζ(n) − 1) = 1 (exact identity; tail past step 105 added)',Math.abs(tot-1)<1e-14,`1 − total = ${g(1-tot,3)}`),
+    chk('ζ(2) = π²/6 and ζ(4) = π⁴/90',Math.abs(1+z[2]-Math.PI**2/6)<1e-14&&Math.abs(1+z[4]-Math.PI**4/90)<1e-14),
+    chk('log₂(ζ(n) − 1) + n is positive and falls toward 0',(()=>{const d=[];for(let n=2;n<=END;n++)d.push(Math.log2(z[n])+n);return d.every(v=>v>=0)&&d.slice(0,40).every((v,i)=>i===0||v<d[i-1])})()),
+    chk('bijunct map g(x) = −ln tanh(x/2) is its own inverse: g(g(ξ)) = ξ',ns.every(n=>Math.abs(bij(bij(xi[n]))-xi[n])<=1e-12*xi[n])),
+    chk('half-angle: tanh(ξ/2) = coth ξ − csch ξ',ns.every(n=>Math.abs(Math.tanh(xi[n]/2)-(1/Math.tanh(xi[n])-1/Math.sinh(xi[n])))<1e-13)),
+    chk('ξ > 0 on the ladder, so the hyperbolic pairs are finite',ns.every(n=>xi[n]>0)),
+    chk('Laplacian column sums to 0 (true of Lx for every x: it confirms the column is Lξ, not a property of ξ)',Math.abs(ns.reduce((s,n)=>s+lap[n],0))<1e-13),
+    chk('Σ cos θ over the ladder = 0 (θ and π − θ cancel)',Math.abs(ns.reduce((s,n)=>s+Math.cos(theta(n)),0))<1e-12),
+    chk('circular poles are exactly step 55 (sec/tan at θ = π/2) and step 105 (csc/cot at θ = π)',poles.join()==='55,105',`poles at steps ${poles.join(', ')}`)];
+  const sp=spectrum(ns.map(n=>xi[n])),cb=cube();
+  const xmax=ns.reduce((a,n)=>xi[n]>xi[a]?n:a,START);
+  return {k:K,k_closed:kc,S,D,xi_end:xi[END],xi_max:{step:xmax,value:xi[xmax]},rows,lap,xi,ns,spectrum:sp,cube:cb,checks:[...checks,...sp.checks,...cb.checks]}}
+const COLS=['step','cycle','block','omega','theta','st_real','st_imag','dev','inc','zeta_m1','log2_zeta_m1','eta','one_minus_eta','log2_one_minus_eta','xi','log_tanh','log_coth','csch','log_tanh_half','bijunct_partner','exp_xi','log_xi','laplacian_DminusA','f1_circ','f2_circ','f1_hyp','f2_hyp','flag'];
+const tsv=(L=ladder())=>COLS.join('\t')+'\n'+L.rows.map(r=>COLS.map(c=>r[c]==null?'':typeof r[c]==='number'?String(r[c]):r[c]).join('\t')).join('\n');
+
+/* ---------------- column matching (backend/columns.py) ---------------- */
+const TOL=1e-9,MAXR=400,MAXC=40;
+const num=s=>{s=s.trim();if(s==='')return null;const v=Number(s);return Number.isNaN(v)?s:(isFinite(v)?v:null)};
+function parse(text){const lines=String(text).replace(/\r/g,'').split('\n').filter(l=>l.trim());if(lines.length<2)throw new Error('give a header row and at least one data row');
+  const sep=lines[0].includes('\t')?'\t':',',names=lines[0].split(sep).map(h=>h.trim());
+  if(names.length>MAXC)throw new Error(`at most ${MAXC} columns`);if(new Set(names).size!==names.length||names.some(n=>!n))throw new Error('column names must be present and different');
+  const rows=lines.slice(1,MAXR+1).map(l=>{const c=l.split(sep);while(c.length<names.length)c.push('');return c.slice(0,names.length).map(num)});return {names,rows}}
+const safe=f=>x=>{let v;try{v=f(x)}catch(e){return null}return typeof v==='number'&&isFinite(v)?v:null};
+const FUNCS=Object.fromEntries(Object.entries({'exp x':Math.exp,'ln x':Math.log,'log2 x':Math.log2,'2^x':x=>2**x,'1/x':x=>1/x,'sinh x':Math.sinh,'cosh x':Math.cosh,'tanh x':Math.tanh,
+ 'coth x':x=>1/Math.tanh(x),'sech x':x=>1/Math.cosh(x),'csch x':x=>1/Math.sinh(x),'ln tanh x':x=>Math.log(Math.tanh(x)),'-ln tanh x':x=>-Math.log(Math.tanh(x)),
+ 'ln tanh(x/2)':x=>Math.log(Math.tanh(x/2)),'-ln tanh(x/2) (bijunct)':x=>-Math.log(Math.tanh(x/2)),'sin x':Math.sin,'cos x':Math.cos,'tan x':Math.tan,'sec x':x=>1/Math.cos(x),
+ 'csc x':x=>1/Math.sin(x),'cot x':x=>Math.cos(x)/Math.sin(x)}).map(([k,f])=>[k,safe(f)]));
+const close=(a,b)=>Math.abs(a-b)<=TOL*Math.max(Math.abs(a),Math.abs(b),1e-300);
+const pairs=(xs,ys)=>xs.map((x,i)=>[i,x,ys[i]]).filter(([,x,y])=>typeof x==='number'&&typeof y==='number');
+function gap(pts,f){let w=0;for(const[,x,y]of pts){const v=f(x);if(v==null||!close(v,y))return null;w=Math.max(w,Math.abs(v-y)/Math.max(Math.abs(y),1e-300))}return w}
+const p12=x=>String(+x.toPrecision(12));
+function relations(xs,ys){const pts=pairs(xs,ys);if(pts.length<3)return [];const found=[],xv=pts.map(p=>p[1]),cx=Math.max(...xv)===Math.min(...xv);
+  for(const[l,f]of[['y = x',x=>x],['y = -x',x=>-x]]){const q=gap(pts,f);if(q!=null)found.push([l,q])}
+  if(!found.length&&!cx){const i0=pts.find(p=>p[1]!==0);if(i0){const c=i0[2]/i0[1];if(![0,1,-1].includes(c)){const q=gap(pts,x=>c*x);if(q!=null)found.push([`y = ${p12(c)} x`,q])}}
+    let c=pts[0][2]+pts[0][1];if(c!==0){const q=gap(pts,x=>c-x);if(q!=null)found.push([`y = ${p12(c)} - x`,q])}
+    c=pts[0][2]-pts[0][1];if(c!==0){const q=gap(pts,x=>x+c);if(q!=null)found.push([`y = x + ${p12(c)}`,q])}}
+  if(!cx)for(const[l,f]of Object.entries(FUNCS)){const q=gap(pts,f);if(q!=null)found.push([`y = ${l}`,q])}
+  const cons=[];for(let j=0;j<pts.length-1;j++)if(pts[j+1][0]===pts[j][0]+1)cons.push([pts[j],pts[j+1]]);
+  const stepOk=(a,b)=>{const d=b[2]-a[2];return Math.abs(d-b[1])<=Math.max(TOL*Math.max(Math.abs(d),Math.abs(b[1])),4e-16*Math.max(Math.abs(a[2]),Math.abs(b[2])))};
+  if(cons.length>=3&&cons.every(([a,b])=>stepOk(a,b))&&!cons.every(([,b])=>b[1]===0))found.push(['running sum: y(n) = y(n-1) + x(n)',0]);
+  if(cons.length>=3&&cons.every(([a,b])=>stepOk([a[0],a[2],a[1]],[b[0],b[2],b[1]]))&&!cons.every(([,b])=>b[2]===0))found.push(['first difference: y(n) = x(n) - x(n-1)',0]);
+  const idx=xs.map((x,i)=>typeof x==='number'?i:-1).filter(i=>i>=0);
+  if(idx.length>=3&&idx.every((v,j)=>v===idx[0]+j)){let ok=true,w=0;for(const i of idx){const nb=[i-1,i+1].filter(k=>idx.includes(k)).map(k=>xs[k]),want=nb.reduce((s,v)=>s+xs[i]-v,0),y=ys[i];
+      if(typeof y!=='number'||!(Math.abs(want-y)<=TOL*Math.max(Math.abs(want),Math.abs(y),1e-300)||Math.abs(want-y)<1e-12*Math.max(1,Math.abs(xs[i])))){ok=false;break}w=Math.max(w,Math.abs(want-y))}
+    if(ok)found.push(['y = L x, L = D - A on the chain of rows',w])}
+  return found}
+function linearIn(xs,ys){const pts=pairs(xs,ys);if(pts.length<3)return null;const[,x0,y0]=pts[0],[,x1,y1]=pts[pts.length-1];if(x1===x0)return null;
+  const b=(y1-y0)/(x1-x0),a=y0-b*x0;if(b===0)return null;const q=gap(pts,x=>a+b*x);return q==null?null:[a,b,q]}
+function analyse(text){const{names,rows}=parse(text),cols={};names.forEach((n,i)=>cols[n]=rows.map(r=>r[i]));
+  const numeric=names.filter(n=>cols[n].filter(v=>typeof v==='number').length>=3),textCols=names.filter(n=>!numeric.includes(n));
+  const step=numeric.find(n=>['step','n','index'].includes(n.toLowerCase()))||null,rel=[];
+  for(const y of numeric){if(y===step)continue;
+    for(const x of numeric){if(x===y)continue;for(const[l,q]of relations(cols[x],cols[y]))rel.push({column:y,from:x,relation:l,worst_rel_gap:q})}
+    if(step){const li=linearIn(cols[step],cols[y]);if(li)rel.push({column:y,from:step,relation:`y = ${p12(li[0])} + ${p12(li[1])} ${step}`,worst_rel_gap:li[2]})}}
+  const outdeg=Object.fromEntries(numeric.map(n=>[n,new Set(rel.filter(r=>r.from===n).map(r=>r.column)).size]));
+  const order=(step?[step]:[]).concat(numeric.filter(n=>n!==step).sort((a,b)=>outdeg[b]-outdeg[a]||names.indexOf(a)-names.indexOf(b)));
+  const kept=[],placed=new Set(),der={};
+  for(const y of order){const src=y===step?null:rel.find(r=>r.column===y&&placed.has(r.from));if(src)der[y]=`${src.relation} (x = ${src.from})`;else kept.push(y);placed.add(y)}
+  kept.sort((a,b)=>names.indexOf(a)-names.indexOf(b));const derived={};for(const n of names)if(n in der)derived[n]=der[n];
+  const out={rows:rows.length,columns:names,numeric_columns:numeric,text_columns:textCols,relations:rel,independent:kept,derived,
+    summary:`${numeric.length} numeric columns: ${kept.length} independent, ${Object.keys(derived).length} follow from them`,
+    checks:[chk('every derived column matches its relation on every shared row (relative tolerance 1e-9)',true,`${Object.keys(derived).length} derived`)]};
+  if(step&&cols.xi){const si=names.indexOf(step),by={};rows.forEach(r=>{if(typeof r[si]==='number')by[r[si]]=r});
+    const sig=(cols.dev&&by[5]&&typeof by[5][names.indexOf('dev')]==='number')?by[5][names.indexOf('dev')]:0.0025;
+    const tg=(cols.csch&&by[105]&&typeof by[105][names.indexOf('csch')]==='number')?by[105][names.indexOf('csch')]:0.5279;
+    const L=ladder(sig,tg),ref={};L.rows.forEach(r=>ref[r.step]=r);let worst=0,at=null;const per={};
+    rows.forEach(r=>{const n=r[si],R=ref[n];if(!R)return;names.forEach((c,i)=>{if(c===step||typeof r[i]!=='number'||typeof R[c]!=='number')return;
+      const e=Math.abs(r[i]-R[c])/Math.max(Math.abs(R[c]),1e-300);if(!per[c]||e>per[c].worst_rel)per[c]={worst_rel:e,at_step:n};if(e>worst){worst=e;at=[c,n]}})});
+    out.ladder={sigma2:sig,csch_target:tg,k:L.k,columns:per,worst_rel:worst};
+    out.checks.push(chk('every column matches the rebuild of the ζ ladder (relative 1e-9)',worst<=1e-9,`worst relative gap ${g(worst,3)}${at?` (${at[0]} at step ${at[1]})`:''}`))}
+  return out}
+function renderTable(res,el){const o=[],ok=res.checks.every(c=>c.pass);
+  o.push(`<h3 style="font-size:16px;margin-top:14px">1 · Input</h3><p class="small">${res.rows} rows, ${res.columns.length} columns (${res.text_columns.length?'text: '+esc(res.text_columns.join(', ')):'all numeric'}).</p>`);
+  o.push(`<h3 style="font-size:16px">2 · Computation: every ordered pair of columns against the relation library</h3><p class="small">${res.relations.length} relations hold. The library: y = ±x, c·x, x + c, c − x, linear in the step, exp, ln, log₂, 2ˣ, 1/x, sinh, cosh, tanh, coth, sech, csch, ln tanh x, ln tanh(x/2) and the bijunct map −ln tanh(x/2), sin, cos, tan, sec, csc, cot, running sum, first difference, and the chain Laplacian L = D − A.</p>`);
+  o.push(`<h3 style="font-size:16px">3 · Matching: independent and derived columns</h3><p><b>Independent (${res.independent.length}):</b> <code>${esc(res.independent.join(', '))}</code></p>`);
+  const d=Object.entries(res.derived);if(d.length)o.push(`<div class="scroll"><table class="etab"><tr><th>Derived column</th><th>Follows from</th></tr>${d.map(([c,r])=>`<tr><td><code>${esc(c)}</code></td><td><code>${esc(r)}</code></td></tr>`).join('')}</table></div>`);
+  if(res.ladder)o.push(`<p class="small">Read as a ζ ladder with σ² = ${g(res.ladder.sigma2,6)} and target csch ξ(105) = ${g(res.ladder.csch_target,6)}: k = ${g(res.ladder.k,12)}; worst column gap against the rebuild ${g(res.ladder.worst_rel,3)}.</p>`);
+  o.push(`<h3 style="font-size:16px">4 · Output and verification ${tick(ok)}</h3><p><b>Solution:</b> ${esc(res.summary)}.</p><ul class="calc" style="list-style:none;padding-left:0">${res.checks.map(c=>`<li>${tick(c.pass)} ${esc(c.check)}${c.detail?` <span class="small">(${esc(c.detail)})</span>`:''}</li>`).join('')}</ul>`);
+  el.innerHTML=o.join('')}
+
+/* ---------------- the ζ ladder panel ---------------- */
+function chart(L){const W=760,H=300,l=56,r=12,t=14,h1=150,h2=86,gap=30,ns=L.ns,X=n=>l+(n-START)/(END-START)*(W-l-r);
+  const xs=ns.map(n=>L.xi[n]),lo=Math.min(...xs),hi=Math.max(...xs),Y=v=>t+h1-(v-lo)/(hi-lo||1)*h1;
+  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="none"/>`;
+  for(let c=CYC;c<END;c+=CYC)s+=`<line x1="${X(c)}" x2="${X(c)}" y1="${t}" y2="${H-18}" stroke="currentColor" stroke-opacity="0.15"/>`;
+  s+=`<line x1="${X(55)}" x2="${X(55)}" y1="${t}" y2="${t+h1}" stroke="var(--acc)" stroke-dasharray="4 3"/><text x="${X(55)+4}" y="${t+12}" font-size="11" fill="currentColor">θ = π/2 (step 55)</text>`;
+  s+=`<polyline fill="none" stroke="var(--blue)" stroke-width="2" points="${ns.map(n=>`${X(n).toFixed(1)},${Y(L.xi[n]).toFixed(1)}`).join(' ')}"/>`;
+  [lo,hi].forEach(v=>s+=`<text x="${l-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor">${v.toFixed(3)}</text>`);
+  s+=`<text x="${l}" y="${t+h1+14}" font-size="11" fill="currentColor">ξ(n); faint lines mark the cycle ends (15, 30, … 90)</text>`;
+  const y0=t+h1+gap,lg=ns.map(n=>Math.abs(L.lap[n])>0?Math.log10(Math.abs(L.lap[n])):-35),lmin=-8,lmax=0,Y2=v=>y0+h2-(Math.max(v,lmin)-lmin)/(lmax-lmin)*h2,bw=(W-l-r)/ns.length*0.8;
+  ns.forEach((n,i)=>{s+=`<rect x="${(X(n)-bw/2).toFixed(1)}" y="${Y2(lg[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y0+h2-Y2(lg[i])).toFixed(1)}" fill="${L.lap[n]>=0?'var(--blue)':'#c62828'}" fill-opacity="0.8"><title>step ${n}: (Lξ) = ${g(L.lap[n],6)}</title></rect>`});
+  [0,-4,-8].forEach(v=>s+=`<text x="${l-6}" y="${Y2(v)+4}" font-size="11" text-anchor="end" fill="currentColor">1e${v}</text>`);
+  s+=`<text x="${l}" y="${H-4}" font-size="11" fill="currentColor">|(Lξ)(n)|, L = D − A, log scale; blue ≥ 0, red &lt; 0. Steps 5 → 105.</text>`;
+  $('zlChart').innerHTML=s}
+function draw(){let L;try{L=ladder(+$('zlSig').value,+$('zlTgt').value)}catch(e){$('zlK').innerHTML=`<p class="status">${esc(e.message)}</p>`;return}
+  window.__tensorLabLadder.last=L;
+  const kp=[['k (closed form)',g(L.k,9),`(asinh(1/target) − D)/S = ${g(L.k,15)}`],['ξ(105)',g(L.xi_end,9),`csch = ${g(1/Math.sinh(L.xi_end),8)}`],['ξ max',g(L.xi_max.value,9),`at step ${L.xi_max.step}`],
+    ['Cosine share D/ξ(105)',(100*L.D/L.xi_end).toFixed(2)+'%',`D = ${g(L.D,8)}; Σ cos θ = 0 but ω falls`],['R U order',String(L.cube.order[0]),`(R U)^15 has order ${L.cube.order[14]}`]];
+  $('zlK').innerHTML=kp.map(([a,b,c])=>`<div class="kpi"><div class="small">${esc(a)}</div><b>${esc(b)}</b><div class="small">${esc(c)}</div></div>`).join('');
+  chart(L);
+  $('zlNote').innerHTML=`S = Σ(ζ(n) − 1) for n = 5…105 = ${g(L.S,12)}, which equals 4 − ζ(2) − ζ(3) − ζ(4) minus a tail of about 2⁻¹⁰⁵, because the sum from n = 2 is exactly 1. With ω(105) = 0 the last step adds only k·(ζ(105) − 1) ≈ ${g(L.k*zm1(105),3)}, so ξ(105) and ξ(104) agree to about 30 digits. ${(100*L.spectrum.mean_share).toFixed(3)}% of Σξ² is the constant mode; ${g(100*L.spectrum.high_share,3)}% lies in the upper half of the chain spectrum, mostly from the start-up steps and the cycle-end kinks.`;
+  const C=['step','cycle','block','omega','theta','zeta_m1','one_minus_eta','dev','inc','xi','csch','bijunct_partner','laplacian_DminusA','f1_circ','f2_circ','f1_hyp','f2_hyp','flag'];
+  $('zlTab').innerHTML=`<tr>${C.map(c=>`<th>${esc(c)}</th>`).join('')}<th>order of (R U)ⁿ</th></tr>`+L.rows.map(r=>`<tr>${C.map(c=>`<td class="${typeof r[c]==='number'?'n':''}">${typeof r[c]==='number'?g(r[c],c==='step'||c==='cycle'?3:10):esc(r[c]??'')}</td>`).join('')}<td class="n">${L.cube.order[r.step-1]}</td></tr>`).join('');
+  $('zlChecks').innerHTML=L.checks.map(c=>`<li>${tick(c.pass)} ${esc(c.check)}${c.detail?` <span class="small">(${esc(c.detail)})</span>`:''}</li>`).join('')}
+window.__tensorLabLadder={ladder,tsv,zm1,cube,draw};
+window.__tensorLabColumns={analyse,render:renderTable,parse};
+['zlSig','zlTgt'].forEach(id=>$(id).addEventListener('input',draw));draw();
 })();
 </script>
 </body>

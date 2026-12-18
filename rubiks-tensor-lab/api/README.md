@@ -59,3 +59,7 @@ State numbers are returned as strings because they exceed JavaScript's safe inte
 `{"kind": "matrix2", "matrix": [[a, b], [c, d]], "seed": [x0, x1]}` or `{"kind": "tensor", "n": 3, "fill": [...], "turns": "x0 y2'"}`.
 See [`docs/compute-pipeline.md`](../docs/compute-pipeline.md).
 
+### ζ ladder and tables
+
+- `GET /v1/ladder?sigma2=0.0025&csch_target=0.52790&digits=20`: all 105 rows to 20 digits, k in closed form, the (R U)ⁿ cube state of every step, the chain spectrum and every check. Give `k=` to use a fixed k instead.
+- `POST /v1/compute` with `{"kind": "table", "table": "<tab- or comma-separated text with a header>"}`: which columns are functions of which, the independent columns, and, for a ζ-ladder table, a column-by-column comparison with the exact rebuild.

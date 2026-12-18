@@ -76,3 +76,26 @@ class Compute(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LadderApi(unittest.TestCase):
+    def setUp(self):
+        from fastapi.testclient import TestClient
+        from api.app import app
+        self.c = TestClient(app)
+
+    def test_ladder(self):
+        r = self.c.get("/v1/ladder").json()
+        self.assertTrue(r["all_pass"])
+        self.assertEqual(len(r["rows"]), 105)
+        self.assertEqual(r["rows"][104]["csch"], "0.52790000000000000000")
+
+    def test_ladder_bad(self):
+        self.assertEqual(self.c.get("/v1/ladder", params={"sigma2": "abc"}).status_code, 422)
+        self.assertEqual(self.c.get("/v1/ladder", params={"csch_target": "-1"}).status_code, 422)
+
+    def test_compute_table(self):
+        t = "step\tx\tex\n1\t0.5\t1.6487212707001282\n2\t0.7\t2.0137527074704766\n3\t0.2\t1.2214027581601699"
+        r = self.c.post("/v1/compute", json={"kind": "table", "table": t}).json()
+        self.assertEqual(r["independent"], ["step", "x"])
+        self.assertIn("ex", r["derived"])
