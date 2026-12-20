@@ -19,3 +19,10 @@ script fires a `tl:econ` event and exposes `window.__tensorLabEcon`).
 
 - **ζ ladder.** Its method is reused: when a result is linear in a parameter, solve for the parameter in closed form, as k is. The ζ-shaped curve itself has no economic basis yet.
 - **Zeration, layer turns, God's number.** No economic meaning was found, so they are not forced in.
+
+## In the workbook
+
+The same seven cards are the **Applied maths** tab of the project workbook. They are written as live formulas
+linked to the Model, Reflex-Hexagamma, Enterprise and Poisson tabs, and each card ends with checks that read TRUE.
+The workbook runs the cards on its own model, so its numbers can differ from the website's. Card 4 lists all
+120 entry orders (Lehmer numbers 0–119), and each row simulates entry when cash allows, all in formulas.
