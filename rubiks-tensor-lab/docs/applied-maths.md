@@ -26,3 +26,16 @@ The same seven cards are the **Applied maths** tab of the project workbook. They
 linked to the Model, Reflex-Hexagamma, Enterprise and Poisson tabs, and each card ends with checks that read TRUE.
 The workbook runs the cards on its own model, so its numbers can differ from the website's. Card 4 lists all
 120 entry orders (Lehmer numbers 0–119), and each row simulates entry when cash allows, all in formulas.
+
+The tab also has six charts that redraw from its cells:
+
+| Card | Chart | Anchored at |
+|---|---|---|
+| 1 Multiplier | Re-spending rounds a(n), bars | E18 |
+| 2 Two sectors | Households h(n) and enterprises f(n), rounds 0–10, lines | E48 |
+| 3 Hexagon | Share of value-energy in each Laplacian pattern, lying bars | F93 |
+| 4 Sequencing | NPV of all 120 entry orders; the 24 orders tied for best (first: 33) are highlighted | K134 |
+| 5 Rotation | First 28 days of the Needs/Wants rotation, from B169 | E163 |
+| 6 Scenarios | Share of NPV variation by factor, lying bars | L186 |
+
+Card 7 (the audit) has no chart: its results are TRUE/FALSE checks.
