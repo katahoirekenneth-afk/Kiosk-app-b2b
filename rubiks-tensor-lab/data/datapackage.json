@@ -1,0 +1,1295 @@
+{
+ "profile": "tabular-data-package",
+ "name": "rubiks-tensor-lab-data",
+ "title": "Rubik's Tensor Lab: aligned economic data",
+ "version": "1.0.0",
+ "description": "Official figures, model assumptions and classification groupings behind the Rubik's Tensor Lab economics. Every variable has a unit from units.csv (ISO 4217 or UCUM), every place an ISO 3166 code, every period an ISO 8601 date or interval, and every grouping is a set of codes from a published statistical classification (UN ISIC Rev.4, UN COICOP 2018). backend/tl.py validates the package and builds JSON-stat 2.0 tensors from it.",
+ "keywords": [
+  "ISIC Rev.4",
+  "COICOP 2018",
+  "ISO 3166",
+  "ISO 4217",
+  "UCUM",
+  "ISO 8601",
+  "JSON-stat",
+  "Table Schema",
+  "Uganda",
+  "Kampala"
+ ],
+ "contributors": [
+  {
+   "title": "Rubik's Tensor Lab",
+   "role": "author"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Uganda Bureau of Statistics (UBOS)",
+   "path": "https://www.ubos.org/"
+  },
+  {
+   "title": "Bank of Uganda",
+   "path": "https://www.bou.or.ug/"
+  },
+  {
+   "title": "World Bank, World Development Indicators",
+   "path": "https://data.worldbank.org/"
+  },
+  {
+   "title": "UN Statistics Division classifications (ISIC Rev.4, COICOP 2018)",
+   "path": "https://unstats.un.org/unsd/classifications/"
+  }
+ ],
+ "resources": [
+  {
+   "name": "units",
+   "path": "codelists/units.csv",
+   "title": "Units of measure",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "[A-Z_]+"
+      }
+     },
+     {
+      "name": "label",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "standard",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "ISO 4217",
+        "UCUM"
+       ]
+      }
+     },
+     {
+      "name": "code",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "id"
+   }
+  },
+  {
+   "name": "ref_areas",
+   "path": "codelists/ref_areas.csv",
+   "title": "Reference areas (ISO 3166)",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "[A-Z]{2}(-[0-9A-Z]{1,3})?"
+      }
+     },
+     {
+      "name": "level",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "country",
+        "region",
+        "district"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "type": "string"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "standard",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "ISO 3166-1",
+        "ISO 3166-2"
+       ]
+      }
+     }
+    ],
+    "primaryKey": "id",
+    "foreignKeys": [
+     {
+      "fields": "parent",
+      "reference": {
+       "resource": "",
+       "fields": "id"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "isic_rev4",
+   "path": "codelists/isic_rev4.csv",
+   "title": "UN ISIC Rev.4: the sections, divisions, groups and classes used, with full parent chains",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "code",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "[A-U]|[0-9]{2,4}"
+      }
+     },
+     {
+      "name": "level",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "section",
+        "division",
+        "group",
+        "class"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "type": "string"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "short",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "code",
+    "foreignKeys": [
+     {
+      "fields": "parent",
+      "reference": {
+       "resource": "",
+       "fields": "code"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "coicop_2018",
+   "path": "codelists/coicop_2018.csv",
+   "title": "UN COICOP 2018: divisions, with groups where a category needs them",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "code",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "[0-9]{2}(\\.[0-9])?"
+      }
+     },
+     {
+      "name": "level",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "division",
+        "group"
+       ]
+      }
+     },
+     {
+      "name": "parent",
+      "type": "string"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "code",
+    "foreignKeys": [
+     {
+      "fields": "parent",
+      "reference": {
+       "resource": "",
+       "fields": "code"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "measures",
+   "path": "codelists/measures.csv",
+   "title": "Measures (variable dictionary)",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "[a-z0-9_]+"
+      }
+     },
+     {
+      "name": "label",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "unit",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "definition",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "id",
+    "foreignKeys": [
+     {
+      "fields": "unit",
+      "reference": {
+       "resource": "units",
+       "fields": "id"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "official",
+   "path": "observations/official.csv",
+   "title": "Official figures",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "[a-z0-9_]+"
+      }
+     },
+     {
+      "name": "order",
+      "type": "integer",
+      "constraints": {
+       "required": true,
+       "unique": true,
+       "minimum": 1
+      }
+     },
+     {
+      "name": "label",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "measure",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "ref_area",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "period",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "period_label",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "value",
+      "type": "number",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "unit",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "https://\\S+"
+      }
+     },
+     {
+      "name": "role",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "id",
+    "foreignKeys": [
+     {
+      "fields": "measure",
+      "reference": {
+       "resource": "measures",
+       "fields": "id"
+      }
+     },
+     {
+      "fields": "ref_area",
+      "reference": {
+       "resource": "ref_areas",
+       "fields": "id"
+      }
+     },
+     {
+      "fields": "unit",
+      "reference": {
+       "resource": "units",
+       "fields": "id"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "worldbank_map",
+   "path": "sources/worldbank_map.csv",
+   "title": "World Bank indicators and the measure each one aligns with",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "indicator",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "wb_country",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "ref_area",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "measure",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "tolerance_pct",
+      "type": "number",
+      "constraints": {
+       "required": true,
+       "minimum": 0
+      }
+     }
+    ],
+    "primaryKey": "indicator",
+    "foreignKeys": [
+     {
+      "fields": "ref_area",
+      "reference": {
+       "resource": "ref_areas",
+       "fields": "id"
+      }
+     },
+     {
+      "fields": "measure",
+      "reference": {
+       "resource": "measures",
+       "fields": "id"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "worldbank",
+   "path": "observations/worldbank.csv",
+   "title": "World Bank observations fetched by backend/tl.py fetch-worldbank",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "indicator",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "ref_area",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "period",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "[0-9]{4}"
+      }
+     },
+     {
+      "name": "value",
+      "type": "number",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "lastupdated",
+      "type": "string"
+     }
+    ],
+    "primaryKey": [
+     "indicator",
+     "period"
+    ],
+    "foreignKeys": [
+     {
+      "fields": "indicator",
+      "reference": {
+       "resource": "worldbank_map",
+       "fields": "indicator"
+      }
+     },
+     {
+      "fields": "ref_area",
+      "reference": {
+       "resource": "ref_areas",
+       "fields": "id"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "institutions",
+   "path": "groupings/institutions.csv",
+   "title": "Five essential community institutions",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "what",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "id"
+   }
+  },
+  {
+   "name": "institution_isic",
+   "path": "groupings/institution_isic.csv",
+   "title": "Institution → ISIC codes",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "institution_id",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "isic_code",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": [
+     "institution_id",
+     "isic_code"
+    ],
+    "foreignKeys": [
+     {
+      "fields": "institution_id",
+      "reference": {
+       "resource": "institutions",
+       "fields": "id"
+      }
+     },
+     {
+      "fields": "isic_code",
+      "reference": {
+       "resource": "isic_rev4",
+       "fields": "code"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "b2b_pillars",
+   "path": "groupings/b2b_pillars.csv",
+   "title": "Five B2B pillar institutions an enterprise uses",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "BP[0-9]+"
+      }
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "need",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "short",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "id"
+   }
+  },
+  {
+   "name": "b2b_isic",
+   "path": "groupings/b2b_isic.csv",
+   "title": "B2B pillar → ISIC codes",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "pillar_id",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "isic_code",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": [
+     "pillar_id",
+     "isic_code"
+    ],
+    "foreignKeys": [
+     {
+      "fields": "pillar_id",
+      "reference": {
+       "resource": "b2b_pillars",
+       "fields": "id"
+      }
+     },
+     {
+      "fields": "isic_code",
+      "reference": {
+       "resource": "isic_rev4",
+       "fields": "code"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "manufacturing_pillars",
+   "path": "groupings/manufacturing_pillars.csv",
+   "title": "Five manufacturing pillars",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "MP[0-9]+"
+      }
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "short",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "vehicle",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "hs_chapters",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "id"
+   }
+  },
+  {
+   "name": "manufacturing_isic",
+   "path": "groupings/manufacturing_isic.csv",
+   "title": "Manufacturing pillar → ISIC codes",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "pillar_id",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "isic_code",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": [
+     "pillar_id",
+     "isic_code"
+    ],
+    "foreignKeys": [
+     {
+      "fields": "pillar_id",
+      "reference": {
+       "resource": "manufacturing_pillars",
+       "fields": "id"
+      }
+     },
+     {
+      "fields": "isic_code",
+      "reference": {
+       "resource": "isic_rev4",
+       "fields": "code"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "household_categories",
+   "path": "groupings/household_categories.csv",
+   "title": "Household spending categories",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "HC[0-9]{2}"
+      }
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "type",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "Need",
+        "Want"
+       ]
+      }
+     },
+     {
+      "name": "institution_id",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "id",
+    "foreignKeys": [
+     {
+      "fields": "institution_id",
+      "reference": {
+       "resource": "institutions",
+       "fields": "id"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "household_coicop",
+   "path": "groupings/household_coicop.csv",
+   "title": "Household category → COICOP 2018 codes",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "category_id",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "coicop_code",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": [
+     "category_id",
+     "coicop_code"
+    ],
+    "foreignKeys": [
+     {
+      "fields": "category_id",
+      "reference": {
+       "resource": "household_categories",
+       "fields": "id"
+      }
+     },
+     {
+      "fields": "coicop_code",
+      "reference": {
+       "resource": "coicop_2018",
+       "fields": "code"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "location",
+   "path": "inputs/location.csv",
+   "title": "Location of the model",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "key",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "country",
+        "country_code",
+        "area",
+        "area_code",
+        "currency"
+       ]
+      }
+     },
+     {
+      "name": "value",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "key"
+   }
+  },
+  {
+   "name": "model_defaults",
+   "path": "inputs/model_defaults.csv",
+   "title": "Model inputs: value, unit and basis (assumption, official figure or derived from official figures)",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "profile": "tabular-data-resource",
+   "schema": {
+    "fields": [
+     {
+      "name": "model",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "macro",
+        "split",
+        "entry",
+        "biz",
+        "goalT",
+        "instRates",
+        "mf",
+        "inst",
+        "cats",
+        "bizInst",
+        "mfP",
+        "cube"
+       ]
+      }
+     },
+     {
+      "name": "entity",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "variable",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "value",
+      "type": "number",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "unit",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "basis",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "assumption",
+        "official",
+        "derived"
+       ]
+      }
+     },
+     {
+      "name": "source_ref",
+      "type": "string"
+     }
+    ],
+    "primaryKey": [
+     "model",
+     "entity",
+     "variable"
+    ],
+    "foreignKeys": [
+     {
+      "fields": "unit",
+      "reference": {
+       "resource": "units",
+       "fields": "id"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "tensorlab": {
+  "codelists": {
+   "isic_rev4": {
+    "code": "code",
+    "parent": "parent",
+    "level": "level",
+    "levels": [
+     "section",
+     "division",
+     "group",
+     "class"
+    ],
+    "prefix_from_level": "division"
+   },
+   "coicop_2018": {
+    "code": "code",
+    "parent": "parent",
+    "level": "level",
+    "levels": [
+     "division",
+     "group"
+    ],
+    "prefix_from_level": "division"
+   },
+   "ref_areas": {
+    "code": "id",
+    "parent": "parent"
+   }
+  },
+  "groupings": [
+   {
+    "name": "manufacturing_pillars",
+    "groups": "manufacturing_pillars",
+    "membership": "manufacturing_isic",
+    "group_field": "pillar_id",
+    "code_field": "isic_code",
+    "codelist": "isic_rev4",
+    "universe": [
+     "C"
+    ],
+    "rule": "partition"
+   },
+   {
+    "name": "b2b_pillars",
+    "groups": "b2b_pillars",
+    "membership": "b2b_isic",
+    "group_field": "pillar_id",
+    "code_field": "isic_code",
+    "codelist": "isic_rev4",
+    "rule": "disjoint"
+   },
+   {
+    "name": "institutions",
+    "groups": "institutions",
+    "membership": "institution_isic",
+    "group_field": "institution_id",
+    "code_field": "isic_code",
+    "codelist": "isic_rev4",
+    "rule": "disjoint"
+   },
+   {
+    "name": "household_categories",
+    "groups": "household_categories",
+    "membership": "household_coicop",
+    "group_field": "category_id",
+    "code_field": "coicop_code",
+    "codelist": "coicop_2018",
+    "universe": [
+     "*"
+    ],
+    "rule": "disjoint"
+   }
+  ],
+  "models": {
+   "macro": {
+    "entities": null,
+    "variables": [
+     "hh",
+     "spend",
+     "mpc",
+     "pop",
+     "real",
+     "inf",
+     "rate",
+     "horizon"
+    ]
+   },
+   "split": {
+    "entities": null,
+    "variables": [
+     "ind",
+     "ent",
+     "entp",
+     "com"
+    ]
+   },
+   "entry": {
+    "entities": null,
+    "variables": [
+     "nE",
+     "nP",
+     "capE",
+     "capP"
+    ]
+   },
+   "biz": {
+    "entities": null,
+    "variables": [
+     "n",
+     "rev",
+     "gm",
+     "fixed",
+     "loan",
+     "rate",
+     "equity",
+     "ret",
+     "cash",
+     "ca",
+     "cl",
+     "tax"
+    ]
+   },
+   "goalT": {
+    "entities": null,
+    "variables": [
+     "prof",
+     "cont",
+     "grow",
+     "stab",
+     "bal",
+     "be"
+    ]
+   },
+   "instRates": {
+    "entities": null,
+    "variables": [
+     "save",
+     "ltd",
+     "invest"
+    ]
+   },
+   "mf": {
+    "entities": null,
+    "variables": [
+     "hh",
+     "ent",
+     "rev",
+     "life"
+    ]
+   },
+   "inst": {
+    "entities": "institutions",
+    "variables": [
+     "target"
+    ]
+   },
+   "cats": {
+    "entities": "household_categories",
+    "variables": [
+     "share",
+     "nec",
+     "cap",
+     "capture",
+     "margin"
+    ]
+   },
+   "bizInst": {
+    "entities": "b2b_pillars",
+    "variables": [
+     "share",
+     "nec",
+     "now",
+     "tgt",
+     "margin",
+     "ent",
+     "cap"
+    ]
+   },
+   "mfP": {
+    "entities": "manufacturing_pillars",
+    "variables": [
+     "hh",
+     "ent",
+     "nec",
+     "now",
+     "tgt",
+     "va",
+     "margin",
+     "plants",
+     "cap",
+     "jobs"
+    ]
+   },
+   "cube": {
+    "entities": null,
+    "variables": [
+     "base",
+     "price",
+     "years",
+     "rate"
+    ]
+   }
+  },
+  "sums": [
+   {
+    "model": "split",
+    "equals": 100
+   },
+   {
+    "model": "cats",
+    "variable": "share",
+    "max": 100
+   }
+  ]
+ }
+}

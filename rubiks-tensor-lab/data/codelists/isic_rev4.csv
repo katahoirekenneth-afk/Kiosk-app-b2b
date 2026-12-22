@@ -1,0 +1,68 @@
+code,level,parent,title,short
+C,section,,Manufacturing,Manufacturing
+G,section,,Wholesale and retail trade; repair of motor vehicles and motorcycles,Wholesale and retail trade; repair of motor vehicles and motorcycles
+H,section,,Transportation and storage,Transportation and storage
+J,section,,Information and communication,Information and communication
+K,section,,Financial and insurance activities,Financial and insurance activities
+M,section,,"Professional, scientific and technical activities","Professional, scientific and technical activities"
+P,section,,Education,Education
+Q,section,,Human health and social work activities,Human health and social work activities
+10,division,C,Manufacture of food products,Food products
+11,division,C,Manufacture of beverages,Beverages
+12,division,C,Manufacture of tobacco products,Tobacco products
+13,division,C,Manufacture of textiles,Textiles
+14,division,C,Manufacture of wearing apparel,Wearing apparel
+15,division,C,Manufacture of leather and related products,Leather and related products
+16,division,C,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",Wood and wood products
+17,division,C,Manufacture of paper and paper products,Paper and paper products
+18,division,C,Printing and reproduction of recorded media,Printing and reproduction of recorded media
+19,division,C,Manufacture of coke and refined petroleum products,Coke and refined petroleum products
+20,division,C,Manufacture of chemicals and chemical products,Chemicals and chemical products
+21,division,C,Manufacture of basic pharmaceutical products and pharmaceutical preparations,Basic pharmaceutical products and preparations
+22,division,C,Manufacture of rubber and plastics products,Rubber and plastics products
+23,division,C,Manufacture of other non-metallic mineral products,Other non-metallic mineral products
+24,division,C,Manufacture of basic metals,Basic metals
+25,division,C,"Manufacture of fabricated metal products, except machinery and equipment",Fabricated metal products (incl. tools)
+26,division,C,"Manufacture of computer, electronic and optical products","Computer, electronic and optical products"
+27,division,C,Manufacture of electrical equipment,Electrical equipment
+28,division,C,Manufacture of machinery and equipment n.e.c.,Machinery and equipment n.e.c.
+29,division,C,"Manufacture of motor vehicles, trailers and semi-trailers","Motor vehicles, trailers and semi-trailers"
+30,division,C,Manufacture of other transport equipment,Other transport equipment
+31,division,C,Manufacture of furniture,Furniture
+32,division,C,Other manufacturing,Other manufacturing
+33,division,C,Repair and installation of machinery and equipment,Repair and installation of machinery and equipment
+201,group,20,"Manufacture of basic chemicals, fertilizers and nitrogen compounds, plastics and synthetic rubber in primary forms","Basic chemicals, fertilizers and nitrogen compounds, plastics and synthetic rubber in primary forms"
+202,group,20,Manufacture of other chemical products,Other chemical products
+203,group,20,Manufacture of man-made fibres,Man-made fibres
+291,group,29,Manufacture of motor vehicles,Motor vehicles
+292,group,29,Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers,Bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers
+293,group,29,Manufacture of parts and accessories for motor vehicles,Parts and accessories for motor vehicles
+2011,class,201,Manufacture of basic chemicals,Basic chemicals
+2012,class,201,Manufacture of fertilizers and nitrogen compounds,Fertilizers and nitrogen compounds
+2013,class,201,Manufacture of plastics and synthetic rubber in primary forms,Plastics and synthetic rubber in primary forms
+2021,class,202,Manufacture of pesticides and other agrochemical products,Pesticides and other agrochemical products
+2022,class,202,"Manufacture of paints, varnishes and similar coatings, printing ink and mastics","Paints, varnishes, printing ink and mastics"
+2023,class,202,"Manufacture of soap and detergents, cleaning and polishing preparations, perfumes and toilet preparations","Soap and detergents, cleaning, polishing and toilet preparations"
+2029,class,202,Manufacture of other chemical products n.e.c.,Other chemical products n.e.c.
+2030,class,203,Manufacture of man-made fibres,Man-made fibres
+2910,class,291,Manufacture of motor vehicles,Motor vehicles
+2920,class,292,Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers,"Bodies, trailers and semi-trailers"
+2930,class,293,Manufacture of parts and accessories for motor vehicles,Parts and accessories for motor vehicles
+47,division,G,"Retail trade, except of motor vehicles and motorcycles",Retail trade
+49,division,H,Land transport and transport via pipelines,Land transport
+50,division,H,Water transport,Water transport
+51,division,H,Air transport,Air transport
+52,division,H,Warehousing and support activities for transportation,Warehousing
+53,division,H,Postal and courier activities,Postal and courier
+58,division,J,Publishing activities,Publishing
+59,division,J,"Motion picture, video and television programme production, sound recording and music publishing activities","Film, video and sound"
+60,division,J,Programming and broadcasting activities,Broadcasting
+61,division,J,Telecommunications,Telecommunications
+64,division,K,"Financial service activities, except insurance and pension funding",Financial services
+65,division,K,"Insurance, reinsurance and pension funding, except compulsory social security",Insurance and pensions
+69,division,M,Legal and accounting activities,Legal and accounting
+73,division,M,Advertising and market research,Advertising and market research
+85,division,P,Education,Education
+86,division,Q,Human health activities,Human health
+691,group,69,Legal activities,Legal activities
+6910,class,691,Legal activities,Legal activities

@@ -1,0 +1,9 @@
+id,label,standard,code
+UGX,Uganda shilling,ISO 4217,UGX
+USD,US dollar,ISO 4217,USD
+PCT,Percent,UCUM,%
+COUNT,Count,UCUM,{count}
+PERSONS_PER_HH,Persons per household,UCUM,{persons}/{household}
+RATIO,Dimensionless ratio,UCUM,1
+YEAR,Year,UCUM,a
+MONTH,Month,UCUM,mo

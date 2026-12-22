@@ -1,0 +1,6 @@
+id,name,short,vehicle,hs_chapters
+MP1,Spare parts and repair tools factories,Spare parts and tools,"Machine shop, foundry and tool works; parts remanufacturing","73, 82, 83, 84 (parts), 8708"
+MP2,Essentials and staple goods for households and enterprise manufacturers,Essentials and staples,"Consumer and intermediate goods plant: soap, packaging, paper, cement and blocks, furniture","34.01–34.02, 44, 48, 49, 68–70, 94, 96"
+MP3,Chemical refiners and processors,Chemicals,"Refining, blending and compounding plant; toll processing","27 (refined), 28–33, 35–40, 72–81"
+MP4,Textile and food processing and manufacturing refiners,Textiles and food,"Agro-processing mill, dairy and oil refinery; ginnery-to-garment line","02–24 (processed), 41–43, 50–64"
+MP5,"Private label, outsourced manufacturing, assembly and refinement",Private label and assembly,SKD/CKD assembly line; contract manufacturing under client brands,"85, 86, 87 (ex 8708), 88, 89"
