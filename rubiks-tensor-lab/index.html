@@ -2257,6 +2257,32 @@ const pc=(x,d=1)=>isFinite(x)?(100*x).toFixed(d)+'%':'n/a';
 const frac=s=>{const[a,b]=String(s).split('/');return Number(a)/(b?Number(b):1)};
 const D4=10000,r4=x=>Math.round(x*D4);                 // parameters as exact fractions p/10000 so the pipeline can match them exactly
 const list=cs=>`<ul class="calc" style="list-style:none;padding-left:0;margin-top:6px">${cs.map(c=>`<li>${tick(c.pass)} ${esc(c.check)}${c.detail?` <span class="small">(${esc(c.detail)})</span>`:''}</li>`).join('')}</ul>`;
+/* small SVG charts for the cards: drawn from the same numbers as the tables, in the page's colours */
+let CW=640;const cfmt=new Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:3}),cnum=x=>Math.abs(x)<1e4?String(+(+x).toPrecision(3)):cfmt.format(x);
+function ticks(lo,hi){const span=hi-lo||1,p=10**Math.floor(Math.log10(span/4)),st=p*[1,2,2.5,5,10].find(m=>m*p*4>=span),a=Math.floor(lo/st),b=Math.ceil(hi/st);return Array.from({length:b-a+1},(_,i)=>(a+i)*st)}
+const svgWrap=(title,H,inner,note='')=>{const tl=wrapText(title,CW/1.15),dy=(tl.length-1)*18;return `<figure style="margin:12px 0 4px"><svg viewBox="0 0 ${CW} ${H+dy}" style="width:100%;max-width:${CW}px;height:auto" role="img" aria-label="${esc(title)}" font-size="12">${tl.map((t,k)=>`<text x="0" y="${16+k*18}" font-size="14" font-weight="600" fill="currentColor">${esc(t)}</text>`).join('')}<g transform="translate(0 ${dy})">${inner}</g></svg>${note?`<figcaption class="small">${note}</figcaption>`:''}</figure>`};
+function legendRow(items,y0,x0=0){let x=x0,y=y0,o='';items.forEach(([nm,c,op=1])=>{const wd=16+6.6*nm.length+18;if(x>x0&&x+wd>CW){x=x0;y+=18}o+=`<rect x="${x.toFixed(1)}" y="${y-9}" width="10" height="10" rx="2" fill="${c}" fill-opacity="${op}"/><text x="${(x+16).toFixed(1)}" y="${y}" fill="var(--soft)">${esc(nm)}</text>`;x+=wd});return {svg:o,h:y-y0+18}}
+function wrapText(t,max){const ws=String(t).split(' '),out=[''];ws.forEach(w=>{const c=out[out.length-1];if(c&&(c+' '+w).length*6.6>max)out.push(w);else out[out.length-1]=c?c+' '+w:w});return out}
+function chartAxis(tk,Y,l,r){return tk.map(t=>`<line x1="${l}" x2="${CW-r}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="${t?'var(--line)':'currentColor'}" stroke-opacity="${t?1:0.5}"/><text x="${l-6}" y="${(Y(t)+4).toFixed(1)}" text-anchor="end" fill="var(--soft)">${cnum(t)}</text>`).join('')}
+function vbars(title,labels,values,{hi=()=>false,xlab='',tip=(i)=>'',legend=null}={}){const lg=legend?legendRow(legend,0):{svg:'',h:0},H=262+lg.h,l=58,r=8,t0=34,h=H-t0-46-lg.h,tk=ticks(Math.min(0,...values),Math.max(0,...values)),lo=tk[0],up=tk[tk.length-1],Y=v=>t0+h-(v-lo)/(up-lo||1)*h;
+  const band=(CW-l-r)/values.length,bw=Math.max(1,Math.min(22,band*0.72)),every=Math.max(1,Math.ceil(28/band));
+  let s=chartAxis(tk,Y,l,r);values.forEach((v,i)=>{const x=l+i*band+(band-bw)/2,y=Math.min(Y(v),Y(0)),hh=Math.abs(Y(v)-Y(0));
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5,hh).toFixed(1)}" rx="${Math.min(3,bw/4).toFixed(1)}" fill="${hi(i)?'var(--blue)':'var(--soft)'}" fill-opacity="${hi(i)?1:0.45}"><title>${esc(tip(i)||`${labels[i]}: ${cnum(v)}`)}</title></rect>`;
+    if(i%every===0)s+=`<text x="${(l+i*band+band/2).toFixed(1)}" y="${t0+h+16}" text-anchor="middle" fill="var(--soft)">${esc(labels[i])}</text>`});
+  if(xlab)s+=`<text x="${(l+(CW-l-r)/2).toFixed(1)}" y="${t0+h+34}" text-anchor="middle" fill="var(--soft)">${esc(xlab)}</text>`;
+  if(legend)s+=`<g transform="translate(0 ${t0+h+46+12})">${lg.svg}</g>`;
+  return svgWrap(title,H,s)}
+function lines(title,labels,series,xlab=''){const lg=legendRow(series.map(q=>[q.name,q.color]),0),H=262+lg.h,l=58,r=14,t0=34,h=H-t0-50-lg.h,all=series.flatMap(q=>q.values),tk=ticks(Math.min(0,...all),Math.max(0,...all)),lo=tk[0],up=tk[tk.length-1],Y=v=>t0+h-(v-lo)/(up-lo||1)*h,n=labels.length,X=i=>l+(n>1?i*(CW-l-r)/(n-1):0);
+  const ev=Math.max(1,Math.ceil(24/((CW-l-r)/Math.max(1,n-1))));let s=chartAxis(tk,Y,l,r);labels.forEach((lb,i)=>i%ev===0&&(s+=`<text x="${X(i).toFixed(1)}" y="${t0+h+16}" text-anchor="middle" fill="var(--soft)">${esc(lb)}</text>`));
+  if(xlab)s+=`<text x="${(l+(CW-l-r)/2).toFixed(1)}" y="${t0+h+34}" text-anchor="middle" fill="var(--soft)">${esc(xlab)}</text>`;
+  series.forEach((q,k)=>{s+=`<polyline fill="none" stroke="${q.color}" stroke-width="2" points="${q.values.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`+q.values.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i===q.values.length-1?3.5:6}" fill="${i===q.values.length-1?q.color:'transparent'}"><title>${esc(`${q.name}, round ${labels[i]}: ${g(v,4)}`)}</title></circle>`).join('');
+});
+  s+=`<g transform="translate(0 ${t0+h+50+12})">${lg.svg}</g>`;
+  return svgWrap(title,H,s)}
+function hbars(title,items){items=items.slice().sort((a,b)=>b.value-a.value);const t0=34,most=Math.max(1e-12,...items.map(q=>q.value)),w=CW-60;let y=t0,o='';
+  items.forEach(q=>{const ls=wrapText(q.label,CW);ls.forEach((tx,k)=>o+=`<text x="0" y="${y+13+k*15}" fill="currentColor">${esc(tx)}</text>`);y+=(ls.length-1)*15;const len=Math.max(1,w*Math.max(0,q.value)/most);
+    o+=`<rect x="0" y="${y+19}" width="${len.toFixed(1)}" height="13" rx="3" fill="var(--blue)"><title>${esc(q.label+': '+q.text)}</title></rect><text x="${(len+6).toFixed(1)}" y="${y+30}" fill="currentColor">${esc(q.text)}</text>`;y+=40});
+  return svgWrap(title,y+6,o)}
 function card(no,title,q,tool,body,checks){const ok=checks.every(c=>c.pass);
   return `<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px"><h3 style="font-size:16px">${no} · ${esc(title)} ${tick(ok)}</h3>
   <p class="small" style="max-width:86ch"><b>Economic question.</b> ${q}<br><b>Cube-engine tool.</b> ${tool}</p>${body}${list(checks)}</div>`}
@@ -2270,8 +2296,10 @@ function multiplier(EC,C){const R=EC.R,E=EC.E,c=E.macro.mpc,l=R.l,p=r4(c*l),X=Bi
   const checks=[...(res.checks||[]).slice(0,3),chk('the rule found is a(n) = r·a(n−1) with r = c·l exactly',m.order===1&&Math.abs(ratio-p/D4)<1e-15,`r = ${p}/${D4}`),
     chk('1 × 1 companion matrix: its eigenvalue is r, and |r| < 1, so the rounds die out',Math.abs(ev-p/D4)<1e-12&&p<D4,`λ = ${g(ev)}`),
     chk('Σ rounds = X ÷ (1 − r) = X·k, the model\'s multiplier (r rounded to 4 decimals)',Math.abs(sum-model)/model<1e-3&&Math.abs(s-sum)/sum<1e-9,`${EC.money(sum)} vs ${EC.money(model)}`)];
+  const rounds=[...Array(10).keys()].map(n=>Xn*(p/D4)**n);
+  const fig=vbars('Each re-spending round is r = '+g(p/D4,4)+' times the last',rounds.map((_,n)=>String(n)),rounds,{hi:()=>true,xlab:'Round n',tip:n=>`Round ${n}: ${EC.money(rounds[n])}`});
   const body=`<p class="small">First-round local spending X = ${esc(EC.money(Xn))}; each round re-spends the share r = c·l = ${g(c,4)} × ${g(l,4)} ≈ ${p}/${D4} locally. Rounds given to the pipeline: <code>${esc(vals.slice(0,4).map(v=>EC.money(frac(v))).join(', '))}, …</code></p>
-   <p><b>Solution:</b> <code>${esc(res.solution?.rule||'none')}</code>; total local income = X ÷ (1 − r) = <b>${esc(EC.money(sum))}</b>, multiplier ${g(1/(1-p/D4),5)}× (model: ${g(R.k,5)}×). After three rounds ${pc(1-(p/D4)**3)} of the total has arrived.</p>`;
+   ${fig}<p><b>Solution:</b> <code>${esc(res.solution?.rule||'none')}</code>; total local income = X ÷ (1 − r) = <b>${esc(EC.money(sum))}</b>, multiplier ${g(1/(1-p/D4),5)}× (model: ${g(R.k,5)}×). After three rounds ${pc(1-(p/D4)**3)} of the total has arrived.</p>`;
   return card(1,'The local multiplier as a series',`How much local income does a shilling of local spending create, and how fast does it arrive?`,
     `series regression and matrix-array matching (Compute → series). The re-spending rounds are a geometric series; the pipeline finds a(n) = r·a(n−1) from the rounds alone, as a 1 × 1 companion matrix whose eigenvalue r must be below 1.`,body,checks)}
 
@@ -2285,9 +2313,11 @@ function sectors(EC,C){const R=EC.R,E=EC.E,cl=r4(E.macro.mpc*R.l),w=r4((E.split.
   const checks=[...(res.checks||[]).filter(c=>/Cayley|recovers|reproduces/i.test(c.check)).slice(0,3),
     chk('dominant eigenvalue ρ(M) < 1: circulation converges (Hawkins–Simon condition for this 2 × 2 system)',rho<1,`ρ = ${g(rho)}`),
     chk('Leontief inverse (I − M)⁻¹ equals the sum of all rounds Σ Mⁿ',Math.abs(sH-Ht)<1e-9*Ht&&Math.abs(sF-Ft)<1e-9*Math.max(1,Ft),`H ${g(Ht)}, F ${g(Ft)}`)];
+  let xs=[1,0];const hh=[],ff=[];for(let n=0;n<=10;n++){hh.push(xs[0]);ff.push(xs[1]);xs=[M[0][0]*xs[0]+M[0][1]*xs[1],M[1][0]*xs[0]+M[1][1]*xs[1]]}
+  const fig=lines('One shilling of new household income, round by round',hh.map((_,n)=>String(n)),[{name:'Households h(n)',values:hh,color:'var(--blue)'},{name:'Enterprises f(n)',values:ff,color:'#ff5800'}],'Round n');
   const body=`<p class="small">Per round, households spend c·l = ${cl}/${D4} of what they receive at local enterprises; enterprises buy b = (1 − gross margin) × local share of B2B inputs = ${b}/${D4} from each other, and pay w = (individuals + community share) × margin rate = ${w}/${D4} back to households.</p>
    <div class="scroll"><table class="etab"><tr><th>M</th><th class="n">from households</th><th class="n">from enterprises</th></tr><tr><td>to households</td><td class="n">0</td><td class="n">${g(w/D4,4)}</td></tr><tr><td>to enterprises</td><td class="n">${g(cl/D4,4)}</td><td class="n">${g(b/D4,4)}</td></tr></table></div>
-   <p><b>Solution:</b> household receipts follow <code>${esc(sol.rule||'none')}</code> (trace ${g(tr,4)}, determinant ${g(det,4)}). One new shilling of household income becomes <b>${g(Ht,5)}</b> shillings of household receipts (the first shilling included) and <b>${g(Ft,5)}</b> of local enterprise revenue in total; ρ(M) = ${g(rho,5)}, so each round keeps at most ${pc(rho)} of the last.</p>`;
+   ${fig}<p><b>Solution:</b> household receipts follow <code>${esc(sol.rule||'none')}</code> (trace ${g(tr,4)}, determinant ${g(det,4)}). One new shilling of household income becomes <b>${g(Ht,5)}</b> shillings of household receipts (the first shilling included) and <b>${g(Ft,5)}</b> of local enterprise revenue in total; ρ(M) = ${g(rho,5)}, so each round keeps at most ${pc(rho)} of the last.</p>`;
   return card(2,'Two-sector circulation: households and local enterprises',`When spending circulates between households and local firms, including firms buying from each other, where does it end up?`,
     `the 2 × 2 matrix pipeline (Compute → 2 × 2 matrix): Cayley–Hamilton gives the recurrence a(n) = tr·a(n−1) − det·a(n−2), the eigenvalues give the decay rate, and (I − M)⁻¹ is the input–output (Leontief) total.`,body,checks)}
 
@@ -2301,9 +2331,11 @@ function hexagon(EC){const v=EC.R.nodes.slice(),n=6,tot=v.reduce((a,b)=>a+b,0),q
     chk('Γ(√6)² = share of the energy in the λ = 0 (equal-shares) mode',Math.abs(gam*gam-en[0]/q2)<1e-12&&Math.abs(gam-EC.R.idx)<1e-12,`Γ = ${g(gam,6)}, Γ² = ${pc(gam*gam,2)}`),
     chk('vᵀLv = Σ λ × energy = Σ over the six links of (difference)²',Math.abs(Object.entries(en).reduce((s,[l,e])=>s+l*e,0)-vLv)<=1e-9*Math.max(1,vLv)),
     chk('diffusion keeps the total (money moves, it is not created): stable for h ≤ 2/λmax = 0.5',Math.abs(u.reduce((a,b)=>a+b,0)-tot)<=1e-9*tot&&h<=0.5)];
+  const PAT=[[0,'equal value at every node'],[1,'a smooth tilt: one side richer than the other'],[3,'a three-fold pattern: alternate pairs'],[4,'neighbour against neighbour']];
+  const fig=hbars('Share of the network\'s value-energy in each pattern',PAT.map(([L,nm])=>({label:`${nm} (λ\u00a0=\u00a0${L})`,value:(en[L]||0)/q2,text:pc((en[L]||0)/q2,1)})));
   const body=`<div class="scroll"><table class="etab"><tr><th>λ (ring Laplacian)</th><th>Pattern on the hexagon</th><th class="n">Energy share</th></tr>${[[0,'equal value at every node'],[1,'a smooth tilt: one side of the hexagon richer than the other'],[3,'a three-fold pattern: alternate pairs'],[4,'neighbour against neighbour']].map(([l,t])=>`<tr><td>${l}</td><td>${t}</td><td class="n">${pc((en[l]||0)/q2,2)}</td></tr>`).join('')}</table></div>
    <div class="scroll" style="margin-top:8px"><table class="etab"><tr><th>Node</th>${hist.map((_,i)=>`<th class="n">step ${i}</th>`).join('')}</tr>${v.map((_,j)=>`<tr><td>${esc(EC.SHORT[j])}</td>${hist.map(w=>`<td class="n">${pc(w[j]/tot)}</td>`).join('')}</tr>`).join('')}</table></div>
-   <p><b>Solution:</b> ${pc(gam*gam,1)} of the network's value-energy is evenly shared (this is Γ(√6)², the index on the hexagon above); the largest imbalance is the λ = ${Object.entries(en).filter(([l])=>+l>0).sort((a,b)=>b[1]-a[1])[0][0]} pattern. Transfers between neighbouring nodes at rate h = ${h} would bring every node within 1% of an equal share in ${steps} rounds; the slowest pattern (λ = 1) shrinks by 1 − h = ${1-h} a round.</p>`;
+   ${fig}<p><b>Solution:</b> ${pc(gam*gam,1)} of the network's value-energy is evenly shared (this is Γ(√6)², the index on the hexagon above); the largest imbalance is the λ = ${Object.entries(en).filter(([l])=>+l>0).sort((a,b)=>b[1]-a[1])[0][0]} pattern. Transfers between neighbouring nodes at rate h = ${h} would bring every node within 1% of an equal share in ${steps} rounds; the slowest pattern (λ = 1) shrinks by 1 − h = ${1-h} a round.</p>`;
   return card(3,'Hexagamma balance: the network\'s Laplacian spectrum',`How evenly is value spread over the six hexagamma nodes, and which imbalance dominates?`,
     `the lattice Laplacian and diffusion, applied to the hexagon ring (each node linked to its two neighbours, as drawn). Its eigenvalues are 0, 1, 1, 3, 3, 4. The Γ(√6) symbiosis index turns out to be exactly the square root of the λ = 0 energy share.`,body,checks)}
 
@@ -2324,12 +2356,14 @@ function sequencing(EC){const X=EC.pois;if(!X)return '';const{P,gg,rr,hz}=X,E=EC
     chk('numbering is one-to-one: rank(unrank(r)) = r for every r (the cube engine\'s Lehmer code)',all.every(a=>rank(a.o)===a.r)),
     chk(`first three entries: ${pre} = C(${n},3)·3! = ${n}P3 ordered choices, as in the C(n,k)·k! ledger`,pre===fact(n)/fact(n-3)),
     chk('the best order is at least as good as both rules of thumb',best[0].npv>=H1.npv-1e-6&&best[0].npv>=H2.npv-1e-6)];
+  const tie=a=>best[0].npv-a.npv<1,nTie=all.filter(tie).length,firstTie=all.find(tie);
+  const fig=vbars(nTie===all.length?`Every one of the ${all.length} entry orders gives the same NPV, ${EC.money(best[0].npv)}: capital covers all markets at once`:nTie>1?`${nTie} of ${all.length} entry orders tie for the best NPV, ${EC.money(best[0].npv)}`:`Best entry order: number ${best[0].r}, NPV ${EC.money(best[0].npv)}`,all.map(a=>String(a.r)),all.map(a=>a.npv),{hi:i=>tie(all[i]),xlab:'Order number (Lehmer code)',tip:i=>`Order ${all[i].r}: ${nm(all[i].o)}, NPV ${EC.money(all[i].npv)}, ${all[i].entered} of ${n} entered`,legend:[[`Best NPV (first: order ${firstTie.r})`,'var(--blue)',1],['Other orders','var(--soft)',0.45]]});
   const body=`<div class="fields" style="max-width:420px"><label for="apC0">Starting capital (default: the largest single market's capital)</label><input id="apC0" type="number" min="0" step="1000000" value="${inp?inp.value:''}" placeholder="${Math.round(C0)}"></div>
    <p class="small">Each market needs its capital (${P.map((x,i)=>`${esc(x.short)} ${esc(EC.money(cap[i]))}`).join(', ')}) and earns expected clients λ × margin per client a year, growing ${pc(gg)}. The entrant enters the next market in its order as soon as cash allows; NPV at ${pc(rr)} over ${hz} years.</p>
    <div class="scroll"><table class="etab"><tr><th class="n">Order number</th><th>Entry order</th><th class="n">NPV</th><th class="n">Markets entered</th></tr>${best.slice(0,5).map(a=>`<tr><td class="n">${a.r}</td><td>${esc(nm(a.o))}</td><td class="n">${esc(EC.money(a.npv))}</td><td class="n">${a.entered} of ${n}</td></tr>`).join('')}
    <tr><td class="n">${H1.r}</td><td>Rule of thumb: highest stand-alone NPV first</td><td class="n">${esc(EC.money(H1.npv))}</td><td class="n">${H1.entered} of ${n}</td></tr><tr><td class="n">${H2.r}</td><td>Rule of thumb: cheapest first</td><td class="n">${esc(EC.money(H2.npv))}</td><td class="n">${H2.entered} of ${n}</td></tr>
    <tr><td class="n">${best[best.length-1].r}</td><td>Worst order: ${esc(nm(best[best.length-1].o))}</td><td class="n">${esc(EC.money(best[best.length-1].npv))}</td><td class="n">${best[best.length-1].entered} of ${n}</td></tr></table></div>
-   <p><b>Solution:</b> enter in order number ${best[0].r}: ${esc(nm(best[0].o))}, NPV ${esc(EC.money(best[0].npv))}, ${best[0].npv-Math.max(H1.npv,H2.npv)<1?'the same as the better rule of thumb':esc(EC.money(best[0].npv-Math.max(H1.npv,H2.npv)))+' more than the better rule of thumb'} and ${esc(EC.money(best[0].npv-best[best.length-1].npv))} more than the worst order.</p>`;
+   ${fig}<p><b>Solution:</b> enter in order number ${best[0].r}: ${esc(nm(best[0].o))}, NPV ${esc(EC.money(best[0].npv))}, ${best[0].npv-Math.max(H1.npv,H2.npv)<1?'the same as the better rule of thumb':esc(EC.money(best[0].npv-Math.max(H1.npv,H2.npv)))+' more than the better rule of thumb'} and ${esc(EC.money(best[0].npv-best[best.length-1].npv))} more than the worst order.</p>`;
   return card(4,'Which B2B market to enter first',`With limited capital, in which order should an entrant take on the five B2B markets, so early cash funds later entries?`,
     `state numbering: the cube engine gives every cube position a number by a mixed-radix (Lehmer) code; the same code numbers all ${fact(n)} entry orders, so each can be valued and compared. The ordered choices are counted by C(n,k)·k!.`,body,checks)}
 
@@ -2359,11 +2393,13 @@ function scenarios(EC,C){const LV={capture:[0.9,1,1.1],margin:[0.8,1,1.2],rate:[
   const eff=[['capture ×0.9 → ×1.1',L.slopes.x.value],['net margin ×0.8 → ×1.2',L.slopes.y.value],['lending rate −2 → +2 points',L.slopes.z.value]].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
   const checks=[...(res.checks||[]).filter(c=>/Parseval|orthogonal|vᵀLv|rebuild/i.test(c.check)).slice(0,3),
     chk('the centre cell is the model as it stands now',Math.abs(cells[13]-base)<=1e-9*Math.max(1,Math.abs(base)),EC.money(base))];
+  const shr=v=>var_>0?18*v*v/var_:0,sX=shr(L.slopes.x.value),sY=shr(L.slopes.y.value),sZ=shr(L.slopes.z.value),sI=var_>0?eL(2)/var_:0,sR=Math.max(0,1-sX-sY-sZ-sI);
+  const fig=hbars('What drives the variation in entrepreneur NPV',[['Capture ×0.9 → ×1.1',sX],['Net margin ×0.8 → ×1.2',sY],['Lending rate −2 → +2 points',sZ],['Two-factor interactions (λ\u00a0=\u00a02)',sI],['Curvature and higher terms',sR]].map(([label,v])=>({label,value:v,text:pc(v,1)})));
   const body=`<p class="small">Entrepreneur NPV for every combination of three levels of capture (×0.9, ×1, ×1.1), net margin (×0.8, ×1, ×1.2) and lending rate (−2, 0, +2 points): a 3 × 3 × 3 full-factorial design. Cell (x, y, z) = (capture, margin, rate).</p>
    <div class="scroll"><table class="etab"><tr><th>Factor (one level step)</th><th class="n">Main effect on NPV</th></tr>${eff.map(([n,s])=>`<tr><td>${n}</td><td class="n">${esc(EC.money(s))}</td></tr>`).join('')}</table></div>
    <div class="scroll" style="margin-top:8px"><table class="etab"><tr><th>Lattice eigenvalue λ</th><th>What it measures in the design</th><th class="n">Share of the variation</th></tr>
    ${[[1,'main effects: one factor moving linearly'],[2,'two-factor interactions (linear × linear)'],[3,'three-factor interaction, or one factor\'s curvature'],[4,'curvature × linear'],[5,'curvature × two linear'],[6,'two curvatures'],[7,'two curvatures × linear'],[9,'three curvatures']].map(([l,t])=>`<tr><td>${l}</td><td>${t}</td><td class="n">${pc(var_?eL(l)/var_:0,3)}</td></tr>`).join('')}</table></div>
-   <p><b>Solution:</b> ${esc(eff[0][0].split(' ')[0]==='lending'?'the lending rate':eff[0][0].split(' ')[0]==='net'?'net margin':'capture')} moves NPV most (${esc(EC.money(eff[0][1]))} a level step). The linear model explains ${pc(L.r2.value,2)} of the variation; ${pc(var_?eL(2)/var_:0,2)} is two-factor interaction (capture and margin multiply, so their effects reinforce each other).</p>`;
+   ${fig}<p><b>Solution:</b> ${esc(eff[0][0].split(' ')[0]==='lending'?'the lending rate':eff[0][0].split(' ')[0]==='net'?'net margin':'capture')} moves NPV most (${esc(EC.money(eff[0][1]))} a level step). The linear model explains ${pc(L.r2.value,2)} of the variation; ${pc(var_?eL(2)/var_:0,2)} is two-factor interaction (capture and margin multiply, so their effects reinforce each other).</p>`;
   return card(6,'27 scenarios as a 3 × 3 × 3 tensor',`Which assumption matters most for an entrant's NPV, and do the assumptions interact?`,
     `the n × n × n tensor pipeline (Compute → tensor). On a three-level design, the linear fit on centred x, y, z gives the main effects, and the 27-cell lattice's Laplacian modes split the rest: λ = 2 is exactly the two-factor interactions.`,body,checks)}
 
@@ -2387,7 +2423,7 @@ const MAP=[['Series regression and companion matrix','The local multiplier: re-s
  ['ζ ladder','Method reused: when a result is linear in a parameter, solve it in closed form (as k is). The ζ-shaped curve itself has no economic basis yet, so it is not applied','—'],
  ['Zeration, layer turns, God\'s number','No economic meaning found; not applied','—']];
 let busy=0;
-function render(){busy=0;const EC=window.__tensorLabEcon,C=window.__tensorLabCompute;if(!EC||!EC.R||!C)return;const out=[];
+function render(){busy=0;CW=Math.max(300,Math.min(640,Math.floor($('apCards').clientWidth||640)));const EC=window.__tensorLabEcon,C=window.__tensorLabCompute;if(!EC||!EC.R||!C)return;const out=[];
   for(const f of [()=>multiplier(EC,C),()=>sectors(EC,C),()=>hexagon(EC),()=>sequencing(EC),()=>rotation(EC),()=>scenarios(EC,C),()=>audit(EC)]){try{out.push(f())}catch(e){out.push(`<p class="status">${esc(e.message)}</p>`)}}
   const foc=document.activeElement&&document.activeElement.id==='apC0',val=$('apC0')?$('apC0').value:'';
   $('apCards').innerHTML=out.join('');if($('apC0')){$('apC0').value=val;if(foc){$('apC0').focus()}}
@@ -2395,6 +2431,7 @@ function render(){busy=0;const EC=window.__tensorLabEcon,C=window.__tensorLabCom
 $('apMap').innerHTML=`<tr><th>Cube-engine tool</th><th>Use in this economy</th><th class="n">Card</th></tr>`+MAP.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td></tr>`).join('');
 document.addEventListener('tl:econ',()=>{if(!busy){busy=1;setTimeout(render,0)}});
 $('apCards').addEventListener('change',e=>{if(e.target.id==='apC0')render()});
+let rzT=0;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=Math.max(300,Math.min(640,Math.floor($('apCards').clientWidth||640)));if(w!==CW)render()},150)});
 render();
 })();
 </script>

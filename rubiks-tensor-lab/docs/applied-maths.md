@@ -20,6 +20,14 @@ script fires a `tl:econ` event and exposes `window.__tensorLabEcon`).
 - **ζ ladder.** Its method is reused: when a result is linear in a parameter, solve for the parameter in closed form, as k is. The ζ-shaped curve itself has no economic basis yet.
 - **Zeration, layer turns, God's number.** No economic meaning was found, so they are not forced in.
 
+## Charts on the website
+
+Cards 1, 2, 3, 4 and 6 each carry an SVG chart drawn from the same live numbers as the card's tables, so a chart
+changes whenever the model or the card's input changes: the re-spending rounds (1), household and enterprise
+receipts by round (2), the energy share of each hexagon pattern (3), the NPV of all 120 entry orders with the
+orders tied for best highlighted (4), and the share of NPV variation by factor (6). Card 5 shows its rotation as a
+strip of days. The charts are laid out at the width of the page, so their text stays 12 px on a phone.
+
 ## In the workbook
 
 The same seven cards are the **Applied maths** tab of the project workbook. They are written as live formulas
